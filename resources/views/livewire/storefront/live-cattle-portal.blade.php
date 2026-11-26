@@ -1,7 +1,7 @@
 <section class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
     <div class="max-w-2xl">
-        <h1 class="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink dark:text-slate-100">Live Cattle Purchase Requests</h1>
-        <p class="mt-2.5 text-base text-body dark:text-slate-300 leading-relaxed">
+        <h1 class="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink">Live Cattle Purchase Requests</h1>
+        <p class="mt-2.5 text-base text-body leading-relaxed">
             Browse active cattle across SKFPSB estates and submit a formal B2B or retail purchase inquiry for custom quotation.
         </p>
     </div>
@@ -22,22 +22,22 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Public Available Cattle List -->
-        <div class="lg:col-span-7 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] overflow-hidden">
-            <div class="px-5 py-4 border-b border-hairline dark:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="lg:col-span-7 bg-surface-card border border-hairline rounded-[14px] overflow-hidden">
+            <div class="px-5 py-4 border-b border-hairline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
-                    <h2 class="text-base font-semibold text-ink dark:text-slate-100">Available Active Cattle ({{ $availableCattle->count() }})</h2>
-                    <p class="text-xs text-muted dark:text-slate-400">Select an animal to prefill your purchase request, or submit a general herd inquiry.</p>
+                    <h2 class="text-base font-semibold text-ink">Available Active Cattle ({{ $availableCattle->count() }})</h2>
+                    <p class="text-xs text-muted">Select an animal to prefill your purchase request, or submit a general herd inquiry.</p>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <select wire:model.live="unitFilter" aria-label="Filter by estate"
-                            class="min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
+                            class="min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 rounded-lg border border-hairline bg-canvas text-xs text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                         <option value="">All Estates</option>
                         @foreach ($units as $unit)
                             <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                         @endforeach
                     </select>
                     <select wire:model.live="categoryFilter" aria-label="Filter by cattle category"
-                            class="min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
+                            class="min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 rounded-lg border border-hairline bg-canvas text-xs text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                         <option value="">All Categories</option>
                         <option value="bull">Bull</option>
                         <option value="cow">Cow</option>
@@ -55,13 +55,13 @@
             @endphp
 
             @if ($selectedAnimal)
-                <div class="px-4 py-2.5 bg-primary/5 dark:bg-primary/10 border-b border-hairline dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span class="font-medium text-ink dark:text-slate-100">
+                <div class="px-4 py-2.5 bg-primary/5 dark:bg-primary/10 border-b border-hairline flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-medium text-ink">
                         Selected: <strong class="tabular-nums">{{ $selectedAnimal->tag_number }}</strong> ({{ ucfirst($selectedAnimal->category) }})
                     </span>
                     <div class="flex items-center gap-3">
                         <a href="#lcr-request-form" class="font-semibold text-primary dark:text-emerald-400 hover:underline">Jump to form</a>
-                        <button type="button" wire:click="$set('cattle_id', null)" class="font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-200">Clear</button>
+                        <button type="button" wire:click="$set('cattle_id', null)" class="font-medium text-muted hover:text-ink">Clear</button>
                     </div>
                 </div>
             @endif
@@ -70,24 +70,24 @@
             <div x-auto-animate
                  wire:loading.class="opacity-60 pointer-events-none"
                  wire:target="unitFilter,categoryFilter"
-                 class="md:hidden divide-y divide-hairline-soft dark:divide-slate-700 transition-opacity duration-150">
+                 class="md:hidden divide-y divide-hairline-soft transition-opacity duration-150">
                 @forelse ($availableCattle as $animal)
                     <div wire:key="mobile-cattle-{{ $animal->id }}"
                          class="p-4 flex items-center justify-between gap-3 transition-colors duration-150 {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : '' }}">
                         <div class="min-w-0 space-y-1">
-                            <p class="font-semibold text-sm text-ink dark:text-slate-100 tabular-nums">{{ $animal->tag_number }}</p>
-                            <p class="text-xs text-body dark:text-slate-300">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</p>
-                            <p class="text-xs text-muted dark:text-slate-400 tabular-nums">
+                            <p class="font-semibold text-sm text-ink tabular-nums">{{ $animal->tag_number }}</p>
+                            <p class="text-xs text-body">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</p>
+                            <p class="text-xs text-muted tabular-nums">
                                 {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '-' }} &middot; {{ $animal->operatingUnit->name }}
                             </p>
                         </div>
                         <button type="button" wire:click="selectAnimal({{ $animal->id }}, '{{ $animal->category }}')"
-                                class="min-h-[44px] px-4 rounded-lg text-xs font-semibold flex-shrink-0 motion-safe:transition-all duration-150 active:scale-[0.98] {{ $cattle_id === $animal->id ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'border border-hairline dark:border-slate-600 text-ink dark:text-slate-200' }}">
+                                class="min-h-[44px] px-4 rounded-lg text-xs font-semibold flex-shrink-0 motion-safe:transition-all duration-150 active:scale-[0.98] {{ $cattle_id === $animal->id ? 'bg-ink text-on-dark' : 'border border-hairline text-ink hover:border-ink' }}">
                             {{ $cattle_id === $animal->id ? 'Selected' : 'Select' }}
                         </button>
                     </div>
                 @empty
-                    <p class="p-6 text-center text-sm text-muted dark:text-slate-400">No active cattle listed right now.</p>
+                    <p class="p-6 text-center text-sm text-muted">No active cattle listed right now.</p>
                 @endforelse
             </div>
 
@@ -97,7 +97,7 @@
                  class="hidden md:block overflow-x-auto transition-opacity duration-150">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-hairline dark:border-slate-700 bg-surface-soft dark:bg-slate-900 text-xs font-semibold text-muted dark:text-slate-400 uppercase tracking-wider">
+                        <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
                             <th class="px-4 py-3">Tag No</th>
                             <th class="px-4 py-3">Category / Breed</th>
                             <th class="px-4 py-3">Weight</th>
@@ -105,23 +105,23 @@
                             <th class="px-4 py-3 text-right">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-hairline-soft dark:divide-slate-700 text-sm">
+                    <tbody class="divide-y divide-hairline-soft text-sm">
                         @forelse ($availableCattle as $animal)
-                            <tr class="transition-colors {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : 'hover:bg-surface-soft/50 dark:hover:bg-slate-700/40' }}">
-                                <td class="px-4 py-3 font-semibold text-ink dark:text-slate-100 tabular-nums">{{ $animal->tag_number }}</td>
-                                <td class="px-4 py-3 text-body dark:text-slate-300">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</td>
-                                <td class="px-4 py-3 tabular-nums text-ink dark:text-slate-100">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '-' }}</td>
-                                <td class="px-4 py-3 text-xs text-muted dark:text-slate-400">{{ $animal->operatingUnit->name }}</td>
+                            <tr class="transition-colors {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : 'hover:bg-surface-soft/50' }}">
+                                <td class="px-4 py-3 font-semibold text-ink tabular-nums">{{ $animal->tag_number }}</td>
+                                <td class="px-4 py-3 text-body">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</td>
+                                <td class="px-4 py-3 tabular-nums text-ink">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '-' }}</td>
+                                <td class="px-4 py-3 text-xs text-muted">{{ $animal->operatingUnit->name }}</td>
                                 <td class="px-4 py-3 text-right">
                                     <button type="button" wire:click="selectAnimal({{ $animal->id }}, '{{ $animal->category }}')"
-                                            class="h-8 px-3 rounded-lg text-xs font-semibold transition-colors {{ $cattle_id === $animal->id ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'border border-hairline dark:border-slate-600 hover:border-ink dark:hover:border-slate-300 text-ink dark:text-slate-200' }}">
+                                            class="h-8 px-3 rounded-lg text-xs font-semibold transition-colors {{ $cattle_id === $animal->id ? 'bg-ink text-on-dark' : 'border border-hairline hover:border-ink text-ink' }}">
                                         {{ $cattle_id === $animal->id ? 'Selected' : 'Select' }}
                                     </button>
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="5" class="px-4 py-8 text-center text-sm text-muted dark:text-slate-400">No active cattle listed right now.</td>
+                                <td colspan="5" class="px-4 py-8 text-center text-sm text-muted">No active cattle listed right now.</td>
                             </tr>
                         @endforelse
                     </tbody>
@@ -130,14 +130,14 @@
         </div>
 
         <!-- Request Submission Form -->
-        <div id="lcr-request-form" class="lg:col-span-5 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-6 space-y-4 lg:sticky lg:top-28">
-            <h2 class="text-lg font-semibold text-ink dark:text-slate-100">Submit Purchase Request</h2>
+        <div id="lcr-request-form" class="lg:col-span-5 bg-surface-card border border-hairline rounded-[14px] p-6 space-y-4 lg:sticky lg:top-28">
+            <h2 class="text-lg font-semibold text-ink">Submit Purchase Request</h2>
 
             @auth
                 <form wire:submit="submitRequest" class="space-y-4">
                     <div>
-                        <label for="lcr-cattle" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Specific Animal (Optional)</label>
-                        <select id="lcr-cattle" wire:model="cattle_id" class="w-full h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100">
+                        <label for="lcr-cattle" class="block text-xs font-semibold text-ink mb-1">Specific Animal (Optional)</label>
+                        <select id="lcr-cattle" wire:model="cattle_id" class="w-full h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                             <option value="">General Herd Request (Any matching animal)</option>
                             @foreach ($allActiveCattle as $animal)
                                 <option value="{{ $animal->id }}">{{ $animal->tag_number }} ({{ ucfirst($animal->category) }} · {{ $animal->breed }})</option>
@@ -148,8 +148,8 @@
 
                     <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label for="lcr-cat" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Category</label>
-                            <select id="lcr-cat" wire:model="requested_category" class="w-full h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100">
+                            <label for="lcr-cat" class="block text-xs font-semibold text-ink mb-1">Category</label>
+                            <select id="lcr-cat" wire:model="requested_category" class="w-full h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                                 <option value="bull">Bull</option>
                                 <option value="cow">Cow</option>
                                 <option value="heifer">Heifer</option>
@@ -159,41 +159,42 @@
                             @error('requested_category') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label for="lcr-qty" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Quantity (Head)</label>
-                            <input id="lcr-qty" type="number" min="1" wire:model="quantity" class="w-full h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100 tabular-nums">
+                            <label for="lcr-qty" class="block text-xs font-semibold text-ink mb-1">Quantity (Head)</label>
+                            <input id="lcr-qty" type="number" min="1" wire:model="quantity" class="w-full h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                             @error('quantity') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <div>
-                        <label for="lcr-date" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Preferred Delivery / Pickup Date</label>
-                        <input id="lcr-date" type="date" min="{{ date('Y-m-d') }}" wire:model="preferred_delivery_date" class="w-full h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100">
+                        <label for="lcr-date" class="block text-xs font-semibold text-ink mb-1">Preferred Delivery / Pickup Date</label>
+                        <input id="lcr-date" type="date" min="{{ date('Y-m-d') }}" wire:model="preferred_delivery_date" class="w-full h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                         @error('preferred_delivery_date') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div>
-                        <label for="lcr-notes" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Notes / Purpose</label>
+                        <label for="lcr-notes" class="block text-xs font-semibold text-ink mb-1">Notes / Purpose</label>
                         <textarea id="lcr-notes" rows="3" wire:model="customer_notes" placeholder="Specify target weight range or delivery location..."
-                                  class="w-full px-3 py-2 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100"></textarea>
+                                  class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none"></textarea>
                         @error('customer_notes') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
-                    <button type="submit" wire:loading.attr="disabled" class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold transition-colors">
-                        Submit Request
+                    <button type="submit" wire:loading.attr="disabled" wire:target="submitRequest" class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold transition-colors disabled:opacity-60">
+                        <span wire:loading.remove wire:target="submitRequest">Submit Request</span>
+                        <span wire:loading wire:target="submitRequest">Submitting...</span>
                     </button>
-                    <p class="text-xs text-muted dark:text-slate-400 text-center">Custom quotation issued within 1–2 business days.</p>
+                    <p class="text-xs text-muted text-center">Custom quotation issued within 1-2 business days.</p>
                 </form>
             @else
-                <div class="border-t border-hairline-soft dark:border-slate-700 pt-4 space-y-3">
+                <div class="border-t border-hairline-soft pt-4 space-y-3">
                     @if ($selectedAnimal)
-                        <p class="px-3 py-2 rounded-lg bg-primary/5 dark:bg-primary/10 border border-primary/20 text-xs text-ink dark:text-slate-200">
+                        <p class="px-3 py-2 rounded-lg bg-primary/5 dark:bg-primary/10 border border-primary/20 text-xs text-ink">
                             Selected animal: <strong class="tabular-nums">{{ $selectedAnimal->tag_number }}</strong> ({{ ucfirst($selectedAnimal->category) }} &middot; {{ $selectedAnimal->breed }})
                         </p>
                     @endif
-                    <p class="text-sm text-body dark:text-slate-300 text-pretty">Please log in or register as a commercial customer to submit a Live Cattle Purchase Request.</p>
+                    <p class="text-sm text-body text-pretty">Please log in or register as a commercial customer to submit a Live Cattle Purchase Request.</p>
                     <div class="flex items-center gap-2">
                         <a href="{{ route('login') }}" class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center">Log in</a>
-                        <a href="{{ route('register') }}" class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg border border-ink dark:border-slate-400 text-ink dark:text-slate-100 text-xs font-semibold inline-flex items-center">Register</a>
+                        <a href="{{ route('register') }}" class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg border border-ink text-ink text-xs font-semibold inline-flex items-center hover:bg-surface-soft">Register</a>
                     </div>
                 </div>
             @endauth
@@ -202,14 +203,14 @@
 
     @auth
         @if ($myRequests->isNotEmpty())
-            <section class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] overflow-hidden">
-                <div class="px-5 py-4 border-b border-hairline dark:border-slate-700">
-                    <h2 class="text-base font-semibold text-ink dark:text-slate-100">My Request History</h2>
+            <section class="bg-surface-card border border-hairline rounded-[14px] overflow-hidden">
+                <div class="px-5 py-4 border-b border-hairline">
+                    <h2 class="text-base font-semibold text-ink">My Request History</h2>
                 </div>
                 <div class="overflow-x-auto">
                     <table class="w-full text-left border-collapse">
                         <thead>
-                            <tr class="border-b border-hairline dark:border-slate-700 bg-surface-soft dark:bg-slate-900 text-xs font-semibold text-muted dark:text-slate-400 uppercase tracking-wider">
+                            <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
                                 <th class="px-5 py-3">Request No</th>
                                 <th class="px-5 py-3">Category / Animal</th>
                                 <th class="px-5 py-3">Qty</th>
@@ -218,32 +219,24 @@
                                 <th class="px-5 py-3">Review Notes</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-hairline-soft dark:divide-slate-700 text-sm">
+                        <tbody class="divide-y divide-hairline-soft text-sm">
                             @foreach ($myRequests as $req)
                                 <tr>
-                                    <td class="px-5 py-3 font-semibold text-ink dark:text-slate-100 tabular-nums">{{ $req->request_no }}</td>
-                                    <td class="px-5 py-3 text-body dark:text-slate-300">
+                                    <td class="px-5 py-3 font-semibold text-ink tabular-nums">{{ $req->request_no }}</td>
+                                    <td class="px-5 py-3 text-body">
                                         {{ ucfirst($req->requested_category) }}
                                         {{ $req->cattle ? "({$req->cattle->tag_number})" : '' }}
                                     </td>
-                                    <td class="px-5 py-3 tabular-nums text-ink dark:text-slate-100">{{ $req->quantity }}</td>
-                                    <td class="px-5 py-3 tabular-nums font-semibold text-ink dark:text-slate-100">
+                                    <td class="px-5 py-3 tabular-nums text-ink">{{ $req->quantity }}</td>
+                                    <td class="px-5 py-3 tabular-nums font-semibold text-ink">
                                         {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : 'Pending quote' }}
                                     </td>
                                     <td class="px-5 py-3">
-                                        @php
-                                            $statusClasses = match ($req->status) {
-                                                'pending', 'quoted' => 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300',
-                                                'approved', 'completed' => 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300',
-                                                'rejected', 'cancelled' => 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-300',
-                                                default => 'border-hairline dark:border-slate-600 bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200',
-                                            };
-                                        @endphp
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap {{ $statusClasses }}">
+                                        <x-status-badge :tone="match($req->status) { 'approved', 'completed' => 'emerald', 'rejected', 'cancelled' => 'crimson', default => 'amber' }">
                                             {{ ucfirst($req->status) }}
-                                        </span>
+                                        </x-status-badge>
                                     </td>
-                                    <td class="px-5 py-3 text-xs text-muted dark:text-slate-400">{{ $req->admin_notes ?? '-' }}</td>
+                                    <td class="px-5 py-3 text-xs text-muted">{{ $req->admin_notes ?? '-' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

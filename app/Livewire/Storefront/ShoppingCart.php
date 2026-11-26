@@ -4,6 +4,7 @@ namespace App\Livewire\Storefront;
 
 use App\Models\CartItem;
 use App\Models\Coupon;
+use App\Models\GeneralSetting;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
 
@@ -150,6 +151,7 @@ class ShoppingCart extends Component
             'discount' => $discount,
             'total' => $total,
             'appliedCoupon' => $appliedCoupon,
+            'reserveMinutes' => max(1, (int) GeneralSetting::getValue('stock_reservation_minutes', 5)),
         ]);
     }
 }

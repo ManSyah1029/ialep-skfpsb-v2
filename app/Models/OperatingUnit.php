@@ -29,4 +29,9 @@ class OperatingUnit extends Model
     {
         return $this->hasMany(User::class);
     }
+
+    public function cattle(): HasMany
+    {
+        return $this->hasMany(Cattle::class);
+    }
 }

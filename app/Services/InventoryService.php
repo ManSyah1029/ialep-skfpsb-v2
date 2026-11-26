@@ -151,6 +151,14 @@ class InventoryService
             ->get();
     }
 
+    public function lowStockCount(): int
+    {
+        return Product::query()
+            ->where('is_active', true)
+            ->whereRaw('(stock_quantity - reserved_quantity) <= low_stock_threshold')
+            ->count();
+    }
+
     public function reserveStock(Product $product, int $qty, Order $order): InventoryMovement
     {
         if ($qty <= 0) {

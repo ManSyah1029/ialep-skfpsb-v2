@@ -15,14 +15,14 @@
                 <div>
                     <label for="profile-name" class="block text-sm font-medium text-ink mb-1.5">Full name</label>
                     <input id="profile-name" type="text" wire:model="name"
-                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('name') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="profile-phone" class="block text-sm font-medium text-ink mb-1.5">Phone number</label>
                     <input id="profile-phone" type="tel" wire:model="phone" placeholder="+60 12-345 6789"
-                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('phone') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -30,7 +30,7 @@
             <div>
                 <label for="profile-email" class="block text-sm font-medium text-ink mb-1.5">Email address</label>
                 <input id="profile-email" type="email" wire:model="email"
-                       class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                       class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 @error('email') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
             </div>
 
@@ -41,9 +41,10 @@
                         &middot; Unit: <span class="font-semibold text-ink">{{ auth()->user()->operatingUnit->name }}</span>
                     @endif
                 </div>
-                <button type="submit"
-                        class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
-                    Save Changes
+                <button type="submit" wire:loading.attr="disabled" wire:target="updateProfile"
+                        class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
+                    <span wire:loading.remove wire:target="updateProfile">Save Changes</span>
+                    <span wire:loading wire:target="updateProfile">Saving...</span>
                 </button>
             </div>
         </form>
@@ -64,7 +65,7 @@
             <div>
                 <label for="current-password" class="block text-sm font-medium text-ink mb-1.5">Current password</label>
                 <input id="current-password" type="password" wire:model="current_password"
-                       class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                       class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 @error('current_password') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
             </div>
 
@@ -72,21 +73,22 @@
                 <div>
                     <label for="new-password" class="block text-sm font-medium text-ink mb-1.5">New password</label>
                     <input id="new-password" type="password" wire:model="password"
-                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('password') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="confirm-password" class="block text-sm font-medium text-ink mb-1.5">Confirm new password</label>
                     <input id="confirm-password" type="password" wire:model="password_confirmation"
-                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 </div>
             </div>
 
             <div class="flex justify-end pt-2">
-                <button type="submit"
-                        class="h-10 px-5 rounded-lg bg-ink hover:bg-body text-on-dark text-sm font-medium transition-colors">
-                    Update Password
+                <button type="submit" wire:loading.attr="disabled" wire:target="updatePassword"
+                        class="h-10 px-5 rounded-lg bg-ink hover:bg-body text-on-dark text-sm font-medium transition-colors disabled:opacity-60">
+                    <span wire:loading.remove wire:target="updatePassword">Update Password</span>
+                    <span wire:loading wire:target="updatePassword">Updating...</span>
                 </button>
             </div>
         </form>

@@ -24,10 +24,10 @@
             <input type="search" wire:model.live.debounce.300ms="search"
                    placeholder="Search name, code, or location..."
                    aria-label="Search operating units"
-                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
 
             <select wire:model.live="typeFilter" aria-label="Filter by unit type"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 <option value="">All Types</option>
                 <option value="estate">Estate</option>
                 <option value="feedlot">Feedlot</option>
@@ -38,7 +38,9 @@
         </div>
     </div>
 
-    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+    <div wire:loading.class="opacity-60 pointer-events-none"
+         wire:target="search,typeFilter,gotoPage,previousPage,nextPage"
+         class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -75,7 +77,9 @@
                                         class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Edit
                                 </button>
-                                <button type="button" wire:click="toggleStatus({{ $unit->id }})"
+                                <button type="button"
+                                        wire:click="toggleStatus({{ $unit->id }})"
+                                        wire:confirm="{{ $unit->is_active ? 'Deactivate operating unit ' . $unit->name . '?' : 'Activate operating unit ' . $unit->name . '?' }}"
                                         class="px-3 py-1.5 rounded-lg border border-hairline hover:bg-surface-soft text-xs font-medium {{ $unit->is_active ? 'text-error' : 'text-ink' }} transition-colors">
                                     {{ $unit->is_active ? 'Deactivate' : 'Activate' }}
                                 </button>
@@ -168,9 +172,10 @@
                                 class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
                             Cancel
                         </button>
-                        <button type="submit"
-                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
-                            {{ $editingUnitId ? 'Update Unit' : 'Create Unit' }}
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveUnit"
+                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveUnit">{{ $editingUnitId ? 'Update Unit' : 'Create Unit' }}</span>
+                            <span wire:loading wire:target="saveUnit">Saving...</span>
                         </button>
                     </div>
                 </form>

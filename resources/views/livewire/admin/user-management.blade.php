@@ -31,10 +31,10 @@
             <input type="search" wire:model.live.debounce.300ms="search"
                    placeholder="Search name, email, or phone..."
                    aria-label="Search users"
-                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
 
             <select wire:model.live="roleFilter" aria-label="Filter by role"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 <option value="">All Roles</option>
                 <option value="admin">System Admin</option>
                 <option value="staff">Farm Staff</option>
@@ -42,7 +42,7 @@
             </select>
 
             <select wire:model.live="statusFilter" aria-label="Filter by status"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 <option value="">All Statuses</option>
                 <option value="1">Active</option>
                 <option value="0">Inactive</option>
@@ -51,7 +51,9 @@
     </div>
 
     <!-- Users Table -->
-    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+    <div wire:loading.class="opacity-60 pointer-events-none"
+         wire:target="search,roleFilter,statusFilter,gotoPage,previousPage,nextPage"
+         class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -90,7 +92,9 @@
                                     Edit
                                 </button>
                                 @if ($user->id !== auth()->id())
-                                    <button type="button" wire:click="toggleStatus({{ $user->id }})"
+                                    <button type="button"
+                                            wire:click="toggleStatus({{ $user->id }})"
+                                            wire:confirm="{{ $user->is_active ? 'Deactivate ' . $user->name . '?' : 'Activate ' . $user->name . '?' }}"
                                             class="px-3 py-1.5 rounded-lg border border-hairline hover:bg-surface-soft text-xs font-medium {{ $user->is_active ? 'text-error' : 'text-ink' }} transition-colors">
                                         {{ $user->is_active ? 'Deactivate' : 'Activate' }}
                                     </button>
@@ -205,9 +209,10 @@
                                 class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
                             Cancel
                         </button>
-                        <button type="submit"
-                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
-                            {{ $editingUserId ? 'Update User' : 'Create User' }}
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveUser"
+                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveUser">{{ $editingUserId ? 'Update User' : 'Create User' }}</span>
+                            <span wire:loading wire:target="saveUser">Saving...</span>
                         </button>
                     </div>
                 </form>

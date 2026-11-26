@@ -9,8 +9,15 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="bg-surface-soft dark:bg-slate-950 text-ink dark:text-slate-100 antialiased min-h-screen"
-      x-data="{ sidebarOpen: false, sidebarCollapsed: false }">
+<body class="bg-surface-soft dark:bg-slate-950 text-ink antialiased min-h-screen"
+      x-data="{
+          sidebarOpen: false,
+          sidebarCollapsed: localStorage.getItem('ialep_sidebar_collapsed') === 'true',
+          toggleSidebarCollapse() {
+              this.sidebarCollapsed = !this.sidebarCollapsed;
+              localStorage.setItem('ialep_sidebar_collapsed', this.sidebarCollapsed ? 'true' : 'false');
+          }
+      }">
     <a href="#main-content"
        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary focus:text-sm focus:font-semibold">
         Skip to main content
@@ -37,10 +44,10 @@
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                     sidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
                 ]"
-               class="fixed inset-y-0 left-0 z-50 w-68 bg-canvas dark:bg-slate-900 border-r border-hairline dark:border-slate-800 flex flex-col transition-all duration-200 ease-in-out lg:static">
+               class="fixed inset-y-0 left-0 z-50 w-68 bg-canvas border-r border-hairline flex flex-col transition-all duration-200 ease-in-out lg:static">
 
             <!-- Brand Header -->
-            <div class="h-16 px-4 border-b border-hairline dark:border-slate-800 flex items-center justify-between flex-shrink-0">
+            <div class="h-16 px-4 border-b border-hairline flex items-center justify-between flex-shrink-0">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 overflow-hidden">
                     <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
@@ -53,7 +60,7 @@
                     </div>
                 </a>
 
-                <button @click="sidebarCollapsed = !sidebarCollapsed"
+                <button @click="toggleSidebarCollapse()"
                         type="button"
                         class="hidden lg:flex p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft transition-colors"
                         :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">

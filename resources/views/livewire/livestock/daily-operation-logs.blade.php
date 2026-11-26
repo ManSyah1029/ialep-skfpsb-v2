@@ -38,7 +38,7 @@
             </div>
 
             <select wire:model.live="unitFilter" aria-label="Filter by operating unit"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 <option value="">All Operating Units</option>
                 @foreach ($units as $unit)
                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
@@ -47,7 +47,9 @@
         </div>
     </div>
 
-    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+    <div wire:loading.class="opacity-60 pointer-events-none"
+         wire:target="activityTab,unitFilter,gotoPage,previousPage,nextPage"
+         class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -199,7 +201,10 @@
 
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save Log</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveLog" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveLog">Save Log</span>
+                            <span wire:loading wire:target="saveLog">Saving...</span>
+                        </button>
                     </div>
                 </form>
             </div>

@@ -36,7 +36,10 @@
                     @if (!$address->is_default)
                         <button type="button" wire:click="setDefault({{ $address->id }})" class="text-ink underline">Set Default</button>
                     @endif
-                    <button type="button" wire:click="deleteAddress({{ $address->id }})" class="text-error underline">Delete</button>
+                    <button type="button"
+                            wire:click="deleteAddress({{ $address->id }})"
+                            wire:confirm="Delete this delivery address?"
+                            class="text-error underline">Delete</button>
                 </div>
             </div>
         @empty
@@ -107,7 +110,10 @@
                     </label>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save Address</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveAddress" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveAddress">Save Address</span>
+                            <span wire:loading wire:target="saveAddress">Saving...</span>
+                        </button>
                     </div>
                 </form>
             </div>

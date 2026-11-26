@@ -50,7 +50,9 @@
                                         class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Edit
                                 </button>
-                                <button type="button" wire:click="toggleStatus({{ $c->id }})"
+                                <button type="button"
+                                        wire:click="toggleStatus({{ $c->id }})"
+                                        wire:confirm="{{ $c->is_active ? 'Disable coupon ' . $c->code . '?' : 'Enable coupon ' . $c->code . '?' }}"
                                         class="px-3 py-1.5 rounded-lg border border-hairline hover:bg-surface-soft text-xs font-medium {{ $c->is_active ? 'text-error' : 'text-ink' }} transition-colors">
                                     {{ $c->is_active ? 'Disable' : 'Enable' }}
                                 </button>
@@ -142,7 +144,10 @@
                     </label>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">Save Coupon</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveCoupon" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveCoupon">Save Coupon</span>
+                            <span wire:loading wire:target="saveCoupon">Saving...</span>
+                        </button>
                     </div>
                 </form>
             </div>

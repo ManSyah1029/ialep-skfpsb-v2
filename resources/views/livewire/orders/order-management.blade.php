@@ -106,7 +106,7 @@
                                 @if (!in_array($order->order_status, ['expired', 'cancelled'], true))
                                     <select wire:change="updateFulfillment({{ $order->id }}, $event.target.value)"
                                             aria-label="Fulfillment status for {{ $order->order_no }}"
-                                            class="h-8 px-2 rounded border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
+                                            class="h-8 px-2 rounded border border-hairline bg-canvas text-xs text-ink">
                                         @foreach (['pending_payment', 'confirmed', 'processing', 'dispatched', 'delivered'] as $st)
                                             <option value="{{ $st }}" @selected($order->order_status === $st)>{{ ucwords(str_replace('_', ' ', $st)) }}</option>
                                         @endforeach

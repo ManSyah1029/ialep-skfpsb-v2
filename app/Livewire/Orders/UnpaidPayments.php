@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Orders;
 
+use App\Models\GeneralSetting;
 use App\Models\Order;
 use App\Services\OrderService;
 use Livewire\Attributes\Layout;
@@ -30,6 +31,7 @@ class UnpaidPayments extends Component
 
         return view('livewire.orders.unpaid-payments', [
             'unpaidOrders' => $unpaidOrders,
+            'reserveMinutes' => max(1, (int) GeneralSetting::getValue('stock_reservation_minutes', 5)),
         ]);
     }
 }

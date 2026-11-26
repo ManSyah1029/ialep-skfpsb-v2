@@ -24,10 +24,10 @@
             <input type="search" wire:model.live.debounce.300ms="search"
                    placeholder="Search cattle tag, diagnosis, or vet..."
                    aria-label="Search health records"
-                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
 
             <select wire:model.live="typeFilter" aria-label="Filter by treatment type"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 <option value="">All Types</option>
                 <option value="vaccination">Vaccination</option>
                 <option value="deworming">Deworming</option>
@@ -36,7 +36,7 @@
             </select>
 
             <select wire:model.live="statusFilter" aria-label="Filter by status"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 <option value="">All Statuses</option>
                 <option value="ongoing">Ongoing</option>
                 <option value="recovered">Recovered</option>
@@ -44,7 +44,9 @@
         </div>
     </div>
 
-    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+    <div wire:loading.class="opacity-60 pointer-events-none"
+         wire:target="search,typeFilter,statusFilter,gotoPage,previousPage,nextPage"
+         class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -220,7 +222,10 @@
 
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save Health Record</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveRecord" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveRecord">Save Health Record</span>
+                            <span wire:loading wire:target="saveRecord">Saving...</span>
+                        </button>
                     </div>
                 </form>
             </div>

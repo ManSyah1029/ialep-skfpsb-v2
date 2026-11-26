@@ -1,8 +1,8 @@
 @component('layouts.storefront', ['title' => 'Register'])
     <section class="max-w-md mx-auto px-4 py-12 sm:py-16">
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-6 sm:p-8 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
-            <h1 class="text-2xl font-bold text-ink dark:text-slate-100">Create Customer Account</h1>
-            <p class="mt-1 text-sm text-muted dark:text-slate-400">Register to order SKFPSB agricultural products and submit live cattle requests.</p>
+        <div class="bg-surface-card border border-hairline rounded-[14px] p-6 sm:p-8 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
+            <h1 class="text-2xl font-bold text-ink">Create Customer Account</h1>
+            <p class="mt-1 text-sm text-muted">Register to order SKFPSB agricultural products and submit live cattle requests.</p>
 
             <form method="POST" action="{{ route('register.store') }}" class="mt-6 space-y-4">
                 @csrf
@@ -16,7 +16,7 @@
                            required
                            autofocus
                            autocomplete="name"
-                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('name')
                         <p class="mt-1.5 text-xs font-medium text-error">{{ $message }}</p>
                     @enderror
@@ -30,7 +30,7 @@
                            value="{{ old('email') }}"
                            required
                            autocomplete="email"
-                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('email')
                         <p class="mt-1.5 text-xs font-medium text-error">{{ $message }}</p>
                     @enderror
@@ -44,7 +44,7 @@
                            value="{{ old('phone') }}"
                            autocomplete="tel"
                            placeholder="+60 12-345 6789"
-                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('phone')
                         <p class="mt-1.5 text-xs font-medium text-error">{{ $message }}</p>
                     @enderror
@@ -57,7 +57,7 @@
                            name="password"
                            required
                            autocomplete="new-password"
-                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('password')
                         <p class="mt-1.5 text-xs font-medium text-error">{{ $message }}</p>
                     @enderror
@@ -70,7 +70,7 @@
                            name="password_confirmation"
                            required
                            autocomplete="new-password"
-                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 </div>
 
                 <button type="submit"

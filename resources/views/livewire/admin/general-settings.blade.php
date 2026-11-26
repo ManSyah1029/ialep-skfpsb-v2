@@ -16,21 +16,21 @@
                 <div>
                     <label for="company-name" class="block text-sm font-medium text-ink mb-1.5">Company name</label>
                     <input id="company-name" type="text" wire:model="company_name"
-                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('company_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="company-address" class="block text-sm font-medium text-ink mb-1.5">Company address</label>
                     <textarea id="company-address" rows="2" wire:model="company_address"
-                              class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none"></textarea>
+                              class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none"></textarea>
                     @error('company_address') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="company-phone" class="block text-sm font-medium text-ink mb-1.5">Contact phone</label>
                     <input id="company-phone" type="text" wire:model="company_phone"
-                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('company_phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
             </div>
@@ -42,7 +42,7 @@
                     <div>
                         <label for="low-stock" class="block text-sm font-medium text-ink mb-1.5">Default low-stock threshold</label>
                         <input id="low-stock" type="number" min="1" wire:model="default_low_stock_threshold"
-                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-2 focus:border-ink focus:outline-none">
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                         <p class="mt-1 text-xs text-muted">Minimum quantity before triggering Module 5 low-stock alerts.</p>
                         @error('default_low_stock_threshold') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
@@ -50,7 +50,7 @@
                     <div>
                         <label for="reservation-minutes" class="block text-sm font-medium text-ink mb-1.5">Stock reservation expiry (minutes)</label>
                         <input id="reservation-minutes" type="number" min="1" max="60" wire:model="stock_reservation_minutes"
-                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-2 focus:border-ink focus:outline-none">
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                         <p class="mt-1 text-xs text-muted">Default: 5 minutes for pending Stripe FPX/Card checkouts.</p>
                         @error('stock_reservation_minutes') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
@@ -58,9 +58,10 @@
             </div>
 
             <div class="flex justify-end pt-2">
-                <button type="submit"
-                        class="h-10 px-6 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
-                    Save Settings
+                <button type="submit" wire:loading.attr="disabled" wire:target="saveSettings"
+                        class="h-10 px-6 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
+                    <span wire:loading.remove wire:target="saveSettings">Save Settings</span>
+                    <span wire:loading wire:target="saveSettings">Saving...</span>
                 </button>
             </div>
         </form>

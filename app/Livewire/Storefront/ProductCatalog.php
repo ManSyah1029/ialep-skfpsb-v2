@@ -22,6 +22,12 @@ class ProductCatalog extends Component
     #[Url]
     public string $category = '';
 
+    #[Url]
+    public string $sort = 'name_asc';
+
+    #[Url]
+    public bool $inStockOnly = false;
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -32,9 +38,22 @@ class ProductCatalog extends Component
         $this->resetPage();
     }
 
+    public function updatingSort(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingInStockOnly(): void
+    {
+        $this->resetPage();
+    }
+
     public function clearFilters(): void
     {
-        $this->reset(['search', 'category']);
+        $this->search = '';
+        $this->category = '';
+        $this->sort = 'name_asc';
+        $this->inStockOnly = false;
         $this->resetPage();
     }
 
@@ -89,7 +108,11 @@ class ProductCatalog extends Component
                         ->orWhere('description', 'like', $term);
                 });
             })
-            ->orderBy('name')
+            ->when($this->inStockOnly, fn ($q) => $q->whereRaw('(stock_quantity - reserved_quantity) > 0'))
+            ->when($this->sort === 'price_asc', fn ($q) => $q->orderBy('price')->orderBy('name'))
+            ->when($this->sort === 'price_desc', fn ($q) => $q->orderByDesc('price')->orderBy('name'))
+            ->when($this->sort === 'newest', fn ($q) => $q->orderByDesc('id'))
+            ->when(! in_array($this->sort, ['price_asc', 'price_desc', 'newest'], true), fn ($q) => $q->orderBy('name'))
             ->paginate(12);
 
         return view('livewire.storefront.product-catalog', [

@@ -24,10 +24,10 @@
             <input type="search" wire:model.live.debounce.300ms="search"
                    placeholder="Search certificate no, dam tag, or calf tag..."
                    aria-label="Search calving records"
-                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
 
             <select wire:model.live="statusFilter" aria-label="Filter by approval status"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 <option value="">All Statuses</option>
                 <option value="pending">Pending Approval</option>
                 <option value="approved">Approved</option>
@@ -35,7 +35,9 @@
         </div>
     </div>
 
-    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+    <div wire:loading.class="opacity-60 pointer-events-none"
+         wire:target="search,statusFilter,gotoPage,previousPage,nextPage"
+         class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -220,7 +222,10 @@
 
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save LCC &amp; Register Calf</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveCalving" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveCalving">Save LCC &amp; Register Calf</span>
+                            <span wire:loading wire:target="saveCalving">Saving...</span>
+                        </button>
                     </div>
                 </form>
             </div>

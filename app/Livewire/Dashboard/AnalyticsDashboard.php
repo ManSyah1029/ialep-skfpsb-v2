@@ -32,37 +32,40 @@ class AnalyticsDashboard extends Component
         // Commercial & Inventory KPIs
         $paidRevenue = (float) Order::query()->where('payment_status', 'paid')->sum('total_amount');
         $unpaidOrdersCount = Order::query()->where('payment_status', 'unpaid')->count();
-        $lowStockCount = $inventory->lowStockProducts()->count();
+        $lowStockCount = $inventory->lowStockCount();
         $feedConsumedThisMonth = (float) FeedingLog::query()->where('feeding_date', '>=', $monthStart)->sum('quantity_consumed');
 
         // Chart 1: Herd distribution by Operating Unit
         $herdByUnit = OperatingUnit::query()
-            ->withCount(['users'])
+            ->withCount(['cattle as active_cattle_count' => fn ($q) => $q->where('status', 'active')])
             ->get()
-            ->map(function ($unit) {
-                return [
-                    'name' => $unit->name,
-                    'count' => Cattle::query()->where('operating_unit_id', $unit->id)->where('status', 'active')->count(),
-                ];
-            })
+            ->map(fn ($unit) => [
+                'name' => $unit->name,
+                'count' => (int) $unit->active_cattle_count,
+            ])
             ->filter(fn ($row) => $row['count'] > 0)
             ->values();
 
         // Chart 2: Monthly Revenue vs Order Count (last 6 months)
-        $monthlySeries = collect(range(5, 0))->map(function (int $monthsAgo) {
+        $sixMonthsStart = now()->subMonths(5)->startOfMonth();
+        $monthExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+        $monthlyAgg = Order::query()
+            ->selectRaw("{$monthExpr} as ym, COUNT(*) as orders_count, SUM(CASE WHEN payment_status = 'paid' THEN total_amount ELSE 0 END) as paid_revenue")
+            ->where('created_at', '>=', $sixMonthsStart)
+            ->groupByRaw($monthExpr)
+            ->get()
+            ->keyBy('ym');
+
+        $monthlySeries = collect(range(5, 0))->map(function (int $monthsAgo) use ($monthlyAgg) {
             $date = now()->subMonths($monthsAgo);
-            $start = $date->copy()->startOfMonth();
-            $end = $date->copy()->endOfMonth();
+            $row = $monthlyAgg->get($date->format('Y-m'));
 
             return [
                 'label' => $date->format('M Y'),
-                'revenue' => (float) Order::query()
-                    ->where('payment_status', 'paid')
-                    ->whereBetween('created_at', [$start, $end])
-                    ->sum('total_amount'),
-                'orders' => Order::query()
-                    ->whereBetween('created_at', [$start, $end])
-                    ->count(),
+                'revenue' => (float) ($row->paid_revenue ?? 0),
+                'orders' => (int) ($row->orders_count ?? 0),
             ];
         });
 
