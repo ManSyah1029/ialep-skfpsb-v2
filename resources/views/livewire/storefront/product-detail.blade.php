@@ -16,11 +16,17 @@
     @endif
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-        <div class="aspect-square rounded-[14px] bg-surface-soft dark:bg-slate-800 border border-hairline dark:border-slate-700 flex flex-col items-center justify-center p-8 text-center gap-3">
-            <span class="px-3 py-1 rounded-full bg-canvas dark:bg-slate-900 border border-hairline dark:border-slate-700 text-xs font-semibold text-ink dark:text-slate-200 tabular-nums">{{ $product->sku }}</span>
-            <p class="text-sm font-medium text-muted dark:text-slate-400">{{ $product->category->name }}</p>
-            @if ($product->is_feed_item)
-                <span class="px-2.5 py-0.5 rounded-full bg-surface-strong dark:bg-slate-700 text-[11px] font-semibold text-ink dark:text-slate-200">Estate Feed Item</span>
+        <div class="aspect-square rounded-[14px] bg-surface-soft dark:bg-slate-800 border border-hairline dark:border-slate-700 overflow-hidden flex flex-col items-center justify-center text-center">
+            @if ($product->image_path)
+                <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+            @else
+                <div class="p-8 flex flex-col items-center justify-center gap-3">
+                    <span class="px-3 py-1 rounded-full bg-canvas dark:bg-slate-900 border border-hairline dark:border-slate-700 text-xs font-semibold text-ink dark:text-slate-200 tabular-nums">{{ $product->sku }}</span>
+                    <p class="text-sm font-medium text-muted dark:text-slate-400">{{ $product->category->name }}</p>
+                    @if ($product->is_feed_item)
+                        <span class="px-2.5 py-0.5 rounded-full bg-surface-strong dark:bg-slate-700 text-[11px] font-semibold text-ink dark:text-slate-200">Estate Feed Item</span>
+                    @endif
+                </div>
             @endif
         </div>
 
@@ -49,19 +55,38 @@
                 </div>
             </dl>
 
-            <form wire:submit="addToCart" class="space-y-4">
+            <form wire:submit="addToCart" class="space-y-4" x-data="{ maxStock: {{ max(1, (int) $product->available_stock) }} }">
                 <div class="flex items-center gap-3">
                     <label for="detail-qty" class="text-sm font-medium text-ink dark:text-slate-200">Quantity</label>
-                    <input id="detail-qty" type="number" min="1" max="{{ max(1, (int) $product->available_stock) }}" wire:model="quantity"
-                           class="w-24 h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100 tabular-nums focus:border-ink dark:focus:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink dark:focus-visible:ring-slate-300">
+                    <div class="inline-flex items-center border border-hairline dark:border-slate-700 rounded-lg overflow-hidden bg-canvas dark:bg-slate-900">
+                        <button type="button"
+                                aria-label="Decrease quantity"
+                                @click="$wire.quantity = Math.max(1, Number($wire.quantity || 1) - 1)"
+                                :disabled="Number($wire.quantity || 1) <= 1 || {{ $product->available_stock < 1 ? 'true' : 'false' }}"
+                                class="w-11 h-11 flex items-center justify-center text-ink dark:text-slate-200 hover:bg-surface-soft dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                            &minus;
+                        </button>
+                        <input id="detail-qty" type="number" min="1" max="{{ max(1, (int) $product->available_stock) }}" wire:model="quantity"
+                               @disabled($product->available_stock < 1)
+                               class="w-16 h-11 px-2 text-center border-x border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100 tabular-nums focus:outline-none">
+                        <button type="button"
+                                aria-label="Increase quantity"
+                                @click="$wire.quantity = Math.min(maxStock, Number($wire.quantity || 1) + 1)"
+                                :disabled="Number($wire.quantity || 1) >= maxStock || {{ $product->available_stock < 1 ? 'true' : 'false' }}"
+                                class="w-11 h-11 flex items-center justify-center text-ink dark:text-slate-200 hover:bg-surface-soft dark:hover:bg-slate-800 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                            +
+                        </button>
+                    </div>
                 </div>
                 @error('quantity') <p class="text-xs font-medium text-error">{{ $message }}</p> @enderror
 
                 <button type="submit"
                         wire:loading.attr="disabled"
+                        wire:target="addToCart"
                         @disabled($product->available_stock < 1)
-                        class="w-full h-12 rounded-lg text-sm font-semibold transition-colors {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
-                    {{ $product->available_stock > 0 ? 'Add to Shopping Cart' : 'Out of Stock' }}
+                        class="w-full h-12 rounded-lg text-sm font-semibold motion-safe:transition-all duration-150 {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary active:scale-[0.98]' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
+                    <span wire:loading.remove wire:target="addToCart">{{ $product->available_stock > 0 ? 'Add to Shopping Cart' : 'Out of Stock' }}</span>
+                    <span wire:loading wire:target="addToCart">Adding...</span>
                 </button>
             </form>
         </div>

@@ -22,7 +22,7 @@
                     </svg>
                 </span>
                 <div class="leading-tight">
-                    <span class="text-[18px] font-semibold tracking-tight text-ink dark:text-slate-100 block">SKFPSB <span class="text-primary">iALEP</span></span>
+                    <span class="text-[18px] font-semibold tracking-tight text-ink dark:text-slate-100 block">SKFPSB <span class="text-primary dark:text-emerald-400">iALEP</span></span>
                     <span class="text-[11px] text-muted dark:text-slate-400 hidden sm:block">Sawit Kinabalu Farm Products</span>
                 </div>
             </a>
@@ -30,10 +30,12 @@
             <!-- Desktop Navigation -->
             <nav class="hidden lg:flex items-center gap-8" aria-label="Main navigation">
                 <a href="{{ route('catalog.index') }}"
+                   @if (request()->routeIs('home', 'catalog.*')) aria-current="page" @endif
                    class="text-[15px] pb-1 transition-colors {{ request()->routeIs('home', 'catalog.*') ? 'font-semibold text-ink dark:text-slate-100 border-b-2 border-ink dark:border-slate-100' : 'font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-100' }}">
                     Catalog
                 </a>
                 <a href="{{ route('live-cattle.request') }}"
+                   @if (request()->routeIs('live-cattle.*')) aria-current="page" @endif
                    class="text-[15px] pb-1 transition-colors flex items-center gap-1.5 {{ request()->routeIs('live-cattle.*') ? 'font-semibold text-ink dark:text-slate-100 border-b-2 border-ink dark:border-slate-100' : 'font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-100' }}">
                     Live Cattle Request
                     <span class="px-1.5 py-0.5 rounded-full bg-surface-strong dark:bg-slate-800 text-[11px] font-bold tracking-wider uppercase text-ink dark:text-slate-200">B2B</span>
@@ -148,8 +150,12 @@
              aria-modal="true"
              aria-label="Mobile navigation">
             <nav class="px-4 py-4 space-y-1">
-                <a href="{{ Route::has('catalog.index') ? route('catalog.index') : '#catalog' }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Catalog</a>
-                <a href="{{ Route::has('live-cattle.request') ? route('live-cattle.request') : '#live-cattle' }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Live Cattle Request</a>
+                <a href="{{ Route::has('catalog.index') ? route('catalog.index') : '#catalog' }}"
+                   @if (request()->routeIs('home', 'catalog.*')) aria-current="page" @endif
+                   class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('home', 'catalog.*') ? 'font-semibold bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-100 border-l-2 border-primary' : 'font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800' }}">Catalog</a>
+                <a href="{{ Route::has('live-cattle.request') ? route('live-cattle.request') : '#live-cattle' }}"
+                   @if (request()->routeIs('live-cattle.*')) aria-current="page" @endif
+                   class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('live-cattle.*') ? 'font-semibold bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-100 border-l-2 border-primary' : 'font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800' }}">Live Cattle Request</a>
                 @auth
                     @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
                         <a href="{{ route('dashboard') }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Operations Portal</a>

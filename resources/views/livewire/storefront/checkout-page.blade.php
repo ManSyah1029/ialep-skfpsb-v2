@@ -51,34 +51,39 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label for="addr-name" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Recipient Name</label>
-                                    <input id="addr-name" type="text" wire:model="recipient_name" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    <input id="addr-name" type="text" autocomplete="name" wire:model="recipient_name" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
                                     @error('recipient_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="addr-phone" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Phone Number</label>
-                                    <input id="addr-phone" type="text" wire:model="phone" placeholder="+60 12-345 6789" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    <input id="addr-phone" type="text" autocomplete="tel" wire:model="phone" placeholder="+60 12-345 6789" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
                                     @error('phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                             </div>
                             <div>
                                 <label for="addr-line1" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Address Line 1</label>
-                                <input id="addr-line1" type="text" wire:model="address_line_1" placeholder="Street, estate, or lot number" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                <input id="addr-line1" type="text" autocomplete="address-line1" wire:model="address_line_1" placeholder="Street, estate, or lot number" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
                                 @error('address_line_1') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="addr-line2" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Address Line 2 (Optional)</label>
+                                <input id="addr-line2" type="text" autocomplete="address-line2" wire:model="address_line_2" placeholder="Unit, building, or landmark" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                @error('address_line_2') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label for="addr-postcode" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Postal Code</label>
-                                    <input id="addr-postcode" type="text" wire:model="postal_code" placeholder="91000" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100 tabular-nums">
+                                    <input id="addr-postcode" type="text" autocomplete="postal-code" wire:model="postal_code" placeholder="91000" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100 tabular-nums">
                                     @error('postal_code') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="addr-city" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">City</label>
-                                    <input id="addr-city" type="text" wire:model="city" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    <input id="addr-city" type="text" autocomplete="address-level2" wire:model="city" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
                                     @error('city') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="addr-state" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">State</label>
-                                    <input id="addr-state" type="text" wire:model="state" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    <input id="addr-state" type="text" autocomplete="address-level1" wire:model="state" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
                                     @error('state') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                             </div>
@@ -144,7 +149,7 @@
                         <dd class="tabular-nums text-ink dark:text-slate-100">RM {{ number_format($subtotal, 2) }}</dd>
                     </div>
                     @if ($discount > 0)
-                        <div class="flex justify-between text-primary">
+                        <div class="flex justify-between text-primary dark:text-emerald-400">
                             <dt>Discount ({{ $coupon?->code }})</dt>
                             <dd class="font-semibold tabular-nums">- RM {{ number_format($discount, 2) }}</dd>
                         </div>

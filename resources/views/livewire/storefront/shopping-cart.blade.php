@@ -102,7 +102,7 @@
                         <dd class="font-medium text-ink dark:text-slate-100 tabular-nums">RM {{ number_format($subtotal, 2) }}</dd>
                     </div>
                     @if ($discount > 0)
-                        <div class="flex justify-between text-primary">
+                        <div class="flex justify-between text-primary dark:text-emerald-400">
                             <dt>Discount ({{ $appliedCoupon?->code }})</dt>
                             <dd class="font-semibold tabular-nums">- RM {{ number_format($discount, 2) }}</dd>
                         </div>

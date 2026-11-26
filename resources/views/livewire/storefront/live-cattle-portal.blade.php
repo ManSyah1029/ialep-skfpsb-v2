@@ -48,6 +48,24 @@
                 </div>
             </div>
 
+            @php
+                $selectedAnimal = $cattle_id
+                    ? ($allActiveCattle->firstWhere('id', (int) $cattle_id) ?? $availableCattle->firstWhere('id', (int) $cattle_id))
+                    : null;
+            @endphp
+
+            @if ($selectedAnimal)
+                <div class="px-4 py-2.5 bg-primary/5 dark:bg-primary/10 border-b border-hairline dark:border-slate-700 flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span class="font-medium text-ink dark:text-slate-100">
+                        Selected: <strong class="tabular-nums">{{ $selectedAnimal->tag_number }}</strong> ({{ ucfirst($selectedAnimal->category) }})
+                    </span>
+                    <div class="flex items-center gap-3">
+                        <a href="#lcr-request-form" class="font-semibold text-primary dark:text-emerald-400 hover:underline">Jump to form</a>
+                        <button type="button" wire:click="$set('cattle_id', null)" class="font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-200">Clear</button>
+                    </div>
+                </div>
+            @endif
+
             <!-- Mobile Card Layout -->
             <div x-auto-animate
                  wire:loading.class="opacity-60 pointer-events-none"
@@ -112,7 +130,7 @@
         </div>
 
         <!-- Request Submission Form -->
-        <div class="lg:col-span-5 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-6 space-y-4 lg:sticky lg:top-28">
+        <div id="lcr-request-form" class="lg:col-span-5 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-6 space-y-4 lg:sticky lg:top-28">
             <h2 class="text-lg font-semibold text-ink dark:text-slate-100">Submit Purchase Request</h2>
 
             @auth
@@ -167,6 +185,11 @@
                 </form>
             @else
                 <div class="border-t border-hairline-soft dark:border-slate-700 pt-4 space-y-3">
+                    @if ($selectedAnimal)
+                        <p class="px-3 py-2 rounded-lg bg-primary/5 dark:bg-primary/10 border border-primary/20 text-xs text-ink dark:text-slate-200">
+                            Selected animal: <strong class="tabular-nums">{{ $selectedAnimal->tag_number }}</strong> ({{ ucfirst($selectedAnimal->category) }} &middot; {{ $selectedAnimal->breed }})
+                        </p>
+                    @endif
                     <p class="text-sm text-body dark:text-slate-300 text-pretty">Please log in or register as a commercial customer to submit a Live Cattle Purchase Request.</p>
                     <div class="flex items-center gap-2">
                         <a href="{{ route('login') }}" class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center">Log in</a>
@@ -208,7 +231,15 @@
                                         {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : 'Pending quote' }}
                                     </td>
                                     <td class="px-5 py-3">
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-hairline dark:border-slate-600 bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200">
+                                        @php
+                                            $statusClasses = match ($req->status) {
+                                                'pending', 'quoted' => 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300',
+                                                'approved', 'completed' => 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300',
+                                                'rejected', 'cancelled' => 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60 text-red-800 dark:text-red-300',
+                                                default => 'border-hairline dark:border-slate-600 bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200',
+                                            };
+                                        @endphp
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border whitespace-nowrap {{ $statusClasses }}">
                                             {{ ucfirst($req->status) }}
                                         </span>
                                     </td>
