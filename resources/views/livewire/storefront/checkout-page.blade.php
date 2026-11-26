@@ -5,7 +5,7 @@
     </div>
 
     @if (session('error'))
-        <div class="px-4 py-3 rounded-lg bg-primary/10 border border-primary/25 text-sm font-medium text-error">
+        <div role="alert" class="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
             {{ session('error') }}
         </div>
     @endif
@@ -20,27 +20,77 @@
             <div class="lg:col-span-7 space-y-6">
                 <!-- Shipping Address -->
                 <section class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-6 space-y-4">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <h2 class="text-base font-semibold text-ink dark:text-slate-100">1. Delivery Address</h2>
-                        <a href="{{ route('addresses.index') }}" class="text-xs font-semibold text-primary underline">Manage Addresses</a>
+                        <div class="flex items-center gap-3">
+                            @if ($addresses->isNotEmpty())
+                                <button type="button" wire:click="$toggle('showInlineAddressForm')" class="text-xs font-semibold text-primary dark:text-emerald-400 underline">
+                                    {{ $showInlineAddressForm ? 'Use Saved Address' : '+ Add New Address' }}
+                                </button>
+                            @endif
+                            <a href="{{ route('addresses.index') }}" class="text-xs font-semibold text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-200 underline">Manage</a>
+                        </div>
                     </div>
 
-                    @forelse ($addresses as $addr)
-                        <label class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors {{ $selectedAddressId === $addr->id ? 'border-ink dark:border-slate-300 bg-surface-soft dark:bg-slate-900' : 'border-hairline dark:border-slate-700' }}">
-                            <input type="radio" wire:model="selectedAddressId" value="{{ $addr->id }}" class="mt-1 text-primary">
-                            <div class="text-sm">
-                                <p class="font-semibold text-ink dark:text-slate-100">{{ $addr->recipient_name }} &middot; {{ $addr->phone }}</p>
-                                <p class="text-xs text-body dark:text-slate-300 mt-0.5">
-                                    {{ $addr->address_line_1 }}@if($addr->address_line_2), {{ $addr->address_line_2 }}@endif,
-                                    {{ $addr->postal_code }} {{ $addr->city }}, {{ $addr->state }}
-                                </p>
+                    @if ($addresses->isNotEmpty() && !$showInlineAddressForm)
+                        @foreach ($addresses as $addr)
+                            <label class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors {{ $selectedAddressId === $addr->id ? 'border-ink dark:border-slate-300 bg-surface-soft dark:bg-slate-900' : 'border-hairline dark:border-slate-700' }}">
+                                <input type="radio" wire:model="selectedAddressId" value="{{ $addr->id }}" class="mt-1 text-primary">
+                                <div class="text-sm">
+                                    <p class="font-semibold text-ink dark:text-slate-100">{{ $addr->recipient_name }} &middot; {{ $addr->phone }}</p>
+                                    <p class="text-xs text-body dark:text-slate-300 mt-0.5">
+                                        {{ $addr->address_line_1 }}@if($addr->address_line_2), {{ $addr->address_line_2 }}@endif,
+                                        {{ $addr->postal_code }} {{ $addr->city }}, {{ $addr->state }}
+                                    </p>
+                                </div>
+                            </label>
+                        @endforeach
+                    @else
+                        <div class="p-4 rounded-lg bg-surface-soft dark:bg-slate-900 border border-hairline dark:border-slate-700 space-y-3">
+                            <p class="text-xs text-muted dark:text-slate-400">Enter your Sabah delivery address below. It will be saved to your account automatically.</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div>
+                                    <label for="addr-name" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Recipient Name</label>
+                                    <input id="addr-name" type="text" wire:model="recipient_name" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    @error('recipient_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label for="addr-phone" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Phone Number</label>
+                                    <input id="addr-phone" type="text" wire:model="phone" placeholder="+60 12-345 6789" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    @error('phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                </div>
                             </div>
-                        </label>
-                    @empty
-                        <div class="p-4 rounded-lg bg-surface-soft dark:bg-slate-900 border border-hairline dark:border-slate-700 text-sm text-muted dark:text-slate-400">
-                            No saved addresses. <a href="{{ route('addresses.index') }}" class="font-semibold text-primary underline">Add a delivery address</a> first.
+                            <div>
+                                <label for="addr-line1" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Address Line 1</label>
+                                <input id="addr-line1" type="text" wire:model="address_line_1" placeholder="Street, estate, or lot number" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                @error('address_line_1') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div>
+                                    <label for="addr-postcode" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Postal Code</label>
+                                    <input id="addr-postcode" type="text" wire:model="postal_code" placeholder="91000" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100 tabular-nums">
+                                    @error('postal_code') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label for="addr-city" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">City</label>
+                                    <input id="addr-city" type="text" wire:model="city" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    @error('city') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                </div>
+                                <div>
+                                    <label for="addr-state" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">State</label>
+                                    <input id="addr-state" type="text" wire:model="state" class="w-full h-10 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100">
+                                    @error('state') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                </div>
+                            </div>
+                            @if ($addresses->isNotEmpty())
+                                <div class="flex justify-end">
+                                    <button type="button" wire:click="saveInlineAddress" wire:loading.attr="disabled" class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
+                                        Save Address
+                                    </button>
+                                </div>
+                            @endif
                         </div>
-                    @endforelse
+                    @endif
                     @error('selectedAddressId') <p class="text-xs text-error">{{ $message }}</p> @enderror
                 </section>
 

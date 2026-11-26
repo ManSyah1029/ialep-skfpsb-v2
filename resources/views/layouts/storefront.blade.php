@@ -135,27 +135,29 @@
         <div x-show="mobileMenuOpen"
              x-cloak
              x-transition
-             class="lg:hidden border-t border-hairline bg-canvas"
+             x-trap.noscroll="mobileMenuOpen"
+             @keydown.escape.window="mobileMenuOpen = false"
+             class="lg:hidden border-t border-hairline dark:border-slate-800 bg-canvas dark:bg-slate-900"
              role="dialog"
              aria-modal="true"
              aria-label="Mobile navigation">
             <nav class="px-4 py-4 space-y-1">
-                <a href="{{ Route::has('catalog.index') ? route('catalog.index') : '#catalog' }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">Catalog</a>
-                <a href="{{ Route::has('live-cattle.request') ? route('live-cattle.request') : '#live-cattle' }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">Live Cattle Request</a>
+                <a href="{{ Route::has('catalog.index') ? route('catalog.index') : '#catalog' }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Catalog</a>
+                <a href="{{ Route::has('live-cattle.request') ? route('live-cattle.request') : '#live-cattle' }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Live Cattle Request</a>
                 @auth
                     @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
-                        <a href="{{ route('dashboard') }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">Operations Portal</a>
+                        <a href="{{ route('dashboard') }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Operations Portal</a>
                     @endif
-                    <a href="{{ route('profile') }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">My Profile</a>
+                    <a href="{{ route('profile') }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">My Profile</a>
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
-                        <button type="submit" class="w-full text-left px-3 py-2.5 text-base font-medium text-error hover:bg-surface-soft rounded-lg">Log out</button>
+                        <button type="submit" class="w-full text-left px-3 py-2.5 text-base font-medium text-error hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Log out</button>
                     </form>
                 @else
-                    <hr class="border-hairline-soft my-2">
+                    <hr class="border-hairline-soft dark:border-slate-800 my-2">
                     <div class="grid grid-cols-2 gap-2 pt-1">
-                        <a href="{{ route('login') }}" class="text-center px-4 py-2.5 rounded-lg border border-ink text-sm font-medium text-ink">Log in</a>
-                        <a href="{{ route('register') }}" class="text-center px-4 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-medium">Register</a>
+                        <a href="{{ route('login') }}" class="text-center px-4 py-2.5 rounded-lg border border-ink dark:border-slate-400 text-sm font-medium text-ink dark:text-slate-100">Log in</a>
+                        <a href="{{ route('register') }}" class="text-center px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Register</a>
                     </div>
                 @endauth
             </nav>

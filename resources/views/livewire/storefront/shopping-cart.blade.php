@@ -2,7 +2,7 @@
     <h1 class="text-[28px] font-bold tracking-tight text-ink dark:text-slate-100">Shopping Cart</h1>
 
     @if (session('error'))
-        <div class="px-4 py-3 rounded-[10px] bg-primary/10 border border-primary/25 text-sm font-medium text-error">
+        <div role="alert" class="px-4 py-3 rounded-[10px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
             {{ session('error') }}
         </div>
     @endif
@@ -29,23 +29,38 @@
 
                         <div class="flex items-center justify-between sm:justify-end gap-4">
                             <div class="inline-flex items-center border border-hairline dark:border-slate-600 rounded-lg bg-canvas dark:bg-slate-900">
-                                <button type="button" wire:click="decrement({{ $item->id }})" class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-l-lg" aria-label="Decrease quantity">-</button>
+                                <button type="button"
+                                        wire:click="decrement({{ $item->id }})"
+                                        wire:loading.attr="disabled"
+                                        @disabled($item->quantity <= 1)
+                                        class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-l-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                                        aria-label="Decrease quantity">-</button>
                                 <input type="number"
                                        min="1"
                                        max="{{ max(1, (int) $item->product->available_stock) }}"
                                        value="{{ $item->quantity }}"
                                        wire:change="updateQuantity({{ $item->id }}, $event.target.value)"
                                        aria-label="Quantity for {{ $item->product->name }}"
-                                       class="w-12 h-10 text-center text-sm font-semibold text-ink dark:text-slate-100 bg-transparent border-x border-hairline dark:border-slate-600 tabular-nums focus:outline-none">
-                                <button type="button" wire:click="increment({{ $item->id }})" class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-r-lg" aria-label="Increase quantity">+</button>
+                                       class="w-12 h-10 text-center text-sm font-semibold text-ink dark:text-slate-100 bg-transparent border-x border-hairline dark:border-slate-600 tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink dark:focus-visible:ring-slate-300">
+                                <button type="button"
+                                        wire:click="increment({{ $item->id }})"
+                                        wire:loading.attr="disabled"
+                                        @disabled($item->quantity >= (int) $item->product->available_stock)
+                                        class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                                        aria-label="Increase quantity">+</button>
                             </div>
 
                             <p class="w-24 text-right text-sm font-bold text-ink dark:text-slate-100 tabular-nums">
                                 RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}
                             </p>
 
-                            <button type="button" wire:click="removeItem({{ $item->id }})" class="min-h-[44px] px-2 inline-flex items-center text-xs font-semibold text-error hover:underline">
-                                Remove
+                            <button type="button"
+                                    wire:click="removeItem({{ $item->id }})"
+                                    wire:loading.attr="disabled"
+                                    wire:target="removeItem({{ $item->id }})"
+                                    class="min-h-[44px] px-2 inline-flex items-center text-xs font-semibold text-error hover:underline disabled:opacity-50">
+                                <span wire:loading.remove wire:target="removeItem({{ $item->id }})">Remove</span>
+                                <span wire:loading wire:target="removeItem({{ $item->id }})">Removing...</span>
                             </button>
                         </div>
                     </div>
@@ -60,7 +75,7 @@
                     <label for="coupon-code" class="block text-xs font-semibold text-ink dark:text-slate-200">Promotional Coupon</label>
                     <div class="flex gap-2">
                         <input id="coupon-code" type="text" wire:model="couponCode" placeholder="SAWIT10"
-                               class="flex-1 h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm uppercase text-ink dark:text-slate-100 focus:border-ink dark:focus:border-slate-400 focus:outline-none">
+                               class="flex-1 h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm uppercase text-ink dark:text-slate-100 focus:border-ink dark:focus:border-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink dark:focus-visible:ring-slate-300">
                         <button type="submit" class="h-11 px-4 rounded-lg border border-ink dark:border-slate-400 text-xs font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700">
                             Apply
                         </button>
@@ -92,6 +107,12 @@
                         <dd class="tabular-nums">RM {{ number_format($total, 2) }}</dd>
                     </div>
                 </dl>
+
+                @guest
+                    <p class="px-3 py-2 rounded-lg bg-surface-soft dark:bg-slate-900 border border-hairline dark:border-slate-700 text-xs text-body dark:text-slate-300 text-pretty">
+                        Log in or register to complete checkout — your cart items will be preserved.
+                    </p>
+                @endguest
 
                 <a href="{{ route('checkout.index') }}"
                    class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold flex items-center justify-center transition-colors">

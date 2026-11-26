@@ -20,6 +20,15 @@ class CheckoutPage extends Component
     public string $payment_method = 'stripe';
     public string $notes = '';
 
+    public bool $showInlineAddressForm = false;
+    public string $recipient_name = '';
+    public string $phone = '';
+    public string $address_line_1 = '';
+    public string $address_line_2 = '';
+    public string $city = 'Tawau';
+    public string $state = 'Sabah';
+    public string $postal_code = '';
+
     public function mount(): void
     {
         $default = CustomerAddress::query()
@@ -28,10 +37,41 @@ class CheckoutPage extends Component
             ->first();
 
         $this->selectedAddressId = $default?->id;
+        $this->recipient_name = Auth::user()?->name ?? '';
+        $this->showInlineAddressForm = $default === null;
+    }
+
+    public function saveInlineAddress(): CustomerAddress
+    {
+        $validated = $this->validate([
+            'recipient_name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string', 'max:30'],
+            'address_line_1' => ['required', 'string', 'max:255'],
+            'address_line_2' => ['nullable', 'string', 'max:255'],
+            'city' => ['required', 'string', 'max:100'],
+            'state' => ['required', 'string', 'max:100'],
+            'postal_code' => ['required', 'string', 'max:20'],
+        ]);
+
+        $hasAny = CustomerAddress::query()->where('user_id', Auth::id())->exists();
+        $address = CustomerAddress::query()->create(array_merge($validated, [
+            'user_id' => Auth::id(),
+            'is_default' => ! $hasAny,
+        ]));
+
+        $this->selectedAddressId = $address->id;
+        $this->showInlineAddressForm = false;
+        $this->reset(['address_line_1', 'address_line_2', 'postal_code']);
+
+        return $address;
     }
 
     public function placeOrder(OrderService $orders): void
     {
+        if (! $this->selectedAddressId && $this->showInlineAddressForm) {
+            $this->saveInlineAddress();
+        }
+
         $this->validate([
             'selectedAddressId' => ['required', 'integer', Rule::exists('customer_addresses', 'id')->where('user_id', Auth::id())],
             'payment_method' => ['required', Rule::in(['stripe', 'cod'])],

@@ -7,8 +7,11 @@
     </div>
 
     @if (session('status'))
-        <div class="px-4 py-3 rounded-[10px] bg-surface-soft dark:bg-slate-800 border border-hairline dark:border-slate-700 text-sm font-medium text-ink dark:text-slate-100">
-            {{ session('status') }}
+        <div role="status" aria-live="polite" class="px-4 py-3 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>{{ session('status') }}</span>
         </div>
     @endif
 
@@ -22,14 +25,14 @@
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                     <select wire:model.live="unitFilter" aria-label="Filter by estate"
-                            class="h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
+                            class="min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
                         <option value="">All Estates</option>
                         @foreach ($units as $unit)
                             <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                         @endforeach
                     </select>
                     <select wire:model.live="categoryFilter" aria-label="Filter by cattle category"
-                            class="h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
+                            class="min-h-[44px] sm:min-h-0 sm:h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
                         <option value="">All Categories</option>
                         <option value="bull">Bull</option>
                         <option value="cow">Cow</option>
@@ -39,7 +42,30 @@
                     </select>
                 </div>
             </div>
-            <div class="overflow-x-auto">
+
+            <!-- Mobile Card Layout -->
+            <div class="md:hidden divide-y divide-hairline-soft dark:divide-slate-700">
+                @forelse ($availableCattle as $animal)
+                    <div class="p-4 flex items-center justify-between gap-3 {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : '' }}">
+                        <div class="min-w-0 space-y-1">
+                            <p class="font-semibold text-sm text-ink dark:text-slate-100 tabular-nums">{{ $animal->tag_number }}</p>
+                            <p class="text-xs text-body dark:text-slate-300">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</p>
+                            <p class="text-xs text-muted dark:text-slate-400 tabular-nums">
+                                {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '—' }} &middot; {{ $animal->operatingUnit->name }}
+                            </p>
+                        </div>
+                        <button type="button" wire:click="selectAnimal({{ $animal->id }}, '{{ $animal->category }}')"
+                                class="min-h-[44px] px-4 rounded-lg text-xs font-semibold flex-shrink-0 transition-colors {{ $cattle_id === $animal->id ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'border border-hairline dark:border-slate-600 text-ink dark:text-slate-200' }}">
+                            {{ $cattle_id === $animal->id ? 'Selected' : 'Select' }}
+                        </button>
+                    </div>
+                @empty
+                    <p class="p-6 text-center text-sm text-muted dark:text-slate-400">No active cattle listed right now.</p>
+                @endforelse
+            </div>
+
+            <!-- Desktop Table -->
+            <div class="hidden md:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="border-b border-hairline dark:border-slate-700 bg-surface-soft dark:bg-slate-900 text-xs font-semibold text-muted dark:text-slate-400 uppercase tracking-wider">
@@ -130,10 +156,10 @@
                 </form>
             @else
                 <div class="border-t border-hairline-soft dark:border-slate-700 pt-4 space-y-3">
-                    <p class="text-sm text-body dark:text-slate-300">Please log in or register as a commercial customer to submit a Live Cattle Purchase Request.</p>
+                    <p class="text-sm text-body dark:text-slate-300 text-pretty">Please log in or register as a commercial customer to submit a Live Cattle Purchase Request.</p>
                     <div class="flex items-center gap-2">
-                        <a href="{{ route('login') }}" class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center">Log in</a>
-                        <a href="{{ route('register') }}" class="h-10 px-4 rounded-lg border border-ink dark:border-slate-400 text-ink dark:text-slate-100 text-xs font-semibold inline-flex items-center">Register</a>
+                        <a href="{{ route('login') }}" class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center">Log in</a>
+                        <a href="{{ route('register') }}" class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg border border-ink dark:border-slate-400 text-ink dark:text-slate-100 text-xs font-semibold inline-flex items-center">Register</a>
                     </div>
                 </div>
             @endauth
@@ -155,7 +181,7 @@
                                 <th class="px-5 py-3">Qty</th>
                                 <th class="px-5 py-3">Quoted Price</th>
                                 <th class="px-5 py-3">Status</th>
-                                <th class="px-5 py-3">Admin Notes</th>
+                                <th class="px-5 py-3">Review Notes</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-hairline-soft dark:divide-slate-700 text-sm">
