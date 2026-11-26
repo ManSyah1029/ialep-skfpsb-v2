@@ -1,0 +1,212 @@
+<div class="max-w-[1360px] mx-auto space-y-6">
+    <!-- Header & Filters -->
+    <div class="bg-canvas border border-hairline rounded-[14px] p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-semibold text-ink">Users &amp; Role Assignment</h2>
+                <p class="text-sm text-muted">Manage System Administrators, Farm Staff, and Commercial Customers.</p>
+            </div>
+            <button type="button" wire:click="openCreateModal"
+                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+                </svg>
+                Add User
+            </button>
+        </div>
+
+        @if (session('status'))
+            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="px-4 py-3 rounded-lg bg-primary/10 border border-primary/25 text-sm font-medium text-error">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="search" wire:model.live.debounce.300ms="search"
+                   placeholder="Search name, email, or phone..."
+                   aria-label="Search users"
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+
+            <select wire:model.live="roleFilter" aria-label="Filter by role"
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                <option value="">All Roles</option>
+                <option value="admin">System Admin</option>
+                <option value="staff">Farm Staff</option>
+                <option value="customer">Customer</option>
+            </select>
+
+            <select wire:model.live="statusFilter" aria-label="Filter by status"
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                <option value="">All Statuses</option>
+                <option value="1">Active</option>
+                <option value="0">Inactive</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
+                        <th class="px-5 py-3.5">User</th>
+                        <th class="px-5 py-3.5">Role</th>
+                        <th class="px-5 py-3.5">Operating Unit</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline-soft text-sm">
+                    @forelse ($users as $user)
+                        <tr class="hover:bg-surface-soft/50">
+                            <td class="px-5 py-3.5">
+                                <p class="font-semibold text-ink">{{ $user->name }}</p>
+                                <p class="text-xs text-muted">{{ $user->email }} @if($user->phone) &middot; {{ $user->phone }} @endif</p>
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
+                                    {{ $user->role === 'admin' ? 'bg-primary/10 text-primary border-primary/25' : ($user->role === 'staff' ? 'bg-surface-strong text-ink border-hairline' : 'bg-surface-soft text-muted border-hairline') }}">
+                                    {{ ucfirst($user->role) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-body">
+                                {{ $user->operatingUnit?->name ?? '—' }}
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $user->is_active ? 'text-ink' : 'text-error' }}">
+                                    <span class="w-2 h-2 rounded-full {{ $user->is_active ? 'bg-emerald-600' : 'bg-error' }}"></span>
+                                    {{ $user->is_active ? 'Active' : 'Inactive' }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                                <button type="button" wire:click="openEditModal({{ $user->id }})"
+                                        class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                    Edit
+                                </button>
+                                @if ($user->id !== auth()->id())
+                                    <button type="button" wire:click="toggleStatus({{ $user->id }})"
+                                            class="px-3 py-1.5 rounded-lg border border-hairline hover:bg-surface-soft text-xs font-medium {{ $user->is_active ? 'text-error' : 'text-ink' }} transition-colors">
+                                        {{ $user->is_active ? 'Deactivate' : 'Activate' }}
+                                    </button>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-5 py-10 text-center text-sm text-muted">
+                                No users match your current search or filter criteria.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($users->hasPages())
+            <div class="px-5 py-3.5 border-t border-hairline-soft">
+                {{ $users->links() }}
+            </div>
+        @endif
+    </div>
+
+    <!-- Create / Edit Modal -->
+    @if ($showModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+            <div class="w-full max-w-lg bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
+                <div class="flex items-center justify-between">
+                    <h3 id="user-modal-title" class="text-lg font-semibold text-ink">
+                        {{ $editingUserId ? 'Edit User' : 'Create User' }}
+                    </h3>
+                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form wire:submit="saveUser" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="user-name" class="block text-xs font-semibold text-ink mb-1">Full name</label>
+                            <input id="user-name" type="text" wire:model="name"
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                            @error('name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label for="user-phone" class="block text-xs font-semibold text-ink mb-1">Phone</label>
+                            <input id="user-phone" type="text" wire:model="phone"
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                            @error('phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="user-email" class="block text-xs font-semibold text-ink mb-1">Email address</label>
+                        <input id="user-email" type="email" wire:model="email"
+                               class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                        @error('email') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="user-role" class="block text-xs font-semibold text-ink mb-1">Role</label>
+                            <select id="user-role" wire:model="role"
+                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                <option value="admin">System Admin</option>
+                                <option value="staff">Farm Staff</option>
+                                <option value="customer">Customer</option>
+                            </select>
+                            @error('role') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+
+                        <div>
+                            <label for="user-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
+                            <select id="user-unit" wire:model="operating_unit_id"
+                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                <option value="">None / Unassigned</option>
+                                @foreach ($operatingUnits as $unit)
+                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('operating_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="user-password" class="block text-xs font-semibold text-ink mb-1">
+                            Password @if($editingUserId) <span class="font-normal text-muted">(leave blank to keep current)</span> @endif
+                        </label>
+                        <input id="user-password" type="password" wire:model="password"
+                               class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                        @error('password') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+                        <input type="checkbox" wire:model="is_active" class="rounded border-hairline text-primary">
+                        <span>Account is active</span>
+                    </label>
+                    @error('is_active') <p class="text-xs text-error">{{ $message }}</p> @enderror
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" wire:click="$set('showModal', false)"
+                                class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
+                            Cancel
+                        </button>
+                        <button type="submit"
+                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
+                            {{ $editingUserId ? 'Update User' : 'Create User' }}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+</div>

@@ -1,0 +1,68 @@
+<div class="max-w-3xl mx-auto space-y-6">
+    <section class="bg-canvas border border-hairline rounded-[14px] p-6">
+        <h2 class="text-lg font-semibold text-ink">General Platform Settings</h2>
+        <p class="mt-1 text-sm text-muted">Configure SKFPSB organization details, inventory thresholds, and checkout stock reservation windows.</p>
+
+        @if (session('status'))
+            <div class="mt-4 px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        <form wire:submit="saveSettings" class="mt-6 space-y-6">
+            <div class="space-y-4">
+                <h3 class="text-sm font-semibold text-ink border-b border-hairline-soft pb-2">Company Information</h3>
+
+                <div>
+                    <label for="company-name" class="block text-sm font-medium text-ink mb-1.5">Company name</label>
+                    <input id="company-name" type="text" wire:model="company_name"
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    @error('company_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="company-address" class="block text-sm font-medium text-ink mb-1.5">Company address</label>
+                    <textarea id="company-address" rows="2" wire:model="company_address"
+                              class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none"></textarea>
+                    @error('company_address') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="company-phone" class="block text-sm font-medium text-ink mb-1.5">Contact phone</label>
+                    <input id="company-phone" type="text" wire:model="company_phone"
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    @error('company_phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-sm font-semibold text-ink border-b border-hairline-soft pb-2">Inventory &amp; Checkout Controls</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="low-stock" class="block text-sm font-medium text-ink mb-1.5">Default low-stock threshold</label>
+                        <input id="low-stock" type="number" min="1" wire:model="default_low_stock_threshold"
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-2 focus:border-ink focus:outline-none">
+                        <p class="mt-1 text-xs text-muted">Minimum quantity before triggering Module 5 low-stock alerts.</p>
+                        @error('default_low_stock_threshold') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="reservation-minutes" class="block text-sm font-medium text-ink mb-1.5">Stock reservation expiry (minutes)</label>
+                        <input id="reservation-minutes" type="number" min="1" max="60" wire:model="stock_reservation_minutes"
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-2 focus:border-ink focus:outline-none">
+                        <p class="mt-1 text-xs text-muted">Default: 5 minutes for pending Stripe FPX/Card checkouts.</p>
+                        @error('stock_reservation_minutes') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit"
+                        class="h-10 px-6 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                    Save Settings
+                </button>
+            </div>
+        </form>
+    </section>
+</div>

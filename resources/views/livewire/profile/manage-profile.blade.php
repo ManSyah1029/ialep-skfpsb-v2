@@ -1,0 +1,94 @@
+<div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <!-- Profile Details Card -->
+    <section class="bg-canvas border border-hairline rounded-[14px] p-6">
+        <h2 class="text-lg font-semibold text-ink">Account Details</h2>
+        <p class="mt-1 text-sm text-muted">Update your name, email address, and contact phone number.</p>
+
+        @if (session('profile_status'))
+            <div class="mt-4 px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+                {{ session('profile_status') }}
+            </div>
+        @endif
+
+        <form wire:submit="updateProfile" class="mt-6 space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="profile-name" class="block text-sm font-medium text-ink mb-1.5">Full name</label>
+                    <input id="profile-name" type="text" wire:model="name"
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    @error('name') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="profile-phone" class="block text-sm font-medium text-ink mb-1.5">Phone number</label>
+                    <input id="profile-phone" type="tel" wire:model="phone" placeholder="+60 12-345 6789"
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    @error('phone') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+            </div>
+
+            <div>
+                <label for="profile-email" class="block text-sm font-medium text-ink mb-1.5">Email address</label>
+                <input id="profile-email" type="email" wire:model="email"
+                       class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                @error('email') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="flex items-center justify-between pt-2">
+                <div class="text-xs text-muted">
+                    Role: <span class="font-semibold text-ink uppercase">{{ auth()->user()->role }}</span>
+                    @if (auth()->user()->operatingUnit)
+                        &middot; Unit: <span class="font-semibold text-ink">{{ auth()->user()->operatingUnit->name }}</span>
+                    @endif
+                </div>
+                <button type="submit"
+                        class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </section>
+
+    <!-- Change Password Card -->
+    <section class="bg-canvas border border-hairline rounded-[14px] p-6">
+        <h2 class="text-lg font-semibold text-ink">Change Password</h2>
+        <p class="mt-1 text-sm text-muted">Use a strong password to keep your iALEP account secure.</p>
+
+        @if (session('password_status'))
+            <div class="mt-4 px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+                {{ session('password_status') }}
+            </div>
+        @endif
+
+        <form wire:submit="updatePassword" class="mt-6 space-y-4">
+            <div>
+                <label for="current-password" class="block text-sm font-medium text-ink mb-1.5">Current password</label>
+                <input id="current-password" type="password" wire:model="current_password"
+                       class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                @error('current_password') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label for="new-password" class="block text-sm font-medium text-ink mb-1.5">New password</label>
+                    <input id="new-password" type="password" wire:model="password"
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    @error('password') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div>
+                    <label for="confirm-password" class="block text-sm font-medium text-ink mb-1.5">Confirm new password</label>
+                    <input id="confirm-password" type="password" wire:model="password_confirmation"
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                </div>
+            </div>
+
+            <div class="flex justify-end pt-2">
+                <button type="submit"
+                        class="h-10 px-5 rounded-lg bg-ink hover:bg-body text-on-dark text-sm font-medium transition-colors">
+                    Update Password
+                </button>
+            </div>
+        </form>
+    </section>
+</div>
