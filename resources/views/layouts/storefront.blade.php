@@ -11,7 +11,7 @@
 </head>
 <body class="bg-canvas dark:bg-slate-900 text-ink dark:text-slate-100 antialiased min-h-screen flex flex-col">
     <!-- Top Navigation -->
-    <header x-data="{ mobileMenuOpen: false }" class="border-b border-hairline dark:border-slate-800 sticky top-0 z-50 bg-canvas/95 dark:bg-slate-900/95 backdrop-blur-sm">
+    <header x-data="{ mobileMenuOpen: false }" class="border-b border-hairline sticky top-0 z-50 bg-canvas/80 dark:bg-canvas/75 backdrop-blur-md backdrop-saturate-150 dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)]">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
             <!-- Brand Wordmark -->
             <a href="{{ route('home') }}" class="flex items-center gap-2.5 flex-shrink-0" aria-label="SKFPSB iALEP Home">
@@ -72,13 +72,14 @@
 
                         <div x-show="open"
                              x-cloak
-                             x-transition:enter="transition ease-out duration-100"
-                             x-transition:enter-start="opacity-0 -translate-y-1"
-                             x-transition:enter-end="opacity-100 translate-y-0"
-                             x-transition:leave="transition ease-in duration-75"
-                             x-transition:leave-start="opacity-100 translate-y-0"
-                             x-transition:leave-end="opacity-0 -translate-y-1"
-                             class="absolute right-0 mt-2 w-56 bg-surface-card border border-hairline rounded-[14px] shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] py-1.5 z-50"
+                             @keydown.escape.window="open = false"
+                             x-transition:enter="transition ease-out duration-150"
+                             x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                             x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-100"
+                             x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                             x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                             class="absolute right-0 mt-2 w-56 bg-surface-card/90 dark:bg-slate-900/85 backdrop-blur-lg border border-hairline dark:border-white/10 rounded-[14px] shadow-lg py-1.5 z-50"
                              role="menu">
                             <div class="px-4 py-2.5 border-b border-hairline-soft">
                                 <p class="text-sm font-semibold text-ink truncate">{{ auth()->user()->name }}</p>
@@ -106,7 +107,7 @@
                             Log in
                         </a>
                         <a href="{{ route('register') }}"
-                           class="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                           class="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98]">
                             Register
                         </a>
                     </div>
@@ -134,10 +135,15 @@
         <!-- Mobile Menu -->
         <div x-show="mobileMenuOpen"
              x-cloak
-             x-transition
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100 translate-y-0"
+             x-transition:leave-end="opacity-0 -translate-y-1"
              x-trap.noscroll="mobileMenuOpen"
              @keydown.escape.window="mobileMenuOpen = false"
-             class="lg:hidden border-t border-hairline dark:border-slate-800 bg-canvas dark:bg-slate-900"
+             class="lg:hidden border-t border-hairline dark:border-white/10 bg-surface-card/90 dark:bg-slate-900/85 backdrop-blur-lg shadow-lg"
              role="dialog"
              aria-modal="true"
              aria-label="Mobile navigation">

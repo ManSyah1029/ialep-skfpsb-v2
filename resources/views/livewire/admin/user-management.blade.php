@@ -118,7 +118,7 @@
 
     <!-- Create / Edit Modal -->
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
             <div class="w-full max-w-lg bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
                 <div class="flex items-center justify-between">
                     <h3 id="user-modal-title" class="text-lg font-semibold text-ink">

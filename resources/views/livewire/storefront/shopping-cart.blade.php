@@ -2,7 +2,12 @@
     <h1 class="text-[28px] font-bold tracking-tight text-ink dark:text-slate-100">Shopping Cart</h1>
 
     @if (session('error'))
-        <div role="alert" class="px-4 py-3 rounded-[10px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
+        <div role="alert"
+             x-data="{ show: true }" x-show="show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="px-4 py-3 rounded-[10px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
             {{ session('error') }}
         </div>
     @endif
@@ -11,15 +16,15 @@
         <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-10 text-center space-y-4">
             <p class="text-base font-semibold text-ink dark:text-slate-100">Your cart is empty</p>
             <p class="text-sm text-muted dark:text-slate-400">Browse our commercial catalog for animal feed, fertilizers, palm products, and processed beef.</p>
-            <a href="{{ route('catalog.index') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold">
+            <a href="{{ route('catalog.index') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold motion-safe:transition-all duration-150 active:scale-[0.98]">
                 Browse Catalog
             </a>
         </div>
     @else
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div class="lg:col-span-8 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] divide-y divide-hairline-soft dark:divide-slate-700">
+            <div x-auto-animate class="lg:col-span-8 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] divide-y divide-hairline-soft dark:divide-slate-700">
                 @foreach ($items as $item)
-                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div wire:key="cart-item-{{ $item->id }}" class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div class="space-y-1">
                             <a href="{{ route('catalog.show', $item->product->slug) }}" class="text-base font-semibold text-ink dark:text-slate-100 hover:text-primary transition-colors">
                                 {{ $item->product->name }}
@@ -115,7 +120,7 @@
                 @endguest
 
                 <a href="{{ route('checkout.index') }}"
-                   class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold flex items-center justify-center transition-colors">
+                   class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold flex items-center justify-center motion-safe:transition-all duration-150 active:scale-[0.98]">
                     Proceed to Checkout
                 </a>
                 <p class="text-xs text-muted dark:text-slate-400 text-center">Stock is held for 5 minutes once you proceed to Stripe checkout.</p>

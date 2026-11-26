@@ -10,13 +10,13 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('inventory.feeding') }}" class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium inline-flex items-center transition-colors">
+            <a href="{{ route('inventory.feeding') }}" class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium inline-flex items-center motion-safe:transition-all duration-150 active:scale-[0.98]">
                 + Log Daily Feed
             </a>
-            <a href="{{ route('logistics.vouchers') }}" class="h-10 px-4 rounded-lg border border-ink text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft transition-colors">
+            <a href="{{ route('logistics.vouchers') }}" class="h-10 px-4 rounded-lg border border-ink text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft motion-safe:transition-all duration-150 active:scale-[0.98]">
                 CTV / SIV Hub
             </a>
-            <a href="{{ route('reports.index') }}" class="h-10 px-4 rounded-lg border border-hairline text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft transition-colors">
+            <a href="{{ route('reports.index') }}" class="h-10 px-4 rounded-lg border border-hairline text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft motion-safe:transition-all duration-150 active:scale-[0.98]">
                 Export Reports
             </a>
         </div>
@@ -24,22 +24,22 @@
 
     <!-- Livestock KPIs -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Active Cattle</p>
             <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums">{{ number_format($activeCattleCount) }}</p>
             <p class="mt-1 text-xs text-muted">Across all operating units</p>
         </div>
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Calvings (Month)</p>
             <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums">{{ number_format($calvingsThisMonth) }}</p>
             <p class="mt-1 text-xs text-muted">LCC registered this month</p>
         </div>
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Mortalities (Month)</p>
             <p class="mt-1.5 text-2xl font-bold {{ $mortalitiesThisMonth > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums">{{ number_format($mortalitiesThisMonth) }}</p>
             <p class="mt-1 text-xs text-muted">LMC logged this month</p>
         </div>
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Pending Vouchers</p>
             <p class="mt-1.5 text-2xl font-bold {{ $pendingVouchersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums">{{ number_format($pendingVouchersCount) }}</p>
             <p class="mt-1 text-xs text-muted">CTV / SIV / CRF in workflow</p>
@@ -48,22 +48,22 @@
 
     <!-- Commercial & Inventory KPIs -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Paid Revenue</p>
             <p class="mt-1.5 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">RM {{ number_format($paidRevenue, 2) }}</p>
             <p class="mt-1 text-xs text-muted">Settled Stripe &amp; COD orders</p>
         </div>
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Unpaid Orders</p>
             <p class="mt-1.5 text-2xl font-bold {{ $unpaidOrdersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums">{{ number_format($unpaidOrdersCount) }}</p>
             <p class="mt-1 text-xs text-muted"><a href="{{ route('orders.unpaid') }}" class="underline">Monitor unpaid</a></p>
         </div>
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Low-Stock Products</p>
             <p class="mt-1.5 text-2xl font-bold {{ $lowStockCount > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums">{{ number_format($lowStockCount) }}</p>
             <p class="mt-1 text-xs text-muted"><a href="{{ route('inventory.products') }}" class="underline">Check stock</a></p>
         </div>
-        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
             <p class="text-xs font-medium text-muted">Farm Feed Consumed</p>
             <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums">{{ number_format($feedConsumedThisMonth, 1) }}</p>
             <p class="mt-1 text-xs text-muted">Units fed this month</p>

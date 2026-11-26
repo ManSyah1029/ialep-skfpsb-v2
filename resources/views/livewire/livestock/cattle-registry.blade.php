@@ -7,7 +7,7 @@
                 <p class="text-sm text-muted">Track herd inventory, sire/dam lineage, weights, and operating unit placement.</p>
             </div>
             <button type="button" wire:click="openCreateModal"
-                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
                 </svg>
@@ -16,7 +16,12 @@
         </div>
 
         @if (session('status'))
-            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+            <div role="status" aria-live="polite"
+                 x-data="{ show: true }" x-show="show"
+                 x-transition:enter="transition ease-out duration-200"
+                 x-transition:enter-start="opacity-0 -translate-y-1"
+                 x-transition:enter-end="opacity-100 translate-y-0"
+                 class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
                 <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                 </svg>
@@ -69,7 +74,9 @@
     </div>
 
     <!-- Cattle Table -->
-    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+    <div wire:loading.class="opacity-60 pointer-events-none"
+         wire:target="search,unitFilter,categoryFilter,statusFilter,clearFilters,gotoPage,previousPage,nextPage"
+         class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
                 <thead>
@@ -149,10 +156,26 @@
 
     <!-- Create / Edit Cattle Modal -->
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cattle-modal-title"
-             x-data x-trap.noscroll="true"
+        <div class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cattle-modal-title"
+             x-data="{ modalVisible: false }"
+             x-init="$nextTick(() => modalVisible = true)"
+             x-show="modalVisible"
+             x-transition:enter="transition ease-out duration-150"
+             x-transition:enter-start="opacity-0"
+             x-transition:enter-end="opacity-100"
+             x-transition:leave="transition ease-in duration-100"
+             x-transition:leave-start="opacity-100"
+             x-transition:leave-end="opacity-0"
+             x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showModal', false)">
-            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-auto max-h-[90vh] overflow-y-auto">
+            <div x-show="modalVisible"
+                 x-transition:enter="transition ease-out duration-150"
+                 x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+                 x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave="transition ease-in duration-100"
+                 x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+                 x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+                 class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-auto max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between">
                     <h3 id="cattle-modal-title" class="text-lg font-semibold text-ink">
                         {{ $editingCattleId ? 'Edit Cattle Record' : 'Register Cattle' }}

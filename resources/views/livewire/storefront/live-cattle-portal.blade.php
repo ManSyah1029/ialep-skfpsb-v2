@@ -7,7 +7,12 @@
     </div>
 
     @if (session('status'))
-        <div role="status" aria-live="polite" class="px-4 py-3 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+        <div role="status" aria-live="polite"
+             x-data="{ show: true }" x-show="show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="px-4 py-3 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
             <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
@@ -44,9 +49,13 @@
             </div>
 
             <!-- Mobile Card Layout -->
-            <div class="md:hidden divide-y divide-hairline-soft dark:divide-slate-700">
+            <div x-auto-animate
+                 wire:loading.class="opacity-60 pointer-events-none"
+                 wire:target="unitFilter,categoryFilter"
+                 class="md:hidden divide-y divide-hairline-soft dark:divide-slate-700 transition-opacity duration-150">
                 @forelse ($availableCattle as $animal)
-                    <div class="p-4 flex items-center justify-between gap-3 {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : '' }}">
+                    <div wire:key="mobile-cattle-{{ $animal->id }}"
+                         class="p-4 flex items-center justify-between gap-3 transition-colors duration-150 {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : '' }}">
                         <div class="min-w-0 space-y-1">
                             <p class="font-semibold text-sm text-ink dark:text-slate-100 tabular-nums">{{ $animal->tag_number }}</p>
                             <p class="text-xs text-body dark:text-slate-300">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</p>
@@ -55,7 +64,7 @@
                             </p>
                         </div>
                         <button type="button" wire:click="selectAnimal({{ $animal->id }}, '{{ $animal->category }}')"
-                                class="min-h-[44px] px-4 rounded-lg text-xs font-semibold flex-shrink-0 transition-colors {{ $cattle_id === $animal->id ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'border border-hairline dark:border-slate-600 text-ink dark:text-slate-200' }}">
+                                class="min-h-[44px] px-4 rounded-lg text-xs font-semibold flex-shrink-0 motion-safe:transition-all duration-150 active:scale-[0.98] {{ $cattle_id === $animal->id ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'border border-hairline dark:border-slate-600 text-ink dark:text-slate-200' }}">
                             {{ $cattle_id === $animal->id ? 'Selected' : 'Select' }}
                         </button>
                     </div>
@@ -65,7 +74,9 @@
             </div>
 
             <!-- Desktop Table -->
-            <div class="hidden md:block overflow-x-auto">
+            <div wire:loading.class="opacity-60 pointer-events-none"
+                 wire:target="unitFilter,categoryFilter"
+                 class="hidden md:block overflow-x-auto transition-opacity duration-150">
                 <table class="w-full text-left border-collapse">
                     <thead>
                         <tr class="border-b border-hairline dark:border-slate-700 bg-surface-soft dark:bg-slate-900 text-xs font-semibold text-muted dark:text-slate-400 uppercase tracking-wider">

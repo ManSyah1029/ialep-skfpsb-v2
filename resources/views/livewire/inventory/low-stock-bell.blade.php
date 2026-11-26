@@ -15,25 +15,34 @@
         @endif
     </button>
 
-    <div x-show="open" x-cloak x-transition
-         class="absolute right-0 mt-2 w-80 bg-canvas border border-hairline rounded-[14px] shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] p-3 z-50 space-y-2">
+    <div x-show="open" x-cloak
+         @keydown.escape.window="open = false"
+         x-transition:enter="transition ease-out duration-150"
+         x-transition:enter-start="opacity-0 scale-95 translate-y-1"
+         x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+         x-transition:leave="transition ease-in duration-100"
+         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+         x-transition:leave-end="opacity-0 scale-95 translate-y-1"
+         class="absolute right-0 mt-2 w-80 bg-surface-card/90 dark:bg-slate-900/85 backdrop-blur-lg border border-hairline dark:border-white/10 rounded-[14px] shadow-lg p-3 z-50 space-y-2">
         <div class="flex items-center justify-between px-1 pb-2 border-b border-hairline-soft">
             <span class="text-xs font-bold uppercase tracking-wider text-ink">Low-Stock Alerts</span>
             <a href="{{ route('inventory.products') }}" class="text-xs font-medium text-primary dark:text-emerald-400 underline">Manage Stock</a>
         </div>
 
-        @forelse ($lowStockProducts as $item)
-            <div class="p-2.5 rounded-lg bg-surface-soft border border-hairline-soft flex items-center justify-between gap-2 text-xs">
-                <div class="min-w-0">
-                    <p class="font-semibold text-ink truncate">{{ $item->name }}</p>
-                    <p class="text-muted">Threshold: {{ number_format((float) $item->low_stock_threshold, 0) }}</p>
+        <div x-auto-animate class="space-y-2">
+            @forelse ($lowStockProducts as $item)
+                <div wire:key="low-stock-{{ $item->id }}" class="p-2.5 rounded-lg bg-surface-soft border border-hairline-soft flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <p class="font-semibold text-ink truncate">{{ $item->name }}</p>
+                        <p class="text-muted">Threshold: {{ number_format((float) $item->low_stock_threshold, 0) }}</p>
+                    </div>
+                    <span class="font-bold text-danger dark:text-rose-400 tabular-nums flex-shrink-0">
+                        {{ number_format($item->available_stock, 0) }} {{ $item->unit_of_measure }}
+                    </span>
                 </div>
-                <span class="font-bold text-danger dark:text-rose-400 tabular-nums flex-shrink-0">
-                    {{ number_format($item->available_stock, 0) }} {{ $item->unit_of_measure }}
-                </span>
-            </div>
-        @empty
-            <p class="px-2 py-3 text-xs text-muted text-center">All products are above low-stock thresholds.</p>
-        @endforelse
+            @empty
+                <p class="px-2 py-3 text-xs text-muted text-center">All products are above low-stock thresholds.</p>
+            @endforelse
+        </div>
     </div>
 </div>

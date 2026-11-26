@@ -1,6 +1,11 @@
 <div class="max-w-[1360px] mx-auto space-y-6">
     @if (session('status'))
-        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+        <div role="status" aria-live="polite"
+             x-data="{ show: true }" x-show="show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
             <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
             </svg>
@@ -132,7 +137,7 @@
                         :disabled="exceedsStock"
                         wire:loading.attr="disabled"
                         wire:target="recordFeeding"
-                        class="w-full h-10 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        class="w-full h-10 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
                     <span wire:loading.remove wire:target="recordFeeding">Record Feed &amp; Sync Stock</span>
                     <span wire:loading wire:target="recordFeeding">Syncing...</span>
                 </button>
@@ -190,7 +195,9 @@
     </div>
 
     <!-- Recent Feeding Logs -->
-    <section class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+    <section wire:loading.class="opacity-60 pointer-events-none"
+             wire:target="recordFeeding,gotoPage,previousPage,nextPage"
+             class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="px-5 py-4 border-b border-hairline">
             <h3 class="text-base font-semibold text-ink">Recent Daily Herd Feeding Logs</h3>
         </div>

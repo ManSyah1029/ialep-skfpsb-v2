@@ -117,7 +117,7 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
             <div class="w-full max-w-xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
                 <div class="flex items-center justify-between">
                     <h3 id="log-modal-title" class="text-lg font-semibold text-ink">Add Daily Operation Log</h3>

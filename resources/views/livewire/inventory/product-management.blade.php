@@ -102,7 +102,7 @@
 
     <!-- Product Modal -->
     @if ($showProductModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true">
             <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4 my-8">
                 <h3 class="text-lg font-semibold text-ink">{{ $editingProductId ? 'Edit Product' : 'Create Product' }}</h3>
                 <form wire:submit="saveProduct" class="space-y-4">
@@ -182,7 +182,7 @@
 
     <!-- Restock / Adjust Modal -->
     @if ($showStockModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true">
             <div class="w-full max-w-md bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
                 <h3 class="text-lg font-semibold text-ink">Stock Mutation: {{ $stockProductName }}</h3>
                 <form wire:submit="applyStockChange" class="space-y-4">
@@ -214,7 +214,7 @@
 
     <!-- Category Modal -->
     @if ($showCategoryModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true">
             <div class="w-full max-w-md bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
                 <h3 class="text-lg font-semibold text-ink">New Product Category</h3>
                 <form wire:submit="saveCategory" class="space-y-4">

@@ -28,19 +28,24 @@
     <!-- Category Strip -->
     <div class="flex flex-wrap items-center gap-2 border-b border-hairline dark:border-slate-800 pb-4" role="group" aria-label="Filter by product category">
         <button type="button" aria-pressed="{{ $category === '' ? 'true' : 'false' }}" wire:click="$set('category', '')"
-                class="h-10 px-4 rounded-full text-sm font-medium transition-colors duration-150 {{ $category === '' ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-200 hover:bg-surface-strong dark:hover:bg-slate-700' }}">
+                class="h-10 px-4 rounded-full text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98] {{ $category === '' ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-200 hover:bg-surface-strong dark:hover:bg-slate-700' }}">
             All Products
         </button>
         @foreach ($categories as $cat)
             <button type="button" aria-pressed="{{ $category === $cat->slug ? 'true' : 'false' }}" wire:click="$set('category', '{{ $cat->slug }}')"
-                    class="h-10 px-4 rounded-full text-sm font-medium transition-colors duration-150 {{ $category === $cat->slug ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-200 hover:bg-surface-strong dark:hover:bg-slate-700' }}">
+                    class="h-10 px-4 rounded-full text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98] {{ $category === $cat->slug ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-200 hover:bg-surface-strong dark:hover:bg-slate-700' }}">
                 {{ $cat->name }}
             </button>
         @endforeach
     </div>
 
     @if (session('status'))
-        <div role="status" aria-live="polite" class="px-4 py-3 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
+        <div role="status" aria-live="polite"
+             x-data="{ show: true }" x-show="show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="px-4 py-3 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
             <span class="flex items-center gap-2">
                 <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -52,15 +57,24 @@
     @endif
 
     @if (session('error'))
-        <div role="alert" class="px-4 py-3 rounded-[10px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
+        <div role="alert"
+             x-data="{ show: true }" x-show="show"
+             x-transition:enter="transition ease-out duration-200"
+             x-transition:enter-start="opacity-0 -translate-y-1"
+             x-transition:enter-end="opacity-100 translate-y-0"
+             class="px-4 py-3 rounded-[10px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
             {{ session('error') }}
         </div>
     @endif
 
     <!-- Product Grid -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+    <div x-auto-animate
+         wire:loading.class="opacity-60 pointer-events-none"
+         wire:target="search,category,clearFilters,gotoPage,previousPage,nextPage"
+         class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 transition-opacity duration-150">
         @forelse ($products as $product)
-            <article class="group bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] overflow-hidden flex flex-col hover:shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] transition-shadow duration-200">
+            <article wire:key="product-{{ $product->id }}"
+                     class="group bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] overflow-hidden flex flex-col motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <a href="{{ route('catalog.show', $product->slug) }}" class="block border-b border-hairline-soft dark:border-slate-700">
                     @if ($product->image_path)
                         <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="w-full h-40 object-cover">
@@ -133,7 +147,7 @@
                                 wire:loading.attr="disabled"
                                 wire:target="addToCart({{ $product->id }})"
                                 @disabled($product->available_stock < 1)
-                                class="h-10 px-4 rounded-lg text-xs font-semibold transition-colors duration-150 {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
+                                class="h-10 px-4 rounded-lg text-xs font-semibold motion-safe:transition-all duration-150 active:scale-[0.98] {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
                             <span wire:loading.remove wire:target="addToCart({{ $product->id }})">Add to Cart</span>
                             <span wire:loading wire:target="addToCart({{ $product->id }})">Adding...</span>
                         </button>
