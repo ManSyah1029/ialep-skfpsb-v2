@@ -68,10 +68,9 @@
                                 {{ number_format((float) $record->birth_weight_kg, 2) }} kg &middot; {{ ucfirst($record->calving_ease) }}
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
-                                    {{ $record->status === 'approved' ? 'bg-surface-soft text-ink border-hairline' : 'bg-primary/10 text-primary border-primary/25' }}">
+                                <x-status-badge :tone="$record->status === 'approved' ? 'emerald' : 'amber'" class="py-1">
                                     {{ ucfirst($record->status) }}
-                                </span>
+                                </x-status-badge>
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 @if ($record->status === 'pending' && auth()->user()?->isAdmin())
@@ -105,12 +104,18 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lcc-modal-title">
-            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="lcc-modal-title">
+            <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
                 <div class="flex items-center justify-between">
                     <h3 id="lcc-modal-title" class="text-lg font-semibold text-ink">Record Calving &amp; Auto-Register Calf</h3>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -120,7 +125,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="lcc-dam" class="block text-xs font-semibold text-ink mb-1">Dam (Mother)</label>
-                            <select id="lcc-dam" wire:model="dam_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="lcc-dam" wire:model="dam_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="">Select Dam</option>
                                 @foreach ($dams as $dam)
                                     <option value="{{ $dam->id }}">{{ $dam->tag_number }} {{ $dam->name ? "({$dam->name})" : '' }}</option>
@@ -130,7 +135,7 @@
                         </div>
                         <div>
                             <label for="lcc-sire" class="block text-xs font-semibold text-ink mb-1">Sire (Father)</label>
-                            <select id="lcc-sire" wire:model="sire_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="lcc-sire" wire:model="sire_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="">None / Unknown</option>
                                 @foreach ($sires as $sire)
                                     <option value="{{ $sire->id }}">{{ $sire->tag_number }} {{ $sire->name ? "({$sire->name})" : '' }}</option>
@@ -140,7 +145,7 @@
                         </div>
                         <div>
                             <label for="lcc-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                            <select id="lcc-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="lcc-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 @foreach ($units as $unit)
                                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                 @endforeach
@@ -152,17 +157,17 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="lcc-date" class="block text-xs font-semibold text-ink mb-1">Calving Date</label>
-                            <input id="lcc-date" type="date" wire:model="calving_date" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="lcc-date" type="date" wire:model="calving_date" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('calving_date') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="lcc-weight" class="block text-xs font-semibold text-ink mb-1">Birth Weight (kg)</label>
-                            <input id="lcc-weight" type="number" step="0.01" wire:model="birth_weight_kg" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink tabular-nums">
+                            <input id="lcc-weight" type="number" step="0.01" wire:model="birth_weight_kg" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
                             @error('birth_weight_kg') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="lcc-ease" class="block text-xs font-semibold text-ink mb-1">Calving Ease</label>
-                            <select id="lcc-ease" wire:model="calving_ease" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="lcc-ease" wire:model="calving_ease" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="normal">Normal</option>
                                 <option value="assisted">Assisted</option>
                                 <option value="difficult">Difficult</option>
@@ -177,17 +182,17 @@
                         <div>
                             <label for="calf-tag" class="block text-xs font-semibold text-ink mb-1">Calf Tag Number</label>
                             <input id="calf-tag" type="text" wire:model="calf_tag_number" placeholder="SK-LSB-0105"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink uppercase">
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink uppercase focus:border-ink focus:outline-none">
                             @error('calf_tag_number') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="calf-name" class="block text-xs font-semibold text-ink mb-1">Calf Name (Optional)</label>
-                            <input id="calf-name" type="text" wire:model="calf_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="calf-name" type="text" wire:model="calf_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('calf_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="calf-gender" class="block text-xs font-semibold text-ink mb-1">Calf Gender</label>
-                            <select id="calf-gender" wire:model="calf_gender" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="calf-gender" wire:model="calf_gender" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="female">Female</option>
                                 <option value="male">Male</option>
                             </select>
@@ -198,19 +203,19 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="calf-breed" class="block text-xs font-semibold text-ink mb-1">Breed</label>
-                            <input id="calf-breed" type="text" wire:model="calf_breed" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="calf-breed" type="text" wire:model="calf_breed" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('calf_breed') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="calf-color" class="block text-xs font-semibold text-ink mb-1">Coat Color</label>
-                            <input id="calf-color" type="text" wire:model="calf_coat_color" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="calf-color" type="text" wire:model="calf_coat_color" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('calf_coat_color') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <div>
                         <label for="lcc-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
-                        <textarea id="lcc-remarks" rows="2" wire:model="remarks" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm text-ink"></textarea>
+                        <textarea id="lcc-remarks" rows="2" wire:model="remarks" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
                     </div>
 
                     <div class="flex items-center justify-end gap-2 pt-2">

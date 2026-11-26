@@ -62,7 +62,7 @@
                                     {{ ucfirst($unit->type) }}
                                 </span>
                             </td>
-                            <td class="px-5 py-3.5 text-body">{{ $unit->location ?? '—' }}</td>
+                            <td class="px-5 py-3.5 text-body">{{ $unit->location ?? '-' }}</td>
                             <td class="px-5 py-3.5 text-body tabular-nums">{{ $unit->users_count }}</td>
                             <td class="px-5 py-3.5">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $unit->is_active ? 'text-ink' : 'text-error' }}">
@@ -100,14 +100,20 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true" aria-labelledby="unit-modal-title">
-            <div class="w-full max-w-lg bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="unit-modal-title">
+            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
                 <div class="flex items-center justify-between">
                     <h3 id="unit-modal-title" class="text-lg font-semibold text-ink">
                         {{ $editingUnitId ? 'Edit Operating Unit' : 'Create Operating Unit' }}
                     </h3>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -118,14 +124,14 @@
                         <div>
                             <label for="unit-name" class="block text-xs font-semibold text-ink mb-1">Unit name</label>
                             <input id="unit-name" type="text" wire:model="name"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="unit-code" class="block text-xs font-semibold text-ink mb-1">Code</label>
                             <input id="unit-code" type="text" wire:model="code" placeholder="LSB-01"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink uppercase focus:border-ink focus:outline-none">
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink uppercase focus:border-ink focus:outline-none">
                             @error('code') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -134,7 +140,7 @@
                         <div>
                             <label for="unit-type" class="block text-xs font-semibold text-ink mb-1">Type</label>
                             <select id="unit-type" wire:model="type"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                    class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="estate">Estate</option>
                                 <option value="feedlot">Feedlot</option>
                                 <option value="breedlot">Breedlot</option>
@@ -147,7 +153,7 @@
                         <div>
                             <label for="unit-location" class="block text-xs font-semibold text-ink mb-1">Location</label>
                             <input id="unit-location" type="text" wire:model="location" placeholder="Tawau, Sabah"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('location') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>

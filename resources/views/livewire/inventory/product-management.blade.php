@@ -66,14 +66,14 @@
                             <td class="px-5 py-3.5 tabular-nums text-xs">
                                 <span class="font-semibold text-ink">{{ number_format((float) $p->stock_quantity, 1) }}</span> /
                                 <span class="text-muted">{{ number_format((float) $p->reserved_quantity, 1) }}</span> /
-                                <span class="font-bold {{ $p->isLowStock() ? 'text-primary' : 'text-ink' }}">{{ number_format($p->available_stock, 1) }}</span>
+                                <span class="font-bold {{ $p->available_stock < 1 ? 'text-error' : ($p->isLowStock() ? 'text-danger dark:text-rose-400' : 'text-ink') }}">{{ number_format($p->available_stock, 1) }}</span>
                                 <p class="text-[11px] text-muted">Threshold: {{ number_format((float) $p->low_stock_threshold, 0) }}</p>
                             </td>
                             <td class="px-5 py-3.5">
                                 @if ($p->isLowStock())
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">Low Stock</span>
+                                    <x-status-badge tone="crimson" class="py-1">{{ $p->available_stock < 1 ? 'Out of Stock' : 'Low Stock' }}</x-status-badge>
                                 @else
-                                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-surface-soft text-ink border border-hairline">Healthy</span>
+                                    <x-status-badge tone="emerald" class="py-1">Healthy</x-status-badge>
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
@@ -102,34 +102,47 @@
 
     <!-- Product Modal -->
     @if ($showProductModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true">
-            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4 my-8">
-                <h3 class="text-lg font-semibold text-ink">{{ $editingProductId ? 'Edit Product' : 'Create Product' }}</h3>
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showProductModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="product-modal-title">
+            <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="product-modal-title" class="text-lg font-semibold text-ink">{{ $editingProductId ? 'Edit Product' : 'Create Product' }}</h3>
+                    <button type="button" wire:click="$set('showProductModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
                 <form wire:submit="saveProduct" class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">SKU</label>
-                            <input type="text" wire:model="sku" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm uppercase">
+                            <label for="prod-sku" class="block text-xs font-semibold text-ink mb-1">SKU</label>
+                            <input id="prod-sku" type="text" wire:model="sku" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm uppercase focus:border-ink focus:outline-none">
                             @error('sku') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Product Name</label>
-                            <input type="text" wire:model="name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="prod-name" class="block text-xs font-semibold text-ink mb-1">Product Name</label>
+                            <input id="prod-name" type="text" wire:model="name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                             @error('name') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Category</label>
-                            <select wire:model="product_category_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="prod-cat" class="block text-xs font-semibold text-ink mb-1">Category</label>
+                            <select id="prod-cat" wire:model="product_category_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                                 @foreach ($categories as $cat)
                                     <option value="{{ $cat->id }}">{{ $cat->name }}</option>
                                 @endforeach
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                            <select wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="prod-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
+                            <select id="prod-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                                 <option value="">None</option>
                                 @foreach ($units as $unit)
                                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
@@ -139,27 +152,27 @@
                     </div>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Unit</label>
-                            <input type="text" wire:model="unit_of_measure" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="prod-uom" class="block text-xs font-semibold text-ink mb-1">Unit</label>
+                            <input id="prod-uom" type="text" wire:model="unit_of_measure" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Price (RM)</label>
-                            <input type="number" step="0.01" wire:model="price" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                            <label for="prod-price" class="block text-xs font-semibold text-ink mb-1">Price (RM)</label>
+                            <input id="prod-price" type="number" step="0.01" wire:model="price" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
                         </div>
                         @if (!$editingProductId)
                             <div>
-                                <label class="block text-xs font-semibold text-ink mb-1">Initial Stock</label>
-                                <input type="number" step="0.01" wire:model="stock_quantity" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                                <label for="prod-stock" class="block text-xs font-semibold text-ink mb-1">Initial Stock</label>
+                                <input id="prod-stock" type="number" step="0.01" wire:model="stock_quantity" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
                             </div>
                         @endif
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Low-Stock Threshold</label>
-                            <input type="number" step="0.01" wire:model="low_stock_threshold" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                            <label for="prod-threshold" class="block text-xs font-semibold text-ink mb-1">Low-Stock Threshold</label>
+                            <input id="prod-threshold" type="number" step="0.01" wire:model="low_stock_threshold" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Description</label>
-                        <textarea rows="2" wire:model="description" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm"></textarea>
+                        <label for="prod-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
+                        <textarea id="prod-desc" rows="2" wire:model="description" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none"></textarea>
                     </div>
                     <div class="flex flex-wrap gap-6">
                         <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
@@ -172,8 +185,8 @@
                         </label>
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" wire:click="$set('showProductModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary text-on-primary text-sm font-medium">Save Product</button>
+                        <button type="button" wire:click="$set('showProductModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save Product</button>
                     </div>
                 </form>
             </div>
@@ -182,30 +195,43 @@
 
     <!-- Restock / Adjust Modal -->
     @if ($showStockModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true">
-            <div class="w-full max-w-md bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
-                <h3 class="text-lg font-semibold text-ink">Stock Mutation: {{ $stockProductName }}</h3>
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showStockModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="stock-modal-title">
+            <div class="w-full max-w-md max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="stock-modal-title" class="text-lg font-semibold text-ink">Stock Mutation: {{ $stockProductName }}</h3>
+                    <button type="button" wire:click="$set('showStockModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
                 <form wire:submit="applyStockChange" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Action</label>
-                        <select wire:model="stockAction" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <label for="stock-action" class="block text-xs font-semibold text-ink mb-1">Action</label>
+                        <select id="stock-action" wire:model="stockAction" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                             <option value="add">Stock In (+)</option>
                             <option value="adjust">Manual Adjustment (+/-)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Quantity</label>
-                        <input type="number" step="0.01" wire:model="stockDelta" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                        <label for="stock-delta" class="block text-xs font-semibold text-ink mb-1">Quantity</label>
+                        <input id="stock-delta" type="number" step="0.01" wire:model="stockDelta" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
                         @error('stockDelta') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Notes</label>
-                        <input type="text" wire:model="stockNotes" placeholder="Reason or GRN reference..." class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <label for="stock-notes" class="block text-xs font-semibold text-ink mb-1">Notes</label>
+                        <input id="stock-notes" type="text" wire:model="stockNotes" placeholder="Reason or GRN reference..." class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                         @error('stockNotes') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex justify-end gap-2">
-                        <button type="button" wire:click="$set('showStockModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary text-on-primary text-sm font-medium">Apply Stock</button>
+                        <button type="button" wire:click="$set('showStockModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Apply Stock</button>
                     </div>
                 </form>
             </div>
@@ -214,22 +240,35 @@
 
     <!-- Category Modal -->
     @if ($showCategoryModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true">
-            <div class="w-full max-w-md bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
-                <h3 class="text-lg font-semibold text-ink">New Product Category</h3>
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showCategoryModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="category-modal-title">
+            <div class="w-full max-w-md max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="category-modal-title" class="text-lg font-semibold text-ink">New Product Category</h3>
+                    <button type="button" wire:click="$set('showCategoryModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
                 <form wire:submit="saveCategory" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Category Name</label>
-                        <input type="text" wire:model="catName" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <label for="cat-name" class="block text-xs font-semibold text-ink mb-1">Category Name</label>
+                        <input id="cat-name" type="text" wire:model="catName" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                         @error('catName') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Description</label>
-                        <input type="text" wire:model="catDescription" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <label for="cat-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
+                        <input id="cat-desc" type="text" wire:model="catDescription" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                     </div>
                     <div class="flex justify-end gap-2">
-                        <button type="button" wire:click="$set('showCategoryModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary text-on-primary text-sm font-medium">Create</button>
+                        <button type="button" wire:click="$set('showCategoryModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Create</button>
                     </div>
                 </form>
             </div>

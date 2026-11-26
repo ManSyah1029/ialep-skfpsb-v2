@@ -78,7 +78,7 @@
                             <p class="font-semibold text-sm text-ink dark:text-slate-100 tabular-nums">{{ $animal->tag_number }}</p>
                             <p class="text-xs text-body dark:text-slate-300">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</p>
                             <p class="text-xs text-muted dark:text-slate-400 tabular-nums">
-                                {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '—' }} &middot; {{ $animal->operatingUnit->name }}
+                                {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '-' }} &middot; {{ $animal->operatingUnit->name }}
                             </p>
                         </div>
                         <button type="button" wire:click="selectAnimal({{ $animal->id }}, '{{ $animal->category }}')"
@@ -110,7 +110,7 @@
                             <tr class="transition-colors {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : 'hover:bg-surface-soft/50 dark:hover:bg-slate-700/40' }}">
                                 <td class="px-4 py-3 font-semibold text-ink dark:text-slate-100 tabular-nums">{{ $animal->tag_number }}</td>
                                 <td class="px-4 py-3 text-body dark:text-slate-300">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</td>
-                                <td class="px-4 py-3 tabular-nums text-ink dark:text-slate-100">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '—' }}</td>
+                                <td class="px-4 py-3 tabular-nums text-ink dark:text-slate-100">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '-' }}</td>
                                 <td class="px-4 py-3 text-xs text-muted dark:text-slate-400">{{ $animal->operatingUnit->name }}</td>
                                 <td class="px-4 py-3 text-right">
                                     <button type="button" wire:click="selectAnimal({{ $animal->id }}, '{{ $animal->category }}')"
@@ -243,7 +243,7 @@
                                             {{ ucfirst($req->status) }}
                                         </span>
                                     </td>
-                                    <td class="px-5 py-3 text-xs text-muted dark:text-slate-400">{{ $req->admin_notes ?? '—' }}</td>
+                                    <td class="px-5 py-3 text-xs text-muted dark:text-slate-400">{{ $req->admin_notes ?? '-' }}</td>
                                 </tr>
                             @endforeach
                         </tbody>

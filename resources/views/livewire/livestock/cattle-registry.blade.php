@@ -94,7 +94,7 @@
                     @forelse ($cattleList as $animal)
                         <tr class="hover:bg-surface-soft/50 dark:hover:bg-slate-700/40 transition-colors">
                             <td class="px-5 py-3.5">
-                                <a href="{{ route('livestock.cattle.show', $animal) }}" class="font-semibold text-ink hover:text-primary underline underline-offset-4 tabular-nums">
+                                <a href="{{ route('livestock.cattle.show', $animal) }}" class="font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 underline underline-offset-4 tabular-nums">
                                     {{ $animal->tag_number }}
                                 </a>
                                 @if ($animal->name)
@@ -106,12 +106,12 @@
                                 <p class="text-xs text-muted">{{ $animal->breed }} ({{ $animal->coat_color }})</p>
                             </td>
                             <td class="px-5 py-3.5 text-xs text-body">
-                                <p>Sire: <span class="font-medium text-ink">{{ $animal->sire?->tag_number ?? '—' }}</span></p>
-                                <p>Dam: <span class="font-medium text-ink">{{ $animal->dam?->tag_number ?? '—' }}</span></p>
+                                <p>Sire: <span class="font-medium text-ink">{{ $animal->sire?->tag_number ?? '-' }}</span></p>
+                                <p>Dam: <span class="font-medium text-ink">{{ $animal->dam?->tag_number ?? '-' }}</span></p>
                             </td>
                             <td class="px-5 py-3.5 text-body">{{ $animal->operatingUnit->name }}</td>
                             <td class="px-5 py-3.5 text-ink tabular-nums">
-                                {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1) . ' kg' : '—' }}
+                                {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1) . ' kg' : '-' }}
                             </td>
                             <td class="px-5 py-3.5">
                                 @php

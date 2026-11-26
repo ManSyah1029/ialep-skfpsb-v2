@@ -26,21 +26,34 @@
                                     }
                                 }"
                                 x-init="tick(); setInterval(() => tick(), 1000)"
-                                class="px-2.5 py-1 rounded-full bg-primary/10 text-primary border border-primary/25 text-xs font-semibold tabular-nums">
+                                class="px-2.5 py-1 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60 text-xs font-semibold tabular-nums">
                                 Hold: <span x-text="remaining"></span>
                             </div>
                         @endif
 
-                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold border border-hairline dark:border-slate-600 bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200">
+                        @php
+                            $paymentTone = match($order->payment_status) {
+                                'paid' => 'emerald',
+                                'unpaid' => 'amber',
+                                default => 'crimson',
+                            };
+                            $orderTone = match($order->order_status) {
+                                'confirmed', 'delivered' => 'emerald',
+                                'cancelled', 'expired' => 'crimson',
+                                default => 'amber',
+                            };
+                        @endphp
+
+                        <x-status-badge :tone="$paymentTone" class="py-1">
                             Payment: {{ ucfirst($order->payment_status) }}
-                        </span>
-                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold border border-hairline dark:border-slate-600 bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200">
+                        </x-status-badge>
+                        <x-status-badge :tone="$orderTone" class="py-1">
                             {{ ucwords(str_replace('_', ' ', $order->order_status)) }}
-                        </span>
+                        </x-status-badge>
                         <span class="text-base font-bold text-ink dark:text-slate-100 tabular-nums ml-2">
                             RM {{ number_format((float) $order->total_amount, 2) }}
                         </span>
-                        <button type="button" wire:click="viewOrder({{ $order->id }})" class="text-xs font-semibold text-primary underline ml-2">
+                        <button type="button" wire:click="viewOrder({{ $order->id }})" class="text-xs font-semibold text-primary dark:text-emerald-400 underline ml-2">
                             {{ $selectedOrderId === $order->id ? 'Hide' : 'Details' }}
                         </button>
                     </div>
@@ -52,7 +65,7 @@
                             <p class="font-semibold text-ink dark:text-slate-200 mb-1">Items</p>
                             <ul class="space-y-1 text-body dark:text-slate-300">
                                 @foreach ($order->items as $item)
-                                    <li>{{ $item->quantity }}x {{ $item->product_name_snapshot }} — RM {{ number_format((float) $item->line_total, 2) }}</li>
+                                    <li>{{ $item->quantity }}x {{ $item->product_name_snapshot }}: RM {{ number_format((float) $item->line_total, 2) }}</li>
                                 @endforeach
                             </ul>
                         </div>

@@ -83,10 +83,9 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
-                                    {{ $record->status === 'ongoing' ? 'bg-primary/10 text-primary border-primary/25' : 'bg-surface-soft text-ink border-hairline' }}">
+                                <x-status-badge :tone="$record->status === 'ongoing' ? 'amber' : 'emerald'" class="py-1">
                                     {{ ucfirst($record->status) }}
-                                </span>
+                                </x-status-badge>
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 <button type="button" wire:click="openEditModal({{ $record->id }})"
@@ -118,14 +117,20 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="health-modal-title">
-            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="health-modal-title">
+            <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
                 <div class="flex items-center justify-between">
                     <h3 id="health-modal-title" class="text-lg font-semibold text-ink">
                         {{ $editingId ? 'Edit Health Record' : 'Log Health Treatment' }}
                     </h3>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -135,7 +140,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="health-cattle" class="block text-xs font-semibold text-ink mb-1">Cattle</label>
-                            <select id="health-cattle" wire:model="cattle_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="health-cattle" wire:model="cattle_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="">Select Animal</option>
                                 @foreach ($cattleOptions as $animal)
                                     <option value="{{ $animal->id }}">{{ $animal->tag_number }} {{ $animal->name ? "({$animal->name})" : '' }}</option>
@@ -145,7 +150,7 @@
                         </div>
                         <div>
                             <label for="health-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                            <select id="health-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="health-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 @foreach ($units as $unit)
                                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                 @endforeach
@@ -154,7 +159,7 @@
                         </div>
                         <div>
                             <label for="health-date" class="block text-xs font-semibold text-ink mb-1">Record Date</label>
-                            <input id="health-date" type="date" wire:model="record_date" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="health-date" type="date" wire:model="record_date" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('record_date') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -162,7 +167,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="health-type" class="block text-xs font-semibold text-ink mb-1">Record Type</label>
-                            <select id="health-type" wire:model="record_type" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="health-type" wire:model="record_type" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="vaccination">Vaccination</option>
                                 <option value="deworming">Deworming</option>
                                 <option value="illness_treatment">Illness Treatment</option>
@@ -172,41 +177,41 @@
                         </div>
                         <div>
                             <label for="health-diagnosis" class="block text-xs font-semibold text-ink mb-1">Diagnosis / Purpose</label>
-                            <input id="health-diagnosis" type="text" wire:model="diagnosis" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="health-diagnosis" type="text" wire:model="diagnosis" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('diagnosis') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
                     <div>
                         <label for="health-treatment" class="block text-xs font-semibold text-ink mb-1">Treatment Given</label>
-                        <textarea id="health-treatment" rows="2" wire:model="treatment_given" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm text-ink"></textarea>
+                        <textarea id="health-treatment" rows="2" wire:model="treatment_given" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
                         @error('treatment_given') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="health-med" class="block text-xs font-semibold text-ink mb-1">Medication Name</label>
-                            <input id="health-med" type="text" wire:model="medication_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="health-med" type="text" wire:model="medication_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         </div>
                         <div>
                             <label for="health-dosage" class="block text-xs font-semibold text-ink mb-1">Dosage</label>
-                            <input id="health-dosage" type="text" wire:model="dosage" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="health-dosage" type="text" wire:model="dosage" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="health-vet" class="block text-xs font-semibold text-ink mb-1">Vet / Officer Name</label>
-                            <input id="health-vet" type="text" wire:model="vet_or_officer_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="health-vet" type="text" wire:model="vet_or_officer_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('vet_or_officer_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="health-followup" class="block text-xs font-semibold text-ink mb-1">Next Follow-Up</label>
-                            <input id="health-followup" type="date" wire:model="next_follow_up_date" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="health-followup" type="date" wire:model="next_follow_up_date" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         </div>
                         <div>
                             <label for="health-status" class="block text-xs font-semibold text-ink mb-1">Status</label>
-                            <select id="health-status" wire:model="status" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="health-status" wire:model="status" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="ongoing">Ongoing</option>
                                 <option value="recovered">Recovered</option>
                             </select>

@@ -115,7 +115,7 @@
 
                 @guest
                     <p class="px-3 py-2 rounded-lg bg-surface-soft dark:bg-slate-900 border border-hairline dark:border-slate-700 text-xs text-body dark:text-slate-300 text-pretty">
-                        Log in or register to complete checkout — your cart items will be preserved.
+                        Log in or register to complete checkout. Your cart items will be preserved.
                     </p>
                 @endguest
 
@@ -124,7 +124,7 @@
                     Proceed to Checkout
                 </a>
                 <p class="text-xs text-muted dark:text-slate-400 text-center">Stock is held for 5 minutes once you proceed to Stripe checkout.</p>
-                <a href="{{ route('catalog.index') }}" class="block text-center text-xs font-semibold text-ink dark:text-slate-200 underline underline-offset-4 hover:text-primary">
+                <a href="{{ route('catalog.index') }}" class="block text-center text-xs font-semibold text-ink dark:text-slate-200 underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400">
                     Continue Shopping
                 </a>
             </aside>

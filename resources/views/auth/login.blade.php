@@ -50,7 +50,7 @@
 
             <p class="mt-6 text-center text-sm text-muted dark:text-slate-400">
                 New commercial customer?
-                <a href="{{ route('register') }}" class="font-semibold text-ink dark:text-slate-100 underline underline-offset-4 hover:text-primary">
+                <a href="{{ route('register') }}" class="font-semibold text-ink dark:text-slate-100 underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400">
                     Create an account
                 </a>
             </p>

@@ -51,7 +51,7 @@
                                             }
                                         }"
                                         x-init="tick(); setInterval(() => tick(), 1000)"
-                                        class="font-semibold text-primary">
+                                        class="font-semibold text-amber-700 dark:text-amber-400">
                                         <span x-text="remaining"></span>
                                     </div>
                                 @else
@@ -59,9 +59,9 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border border-hairline dark:border-slate-600 bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200">
+                                <x-status-badge :tone="in_array($order->order_status, ['expired', 'cancelled'], true) ? 'crimson' : 'amber'">
                                     {{ ucwords(str_replace('_', ' ', $order->order_status)) }}
-                                </span>
+                                </x-status-badge>
                             </td>
                         </tr>
                     @empty

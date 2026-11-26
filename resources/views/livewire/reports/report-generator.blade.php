@@ -26,7 +26,7 @@
                     Export PDF
                 </a>
                 <a href="{{ route('reports.excel', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"
-                   class="h-10 px-4 rounded-lg bg-ink dark:bg-slate-700 text-on-dark text-xs font-semibold inline-flex items-center">
+                   class="h-10 px-4 rounded-lg bg-ink dark:bg-slate-700 text-on-dark dark:text-slate-100 text-xs font-semibold inline-flex items-center hover:bg-body dark:hover:bg-slate-600 transition-colors">
                     Export Excel (.xlsx)
                 </a>
                 <a href="{{ route('reports.csv', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"

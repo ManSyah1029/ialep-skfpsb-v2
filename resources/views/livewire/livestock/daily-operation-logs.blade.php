@@ -84,16 +84,16 @@
                                     <p>Driver: <span class="font-medium text-ink">{{ $log->driver_name }}</span> {{ $log->vehicle_plate ? "({$log->vehicle_plate})" : '' }}</p>
                                 @endif
                                 @if (!$log->pasture_block && !$log->driver_name)
-                                    —
+                                    -
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 tabular-nums text-ink">
-                                {{ $log->cattle_headcount ?? '—' }}
+                                {{ $log->cattle_headcount ?? '-' }}
                             </td>
                             <td class="px-5 py-3.5">
                                 <button type="button" wire:click="toggleStatus({{ $log->id }})"
-                                        class="px-2.5 py-1 rounded-full text-xs font-semibold border
-                                        {{ $log->status === 'completed' ? 'bg-surface-soft text-ink border-hairline' : 'bg-primary/10 text-primary border-primary/25' }}">
+                                        class="px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap transition-colors
+                                        {{ $log->status === 'completed' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300' : 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300' }}">
                                     {{ ucfirst($log->status) }}
                                 </button>
                             </td>
@@ -117,12 +117,18 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="log-modal-title">
-            <div class="w-full max-w-xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="log-modal-title">
+            <div class="w-full max-w-xl max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
                 <div class="flex items-center justify-between">
                     <h3 id="log-modal-title" class="text-lg font-semibold text-ink">Add Daily Operation Log</h3>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -132,7 +138,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="log-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                            <select id="log-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="log-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 @foreach ($units as $unit)
                                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                 @endforeach
@@ -141,12 +147,12 @@
                         </div>
                         <div>
                             <label for="log-date" class="block text-xs font-semibold text-ink mb-1">Log Date</label>
-                            <input id="log-date" type="date" wire:model="log_date" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="log-date" type="date" wire:model="log_date" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('log_date') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="log-type" class="block text-xs font-semibold text-ink mb-1">Activity Type</label>
-                            <select id="log-type" wire:model="activity_type" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="log-type" wire:model="activity_type" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="pasture_grazing">Pasture Grazing</option>
                                 <option value="driver_assignment">Driver Assignment</option>
                                 <option value="routine_task">Routine Task</option>
@@ -159,26 +165,26 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="log-pasture" class="block text-xs font-semibold text-ink mb-1">Pasture Block</label>
-                            <input id="log-pasture" type="text" wire:model="pasture_block" placeholder="Block B2" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="log-pasture" type="text" wire:model="pasture_block" placeholder="Block B2" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         </div>
                         <div>
                             <label for="log-driver" class="block text-xs font-semibold text-ink mb-1">Driver Name</label>
-                            <input id="log-driver" type="text" wire:model="driver_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="log-driver" type="text" wire:model="driver_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         </div>
                         <div>
                             <label for="log-plate" class="block text-xs font-semibold text-ink mb-1">Vehicle Plate</label>
-                            <input id="log-plate" type="text" wire:model="vehicle_plate" placeholder="SAB 4821 K" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink uppercase">
+                            <input id="log-plate" type="text" wire:model="vehicle_plate" placeholder="SAB 4821 K" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink uppercase focus:border-ink focus:outline-none">
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="log-headcount" class="block text-xs font-semibold text-ink mb-1">Cattle Headcount</label>
-                            <input id="log-headcount" type="number" min="0" wire:model="cattle_headcount" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink tabular-nums">
+                            <input id="log-headcount" type="number" min="0" wire:model="cattle_headcount" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
                         </div>
                         <div>
                             <label for="log-status" class="block text-xs font-semibold text-ink mb-1">Status</label>
-                            <select id="log-status" wire:model="status" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="log-status" wire:model="status" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="completed">Completed</option>
                                 <option value="pending">Pending</option>
                             </select>
@@ -187,7 +193,7 @@
 
                     <div>
                         <label for="log-desc" class="block text-xs font-semibold text-ink mb-1">Task Description</label>
-                        <textarea id="log-desc" rows="3" wire:model="task_description" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm text-ink"></textarea>
+                        <textarea id="log-desc" rows="3" wire:model="task_description" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
                         @error('task_description') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 

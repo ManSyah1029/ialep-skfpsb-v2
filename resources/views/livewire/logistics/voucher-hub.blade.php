@@ -91,7 +91,7 @@
                     @forelse ($vouchers as $voucher)
                         <tr class="hover:bg-surface-soft/50 dark:hover:bg-slate-700/40 transition-colors">
                             <td class="px-5 py-3.5">
-                                <a href="{{ route('logistics.vouchers.show', $voucher) }}" class="font-semibold text-ink hover:text-primary underline underline-offset-4 tabular-nums whitespace-nowrap">
+                                <a href="{{ route('logistics.vouchers.show', $voucher) }}" class="font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 underline underline-offset-4 tabular-nums whitespace-nowrap">
                                     {{ $voucher->voucher_no }}
                                 </a>
                                 <p class="text-xs text-muted">{{ $voucher->voucher_type }}</p>
@@ -101,7 +101,7 @@
                                     From: {{ $voucher->sourceUnit?->name ?? ($voucher->external_party_name ?: 'External') }}
                                 </p>
                                 <p>
-                                    To: {{ $voucher->destinationUnit?->name ?? ($voucher->external_party_name ?: '—') }}
+                                    To: {{ $voucher->destinationUnit?->name ?? ($voucher->external_party_name ?: '-') }}
                                 </p>
                             </td>
                             <td class="px-5 py-3.5 text-xs text-body">

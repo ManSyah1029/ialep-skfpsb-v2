@@ -47,54 +47,67 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true" aria-labelledby="addr-modal-title">
-            <div class="w-full max-w-lg bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
-                <h2 id="addr-modal-title" class="text-lg font-semibold text-ink">{{ $editingId ? 'Edit Address' : 'Add Delivery Address' }}</h2>
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="addr-modal-title">
+            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h2 id="addr-modal-title" class="text-lg font-semibold text-ink">{{ $editingId ? 'Edit Address' : 'Add Delivery Address' }}</h2>
+                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
                 <form wire:submit="saveAddress" class="space-y-3">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Recipient Name</label>
-                            <input type="text" wire:model="recipient_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="book-name" class="block text-xs font-semibold text-ink mb-1">Recipient Name</label>
+                            <input id="book-name" type="text" autocomplete="name" wire:model="recipient_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                             @error('recipient_name') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Phone</label>
-                            <input type="text" wire:model="phone" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="book-phone" class="block text-xs font-semibold text-ink mb-1">Phone</label>
+                            <input id="book-phone" type="text" autocomplete="tel" wire:model="phone" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                             @error('phone') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Address Line 1</label>
-                        <input type="text" wire:model="address_line_1" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <label for="book-line1" class="block text-xs font-semibold text-ink mb-1">Address Line 1</label>
+                        <input id="book-line1" type="text" autocomplete="address-line1" wire:model="address_line_1" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                         @error('address_line_1') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Address Line 2 (Optional)</label>
-                        <input type="text" wire:model="address_line_2" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <label for="book-line2" class="block text-xs font-semibold text-ink mb-1">Address Line 2 (Optional)</label>
+                        <input id="book-line2" type="text" autocomplete="address-line2" wire:model="address_line_2" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                     </div>
-                    <div class="grid grid-cols-3 gap-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">City</label>
-                            <input type="text" wire:model="city" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="book-city" class="block text-xs font-semibold text-ink mb-1">City</label>
+                            <input id="book-city" type="text" autocomplete="address-level2" wire:model="city" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                             @error('city') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">State</label>
-                            <input type="text" wire:model="state" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="book-state" class="block text-xs font-semibold text-ink mb-1">State</label>
+                            <input id="book-state" type="text" autocomplete="address-level1" wire:model="state" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-ink mb-1">Postal Code</label>
-                            <input type="text" wire:model="postal_code" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <label for="book-postcode" class="block text-xs font-semibold text-ink mb-1">Postal Code</label>
+                            <input id="book-postcode" type="text" autocomplete="postal-code" wire:model="postal_code" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
                             @error('postal_code') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
-                    <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
-                        <input type="checkbox" wire:model="is_default" class="rounded border-hairline text-primary">
+                    <label for="book-default" class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+                        <input id="book-default" type="checkbox" wire:model="is_default" class="rounded border-hairline text-primary">
                         <span>Set as default delivery address</span>
                     </label>
                     <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary text-on-primary text-sm font-medium">Save Address</button>
+                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save Address</button>
                     </div>
                 </form>
             </div>

@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ $record->certificate_no }} — Livestock Calving Certificate</title>
+    <title>{{ $record->certificate_no }} | Livestock Calving Certificate</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #222222; line-height: 1.5; margin: 28px; }
         .header { border-bottom: 2px solid #222222; padding-bottom: 12px; margin-bottom: 18px; }
@@ -47,7 +47,7 @@
         </tr>
         <tr>
             <td class="label">Dam (Mother) Tag / Name</td>
-            <td>{{ $record->dam->tag_number }} {{ $record->dam->name ? "({$record->dam->name})" : '' }} — {{ $record->dam->breed }}</td>
+            <td>{{ $record->dam->tag_number }} {{ $record->dam->name ? "({$record->dam->name})" : '' }}, {{ $record->dam->breed }}</td>
         </tr>
         <tr>
             <td class="label">Sire (Father) Tag / Name</td>
@@ -63,7 +63,7 @@
         </tr>
         <tr>
             <td class="label">Calf Name</td>
-            <td>{{ $record->calf->name ?? '—' }}</td>
+            <td>{{ $record->calf->name ?? '-' }}</td>
         </tr>
         <tr>
             <td class="label">Gender</td>
@@ -79,7 +79,7 @@
         </tr>
         <tr>
             <td class="label">Remarks</td>
-            <td>{{ $record->remarks ?? '—' }}</td>
+            <td>{{ $record->remarks ?? '-' }}</td>
         </tr>
     </table>
 

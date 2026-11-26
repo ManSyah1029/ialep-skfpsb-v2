@@ -196,12 +196,12 @@
             <h3 class="text-base font-semibold text-ink border-b border-hairline-soft pb-2">Logistics Details</h3>
             <dl class="space-y-2 text-sm">
                 <div class="flex justify-between gap-2"><dt class="text-muted">Source</dt><dd class="font-medium text-ink text-right">{{ $voucher->sourceUnit?->name ?? ($voucher->external_party_name ?: 'External') }}</dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-muted">Destination / Buyer</dt><dd class="font-medium text-ink text-right">{{ $voucher->destinationUnit?->name ?? ($voucher->external_party_name ?: '—') }}</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-muted">Destination / Buyer</dt><dd class="font-medium text-ink text-right">{{ $voucher->destinationUnit?->name ?? ($voucher->external_party_name ?: '-') }}</dd></div>
                 @if ($voucher->external_party_contact)
                     <div class="flex justify-between gap-2"><dt class="text-muted">Party Contact</dt><dd class="font-medium text-ink text-right">{{ $voucher->external_party_contact }}</dd></div>
                 @endif
-                <div class="flex justify-between gap-2"><dt class="text-muted">Dispatch At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->dispatch_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }}</dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-muted">Received At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->received_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }}</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-muted">Dispatch At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->dispatch_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-muted">Received At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->received_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
             </dl>
             @if ($voucher->remarks)
                 <p class="pt-2 border-t border-hairline-soft text-xs text-body">{{ $voucher->remarks }}</p>
@@ -238,8 +238,8 @@
                                     </a>
                                 </td>
                                 <td class="px-5 py-3 text-body">{{ ucfirst($item->cattle->category) }} &middot; {{ $item->cattle->breed }}</td>
-                                <td class="px-5 py-3 tabular-nums text-ink">{{ $item->weight_at_transfer_kg ? number_format((float) $item->weight_at_transfer_kg, 2) . ' kg' : '—' }}</td>
-                                <td class="px-5 py-3 text-xs text-muted">{{ $item->condition_notes ?? '—' }}</td>
+                                <td class="px-5 py-3 tabular-nums text-ink">{{ $item->weight_at_transfer_kg ? number_format((float) $item->weight_at_transfer_kg, 2) . ' kg' : '-' }}</td>
+                                <td class="px-5 py-3 text-xs text-muted">{{ $item->condition_notes ?? '-' }}</td>
                             </tr>
                         @empty
                             <tr>

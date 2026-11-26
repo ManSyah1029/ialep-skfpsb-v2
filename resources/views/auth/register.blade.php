@@ -81,7 +81,7 @@
 
             <p class="mt-6 text-center text-sm text-muted">
                 Already have an account?
-                <a href="{{ route('login') }}" class="font-semibold text-ink underline underline-offset-4 hover:text-primary">
+                <a href="{{ route('login') }}" class="font-semibold text-ink underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400">
                     Log in
                 </a>
             </p>

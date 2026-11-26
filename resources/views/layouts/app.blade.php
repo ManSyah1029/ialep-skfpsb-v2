@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Dashboard' }} — {{ config('app.name', 'iALEP') }} Internal</title>
+    <title>{{ $title ?? 'Dashboard' }} | {{ config('app.name', 'iALEP') }} Internal</title>
     @include('partials.theme-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
@@ -31,7 +31,9 @@
 
     <div class="min-h-screen flex">
         <!-- Sidebar -->
-        <aside :class="[
+        <aside x-trap.noscroll="sidebarOpen"
+               @keydown.escape.window="sidebarOpen = false"
+               :class="[
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                     sidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
                 ]"
@@ -55,7 +57,7 @@
                         type="button"
                         class="hidden lg:flex p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft transition-colors"
                         :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
-                    <svg class="w-4 h-4 transition-transform duration-200" :class="sidebarCollapsed ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="w-4 h-4 transition-transform duration-200" :class="sidebarCollapsed ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
                 </button>
@@ -64,7 +66,7 @@
                         type="button"
                         class="lg:hidden p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft"
                         aria-label="Close sidebar">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
@@ -391,7 +393,7 @@
             <div class="p-3 border-t border-hairline">
                 <a href="{{ route('home') }}"
                    class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-muted hover:text-ink hover:bg-surface-soft transition-colors">
-                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0h6"/>
                     </svg>
                     <span x-show="!sidebarCollapsed" class="truncate">Public Storefront</span>
@@ -408,7 +410,7 @@
                             type="button"
                             class="lg:hidden p-2 rounded-lg text-ink hover:bg-surface-soft"
                             aria-label="Open sidebar">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <line x1="3" y1="6" x2="21" y2="6"/>
                             <line x1="3" y1="12" x2="21" y2="12"/>
                             <line x1="3" y1="18" x2="21" y2="18"/>

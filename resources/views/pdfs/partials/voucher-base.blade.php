@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>{{ $voucher->voucher_no }} — {{ $docTitle }}</title>
+    <title>{{ $voucher->voucher_no }} | {{ $docTitle }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 11px; color: #222222; line-height: 1.45; margin: 24px; }
         .header { border-bottom: 2px solid #222222; padding-bottom: 10px; margin-bottom: 14px; }
@@ -53,9 +53,9 @@
         </tr>
         <tr>
             <td class="label">Dispatch Timestamp</td>
-            <td>{{ $voucher->dispatch_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }} MYT</td>
+            <td>{{ $voucher->dispatch_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }} MYT</td>
             <td class="label">Received Timestamp</td>
-            <td>{{ $voucher->received_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }} MYT</td>
+            <td>{{ $voucher->received_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }} MYT</td>
         </tr>
         @if ($voucher->remarks)
             <tr>
@@ -92,8 +92,8 @@
                     <td>{{ ucfirst($item->cattle->category) }}</td>
                     <td>{{ $item->cattle->breed }}</td>
                     <td>{{ ucfirst($item->cattle->gender) }}</td>
-                    <td>{{ $item->weight_at_transfer_kg ? number_format((float) $item->weight_at_transfer_kg, 2) : '—' }}</td>
-                    <td>{{ $item->condition_notes ?? '—' }}</td>
+                    <td>{{ $item->weight_at_transfer_kg ? number_format((float) $item->weight_at_transfer_kg, 2) : '-' }}</td>
+                    <td>{{ $item->condition_notes ?? '-' }}</td>
                 </tr>
             @endforeach
         </tbody>
@@ -112,26 +112,26 @@
         <tbody>
             <tr>
                 <td><strong>1. Issued</strong></td>
-                <td>{{ $voucher->issuer?->name ?? '—' }}</td>
-                <td>{{ $voucher->issued_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }}</td>
+                <td>{{ $voucher->issuer?->name ?? '-' }}</td>
+                <td>{{ $voucher->issued_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</td>
                 <td>Completed</td>
             </tr>
             <tr>
                 <td><strong>2. Verified</strong></td>
                 <td>{{ $voucher->verifier?->name ?? 'Pending' }}</td>
-                <td>{{ $voucher->verified_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }}</td>
+                <td>{{ $voucher->verified_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</td>
                 <td>{{ $voucher->verified_at ? 'Completed' : 'Pending' }}</td>
             </tr>
             <tr>
                 <td><strong>3. Witnessed</strong></td>
                 <td>{{ $voucher->witness?->name ?? 'Pending' }}</td>
-                <td>{{ $voucher->witnessed_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }}</td>
+                <td>{{ $voucher->witnessed_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</td>
                 <td>{{ $voucher->witnessed_at ? 'Completed' : 'Pending' }}</td>
             </tr>
             <tr>
                 <td><strong>4. Approved (Admin)</strong></td>
                 <td>{{ $voucher->approver?->name ?? 'Pending' }}</td>
-                <td>{{ $voucher->approved_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '—' }}</td>
+                <td>{{ $voucher->approved_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</td>
                 <td>{{ $voucher->approved_at ? 'Approved & Locked' : ucfirst($voucher->workflow_status) }}</td>
             </tr>
         </tbody>

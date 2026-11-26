@@ -22,7 +22,7 @@
         @endif
 
         @if (session('error'))
-            <div class="px-4 py-3 rounded-lg bg-primary/10 border border-primary/25 text-sm font-medium text-error">
+            <div role="alert" class="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
                 {{ session('error') }}
             </div>
         @endif
@@ -71,13 +71,12 @@
                                 <p class="text-xs text-muted">{{ $user->email }} @if($user->phone) &middot; {{ $user->phone }} @endif</p>
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
-                                    {{ $user->role === 'admin' ? 'bg-primary/10 text-primary border-primary/25' : ($user->role === 'staff' ? 'bg-surface-strong text-ink border-hairline' : 'bg-surface-soft text-muted border-hairline') }}">
+                                <x-status-badge :tone="$user->role === 'admin' ? 'emerald' : 'neutral'" class="py-1">
                                     {{ ucfirst($user->role) }}
-                                </span>
+                                </x-status-badge>
                             </td>
                             <td class="px-5 py-3.5 text-body">
-                                {{ $user->operatingUnit?->name ?? '—' }}
+                                {{ $user->operatingUnit?->name ?? '-' }}
                             </td>
                             <td class="px-5 py-3.5">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $user->is_active ? 'text-ink' : 'text-error' }}">
@@ -118,14 +117,20 @@
 
     <!-- Create / Edit Modal -->
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true" aria-labelledby="user-modal-title">
-            <div class="w-full max-w-lg bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="user-modal-title">
+            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
                 <div class="flex items-center justify-between">
                     <h3 id="user-modal-title" class="text-lg font-semibold text-ink">
                         {{ $editingUserId ? 'Edit User' : 'Create User' }}
                     </h3>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -136,14 +141,14 @@
                         <div>
                             <label for="user-name" class="block text-xs font-semibold text-ink mb-1">Full name</label>
                             <input id="user-name" type="text" wire:model="name"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
                             <label for="user-phone" class="block text-xs font-semibold text-ink mb-1">Phone</label>
                             <input id="user-phone" type="text" wire:model="phone"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -151,7 +156,7 @@
                     <div>
                         <label for="user-email" class="block text-xs font-semibold text-ink mb-1">Email address</label>
                         <input id="user-email" type="email" wire:model="email"
-                               class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                               class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         @error('email') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
@@ -159,7 +164,7 @@
                         <div>
                             <label for="user-role" class="block text-xs font-semibold text-ink mb-1">Role</label>
                             <select id="user-role" wire:model="role"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                    class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="admin">System Admin</option>
                                 <option value="staff">Farm Staff</option>
                                 <option value="customer">Customer</option>
@@ -170,7 +175,7 @@
                         <div>
                             <label for="user-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
                             <select id="user-unit" wire:model="operating_unit_id"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                                    class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="">None / Unassigned</option>
                                 @foreach ($operatingUnits as $unit)
                                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
@@ -185,7 +190,7 @@
                             Password @if($editingUserId) <span class="font-normal text-muted">(leave blank to keep current)</span> @endif
                         </label>
                         <input id="user-password" type="password" wire:model="password"
-                               class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
+                               class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         @error('password') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 

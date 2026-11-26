@@ -53,12 +53,12 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 tabular-nums font-semibold text-ink">
-                                {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : '—' }}
+                                {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : '-' }}
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border border-hairline bg-surface-soft text-ink">
+                                <x-status-badge :tone="match($req->status) { 'approved', 'completed' => 'emerald', 'rejected' => 'crimson', default => 'amber' }" class="py-1">
                                     {{ ucfirst($req->status) }}
-                                </span>
+                                </x-status-badge>
                             </td>
                             <td class="px-5 py-3.5 text-right">
                                 <button type="button" wire:click="openReviewModal({{ $req->id }})"
@@ -81,18 +81,31 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true">
-            <div class="w-full max-w-md bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
-                <h3 class="text-lg font-semibold text-ink">Review Request {{ $requestNo }}</h3>
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="lcr-review-modal-title">
+            <div class="w-full max-w-md max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="lcr-review-modal-title" class="text-lg font-semibold text-ink">Review Request {{ $requestNo }}</h3>
+                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
                 <form wire:submit="saveReview" class="space-y-4">
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Quoted Price (RM)</label>
-                        <input type="number" step="0.01" wire:model="quoted_price" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                        <label for="lcr-quoted-price" class="block text-xs font-semibold text-ink mb-1">Quoted Price (RM)</label>
+                        <input id="lcr-quoted-price" type="number" step="0.01" wire:model="quoted_price" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
                         @error('quoted_price') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Status</label>
-                        <select wire:model="status" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <label for="lcr-review-status" class="block text-xs font-semibold text-ink mb-1">Status</label>
+                        <select id="lcr-review-status" wire:model="status" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
                             <option value="pending">Pending</option>
                             <option value="quoted">Quoted</option>
                             <option value="approved">Approved</option>
@@ -101,12 +114,12 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-ink mb-1">Admin / Staff Notes</label>
-                        <textarea rows="3" wire:model="admin_notes" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm"></textarea>
+                        <label for="lcr-admin-notes" class="block text-xs font-semibold text-ink mb-1">Admin / Staff Notes</label>
+                        <textarea id="lcr-admin-notes" rows="3" wire:model="admin_notes" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none"></textarea>
                     </div>
                     <div class="flex justify-end gap-2">
-                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary text-on-primary text-sm font-medium">Save Review</button>
+                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save Review</button>
                     </div>
                 </form>
             </div>

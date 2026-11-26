@@ -5,7 +5,7 @@
             Your online payment was not completed. Unpaid reservations automatically release after 5 minutes.
         </p>
         <div class="flex justify-center gap-3 pt-2">
-            <a href="{{ route('customer.orders') }}" class="px-5 py-2.5 rounded-lg bg-ink dark:bg-slate-700 text-on-dark text-sm font-semibold">My Orders</a>
+            <a href="{{ route('customer.orders') }}" class="px-5 py-2.5 rounded-lg bg-ink dark:bg-slate-700 text-on-dark dark:text-slate-100 text-sm font-semibold hover:bg-body dark:hover:bg-slate-600 transition-colors">My Orders</a>
             <a href="{{ route('catalog.index') }}" class="px-5 py-2.5 rounded-lg border border-hairline dark:border-slate-700 text-sm font-medium text-ink dark:text-slate-100">Back to Catalog</a>
         </div>
     </section>

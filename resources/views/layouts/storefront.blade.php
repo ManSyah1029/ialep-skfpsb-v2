@@ -4,25 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title ?? 'Storefront' }} — {{ config('app.name', 'iALEP') }} | SKFPSB</title>
+    <title>{{ $title ?? 'Storefront' }} | {{ config('app.name', 'iALEP') }} | SKFPSB</title>
     @include('partials.theme-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
 <body class="bg-canvas dark:bg-slate-900 text-ink dark:text-slate-100 antialiased min-h-screen flex flex-col">
+    <a href="#main-content"
+       class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary focus:text-sm focus:font-semibold">
+        Skip to main content
+    </a>
+
     <!-- Top Navigation -->
     <header x-data="{ mobileMenuOpen: false }" class="border-b border-hairline sticky top-0 z-50 bg-canvas/80 dark:bg-canvas/75 backdrop-blur-md backdrop-saturate-150 dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)]">
-        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+        <div class="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Brand Wordmark -->
-            <a href="{{ route('home') }}" class="flex items-center gap-2.5 flex-shrink-0" aria-label="SKFPSB iALEP Home">
-                <span class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-2.5 min-w-0" aria-label="SKFPSB iALEP Home">
+                <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
+                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v8m0-4 3-2m-3 4-3-2"/>
                     </svg>
                 </span>
-                <div class="leading-tight">
-                    <span class="text-[18px] font-semibold tracking-tight text-ink dark:text-slate-100 block">SKFPSB <span class="text-primary dark:text-emerald-400">iALEP</span></span>
+                <div class="leading-tight min-w-0">
+                    <span class="text-[15px] sm:text-[18px] font-semibold tracking-tight text-ink dark:text-slate-100 block truncate">SKFPSB <span class="text-primary dark:text-emerald-400">iALEP</span></span>
                     <span class="text-[11px] text-muted dark:text-slate-400 hidden sm:block">Sawit Kinabalu Farm Products</span>
                 </div>
             </a>
@@ -51,7 +56,7 @@
             </nav>
 
             <!-- Right Side Actions -->
-            <div class="flex items-center gap-2 sm:gap-3">
+            <div class="flex items-center gap-1 sm:gap-3 flex-shrink-0">
                 @include('partials.theme-toggle')
                 @livewire('storefront.cart-badge')
 
@@ -60,7 +65,8 @@
                     <div x-data="{ open: false }" class="relative" @click.outside="open = false">
                         <button @click="open = !open"
                                 type="button"
-                                class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-hairline hover:shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] transition-shadow"
+                                aria-label="Account menu"
+                                class="flex items-center gap-1.5 sm:gap-2 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1.5 rounded-full border border-hairline hover:shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] transition-shadow"
                                 :aria-expanded="open.toString()"
                                 aria-haspopup="true">
                             <span class="w-7 h-7 rounded-full bg-ink text-on-dark text-xs font-semibold flex items-center justify-center">
@@ -160,7 +166,17 @@
                     @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
                         <a href="{{ route('dashboard') }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Operations Portal</a>
                     @endif
-                    <a href="{{ route('profile') }}" class="block px-3 py-2.5 text-base font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">My Profile</a>
+                    <a href="{{ route('profile') }}"
+                       @if (request()->routeIs('profile')) aria-current="page" @endif
+                       class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('profile') ? 'font-semibold bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-100 border-l-2 border-primary' : 'font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800' }}">My Profile</a>
+                    @if (auth()->user()->isCustomer())
+                        <a href="{{ route('customer.orders') }}"
+                           @if (request()->routeIs('customer.orders')) aria-current="page" @endif
+                           class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('customer.orders') ? 'font-semibold bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-100 border-l-2 border-primary' : 'font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800' }}">My Orders</a>
+                        <a href="{{ route('addresses.index') }}"
+                           @if (request()->routeIs('addresses.index')) aria-current="page" @endif
+                           class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('addresses.index') ? 'font-semibold bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-100 border-l-2 border-primary' : 'font-medium text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-800' }}">Address Book</a>
+                    @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
                         <button type="submit" class="w-full text-left px-3 py-2.5 text-base font-medium text-error hover:bg-surface-soft dark:hover:bg-slate-800 rounded-lg">Log out</button>
@@ -177,7 +193,7 @@
     </header>
 
     <!-- Main Content -->
-    <main class="flex-1">
+    <main id="main-content" class="flex-1">
         {{ $slot }}
     </main>
 
@@ -218,7 +234,7 @@
 
             <!-- Legal Band -->
             <div class="pt-6 border-t border-hairline-soft dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-muted dark:text-slate-400">
-                <p>&copy; {{ date('Y') }} Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB) — Sabah, Malaysia.</p>
+                <p>&copy; {{ date('Y') }} Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB), Sabah, Malaysia.</p>
                 <div class="flex items-center gap-6">
                     <span>FPX &middot; Card &middot; COD</span>
                     <span>MYR (RM)</span>
