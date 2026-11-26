@@ -8,16 +8,19 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Services\InventoryService;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 use Livewire\Attributes\Layout;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app', ['title' => 'Product & Stock Management', 'header' => 'Warehouse Stock & Products'])]
 class ProductManagement extends Component
 {
+    use WithFileUploads;
     use WithPagination;
 
     public string $search = '';
@@ -37,6 +40,9 @@ class ProductManagement extends Component
     public string $low_stock_threshold = '50';
     public bool $is_feed_item = false;
     public bool $is_active = true;
+    public $image = null;
+    public ?string $existingImagePath = null;
+    public bool $removeImage = false;
 
     public bool $showStockModal = false;
     public ?int $stockProductId = null;
@@ -67,8 +73,9 @@ class ProductManagement extends Component
     public function openCreateProduct(): void
     {
         $this->reset([
-            'editingProductId', 'sku', 'name', 'description',
+            'editingProductId', 'sku', 'name', 'description', 'image', 'existingImagePath',
         ]);
+        $this->removeImage = false;
         $this->unit_of_measure = '50kg bag';
         $this->price = '0.00';
         $this->stock_quantity = '0';
@@ -97,13 +104,34 @@ class ProductManagement extends Component
         $this->low_stock_threshold = (string) $p->low_stock_threshold;
         $this->is_feed_item = $p->is_feed_item;
         $this->is_active = $p->is_active;
+        $this->image = null;
+        $this->existingImagePath = $p->image_path;
+        $this->removeImage = false;
         $this->resetValidation();
         $this->showProductModal = true;
     }
 
+    public function updatedImage(): void
+    {
+        $this->removeImage = false;
+        $this->validateOnly('image', [
+            'image' => ['nullable', 'image', 'max:2048'],
+        ]);
+    }
+
+    public function removeUploadedImage(): void
+    {
+        if ($this->image !== null) {
+            $this->image = null;
+            $this->resetValidation('image');
+        } elseif ($this->existingImagePath) {
+            $this->removeImage = true;
+        }
+    }
+
     public function saveProduct(): void
     {
-        $validated = $this->validate([
+        $rules = [
             'product_category_id' => ['required', 'integer', 'exists:product_categories,id'],
             'operating_unit_id' => ['nullable', 'integer', 'exists:operating_units,id'],
             'sku' => ['required', 'string', 'max:60', Rule::unique('products', 'sku')->ignore($this->editingProductId)],
@@ -114,12 +142,36 @@ class ProductManagement extends Component
             'low_stock_threshold' => ['required', 'numeric', 'min:0'],
             'is_feed_item' => ['boolean'],
             'is_active' => ['boolean'],
-        ]);
+            'image' => ['nullable', 'image', 'max:2048'],
+        ];
+
+        if ($this->editingProductId === null) {
+            $rules['stock_quantity'] = ['required', 'numeric', 'min:0'];
+        }
+
+        $validated = $this->validate($rules);
+
+        $existingProduct = $this->editingProductId
+            ? Product::query()->findOrFail($this->editingProductId)
+            : null;
 
         $slugBase = Str::slug($validated['name']);
-        $slug = $this->editingProductId
-            ? Product::query()->findOrFail($this->editingProductId)->slug
+        $slug = $existingProduct
+            ? $existingProduct->slug
             : ($slugBase . '-' . Str::lower(Str::random(4)));
+
+        $imagePath = $existingProduct?->image_path;
+
+        if ($this->image) {
+            $newPath = $this->image->store('products', 'public');
+            if ($imagePath) {
+                Storage::disk('public')->delete($imagePath);
+            }
+            $imagePath = $newPath;
+        } elseif ($this->removeImage && $imagePath) {
+            Storage::disk('public')->delete($imagePath);
+            $imagePath = null;
+        }
 
         $payload = [
             'product_category_id' => $validated['product_category_id'],
@@ -133,23 +185,27 @@ class ProductManagement extends Component
             'low_stock_threshold' => $validated['low_stock_threshold'],
             'is_feed_item' => $validated['is_feed_item'],
             'is_active' => $validated['is_active'],
+            'image_path' => $imagePath,
         ];
 
         if ($this->editingProductId === null) {
             $product = Product::query()->create($payload);
-            $initialStock = (float) $this->stock_quantity;
+            $initialStock = (float) $validated['stock_quantity'];
             if ($initialStock > 0) {
                 app(InventoryService::class)->addStock($product, $initialStock, Auth::user(), 'Initial stock on product creation');
             }
             AuditLog::record('product.created', $product, null, $payload);
             session()->flash('status', "Product {$product->name} created.");
         } else {
-            $product = Product::query()->findOrFail($this->editingProductId);
+            $product = $existingProduct;
             $product->update($payload);
             AuditLog::record('product.updated', $product, null, $payload);
             session()->flash('status', "Product {$product->name} updated.");
         }
 
+        $this->image = null;
+        $this->existingImagePath = null;
+        $this->removeImage = false;
         $this->showProductModal = false;
         $this->dispatch('inventory-updated');
     }

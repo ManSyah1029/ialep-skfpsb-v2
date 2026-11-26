@@ -6,6 +6,7 @@ use App\Exports\AnalyticsReportExport;
 use App\Models\GeneralSetting;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
 use Symfony\Component\HttpFoundation\Response;
@@ -57,15 +58,28 @@ class ReportExportController extends Controller
      */
     private function validatedParams(Request $request): array
     {
+        $toRules = ['nullable', 'date'];
+        if ($request->filled('from')) {
+            $toRules[] = 'after_or_equal:from';
+        }
+
         $validated = $request->validate([
             'type' => ['nullable', 'in:sales,cattle,feeding'],
             'from' => ['nullable', 'date'],
-            'to' => ['nullable', 'date'],
+            'to' => $toRules,
+        ], [
+            'to.after_or_equal' => 'The To Date must be on or after the From Date.',
         ]);
 
         $type = $validated['type'] ?? 'sales';
         $from = $validated['from'] ?? now()->startOfMonth()->format('Y-m-d');
         $to = $validated['to'] ?? now()->format('Y-m-d');
+
+        if ($to < $from) {
+            throw ValidationException::withMessages([
+                'to' => 'The To Date must be on or after the From Date.',
+            ]);
+        }
 
         return [$type, $from, $to];
     }

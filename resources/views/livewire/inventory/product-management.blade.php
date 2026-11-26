@@ -60,8 +60,15 @@
                     @forelse ($products as $p)
                         <tr class="hover:bg-surface-soft/50">
                             <td class="px-5 py-3.5">
-                                <p class="font-semibold text-ink">{{ $p->name }}</p>
-                                <p class="text-xs text-muted tabular-nums">{{ $p->sku }} @if($p->is_feed_item) &middot; <span class="font-semibold text-ink">Feed Item</span> @endif</p>
+                                <div class="flex items-center gap-3">
+                                    @if ($p->image_path)
+                                        <img src="{{ asset('storage/' . $p->image_path) }}" alt="{{ $p->name }}" width="40" height="40" class="w-10 h-10 aspect-square rounded-lg object-cover border border-hairline flex-shrink-0">
+                                    @endif
+                                    <div class="min-w-0">
+                                        <p class="font-semibold text-ink">{{ $p->name }}</p>
+                                        <p class="text-xs text-muted tabular-nums">{{ $p->sku }} @if($p->is_feed_item) &middot; <span class="font-semibold text-ink">Feed Item</span> @endif</p>
+                                    </div>
+                                </div>
                             </td>
                             <td class="px-5 py-3.5 text-body">{{ $p->category->name }}</td>
                             <td class="px-5 py-3.5 tabular-nums font-medium text-ink">RM {{ number_format((float) $p->price, 2) }} / {{ $p->unit_of_measure }}</td>
@@ -156,25 +163,61 @@
                         <div>
                             <label for="prod-uom" class="block text-xs font-semibold text-ink mb-1">Unit</label>
                             <input id="prod-uom" type="text" wire:model="unit_of_measure" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                            @error('unit_of_measure') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="prod-price" class="block text-xs font-semibold text-ink mb-1">Price (RM)</label>
-                            <input id="prod-price" type="number" step="0.01" wire:model="price" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                            <input id="prod-price" type="number" step="0.01" min="0" wire:model="price" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                            @error('price') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         @if (!$editingProductId)
                             <div>
                                 <label for="prod-stock" class="block text-xs font-semibold text-ink mb-1">Initial Stock</label>
-                                <input id="prod-stock" type="number" step="0.01" wire:model="stock_quantity" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                                <input id="prod-stock" type="number" step="0.01" min="0" wire:model="stock_quantity" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                                @error('stock_quantity') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                             </div>
                         @endif
                         <div>
                             <label for="prod-threshold" class="block text-xs font-semibold text-ink mb-1">Low-Stock Threshold</label>
-                            <input id="prod-threshold" type="number" step="0.01" wire:model="low_stock_threshold" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                            <input id="prod-threshold" type="number" step="0.01" min="0" wire:model="low_stock_threshold" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                            @error('low_stock_threshold') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div>
                         <label for="prod-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
                         <textarea id="prod-desc" rows="2" wire:model="description" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none"></textarea>
+                        @error('description') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="prod-image" class="block text-xs font-semibold text-ink mb-1">Product Image</label>
+                        <input id="prod-image" type="file" wire:model="image" accept="image/*"
+                               class="block w-full text-xs text-muted border border-hairline rounded-lg bg-canvas px-2.5 py-2 file:mr-3 file:rounded-md file:border-0 file:bg-surface-soft file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-strong focus:border-ink focus:outline-none">
+                        <p class="text-[11px] text-muted mt-1">PNG, JPG, or WebP up to 2 MB.</p>
+                        <p wire:loading wire:target="image" class="text-xs text-primary dark:text-emerald-400 font-medium mt-1.5">Uploading preview...</p>
+                        @error('image') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+
+                        @if ($image && $errors->missing('image') && method_exists($image, 'isPreviewable') && $image->isPreviewable())
+                            <div class="mt-2.5 flex items-center gap-3">
+                                <img src="{{ $image->temporaryUrl() }}" alt="New product preview" width="96" height="96" class="w-24 h-24 aspect-square rounded-lg object-cover border border-hairline">
+                                <button type="button" wire:click="removeUploadedImage" class="px-3 py-1.5 rounded-lg border border-hairline hover:border-error text-xs font-medium text-error transition-colors">
+                                    Remove
+                                </button>
+                            </div>
+                        @elseif ($existingImagePath && !$removeImage)
+                            <div class="mt-2.5 flex items-center gap-3">
+                                <img src="{{ asset('storage/' . $existingImagePath) }}" alt="{{ $name ?: 'Current product image' }}" width="96" height="96" class="w-24 h-24 aspect-square rounded-lg object-cover border border-hairline">
+                                <button type="button" wire:click="removeUploadedImage" class="px-3 py-1.5 rounded-lg border border-hairline hover:border-error text-xs font-medium text-error transition-colors">
+                                    Remove image
+                                </button>
+                            </div>
+                        @elseif ($existingImagePath && $removeImage)
+                            <div class="mt-2 flex items-center gap-3 text-xs text-muted">
+                                <span>Current image will be removed when you save.</span>
+                                <button type="button" wire:click="$set('removeImage', false)" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4">
+                                    Undo
+                                </button>
+                            </div>
+                        @endif
                     </div>
                     <div class="flex flex-wrap gap-6">
                         <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
@@ -188,7 +231,7 @@
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showProductModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="saveProduct" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveProduct,image" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
                             <span wire:loading.remove wire:target="saveProduct">Save Product</span>
                             <span wire:loading wire:target="saveProduct">Saving...</span>
                         </button>

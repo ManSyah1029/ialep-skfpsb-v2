@@ -16,25 +16,45 @@
                 </div>
                 <div>
                     <label for="rep-to" class="block text-xs font-semibold text-ink mb-1">To Date</label>
-                    <input id="rep-to" type="date" wire:model.live="toDate" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                    <input id="rep-to" type="date" wire:model.live="toDate"
+                           aria-invalid="{{ $dateRangeInvalid ? 'true' : 'false' }}"
+                           class="w-full h-10 px-3 rounded-lg border {{ $dateRangeInvalid ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <a href="{{ route('reports.pdf', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"
-                   class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center">
-                    Export PDF
-                </a>
-                <a href="{{ route('reports.excel', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"
-                   class="h-10 px-4 rounded-lg bg-ink dark:bg-slate-700 text-on-dark dark:text-slate-100 text-xs font-semibold inline-flex items-center hover:bg-body dark:hover:bg-slate-600 transition-colors">
-                    Export Excel (.xlsx)
-                </a>
-                <a href="{{ route('reports.csv', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"
-                   class="h-10 px-4 rounded-lg border border-ink text-ink text-xs font-semibold inline-flex items-center hover:bg-surface-soft transition-colors">
-                    Export CSV
-                </a>
+                @if ($dateRangeInvalid)
+                    <button type="button" disabled class="h-10 px-4 rounded-lg bg-surface-strong text-muted text-xs font-semibold inline-flex items-center cursor-not-allowed">
+                        Export PDF
+                    </button>
+                    <button type="button" disabled class="h-10 px-4 rounded-lg bg-surface-strong text-muted text-xs font-semibold inline-flex items-center cursor-not-allowed">
+                        Export Excel (.xlsx)
+                    </button>
+                    <button type="button" disabled class="h-10 px-4 rounded-lg bg-surface-strong text-muted text-xs font-semibold inline-flex items-center cursor-not-allowed">
+                        Export CSV
+                    </button>
+                @else
+                    <a href="{{ route('reports.pdf', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"
+                       class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center">
+                        Export PDF
+                    </a>
+                    <a href="{{ route('reports.excel', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"
+                       class="h-10 px-4 rounded-lg bg-ink dark:bg-slate-700 text-on-dark dark:text-slate-100 text-xs font-semibold inline-flex items-center hover:bg-body dark:hover:bg-slate-600 transition-colors">
+                        Export Excel (.xlsx)
+                    </a>
+                    <a href="{{ route('reports.csv', ['type' => $reportType, 'from' => $fromDate, 'to' => $toDate]) }}"
+                       class="h-10 px-4 rounded-lg border border-ink text-ink text-xs font-semibold inline-flex items-center hover:bg-surface-soft transition-colors">
+                        Export CSV
+                    </a>
+                @endif
             </div>
         </div>
+
+        @if ($dateRangeInvalid)
+            <div role="alert" class="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs font-medium text-error">
+                Invalid date range: To Date must be on or after From Date.
+            </div>
+        @endif
     </div>
 
     <div wire:loading.class="opacity-60 pointer-events-none"
@@ -62,7 +82,7 @@
                     @empty
                         <tr>
                             <td colspan="{{ count($headings) }}" class="px-5 py-10 text-center text-sm text-muted">
-                                No records found in this date range.
+                                {{ $dateRangeInvalid ? 'Adjust the date range above so To Date is on or after From Date.' : 'No records found in this date range.' }}
                             </td>
                         </tr>
                     @endforelse

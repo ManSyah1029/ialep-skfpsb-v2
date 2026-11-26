@@ -116,6 +116,9 @@
                                 @endif
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                                <a href="{{ route('orders.receipt.pdf', $order) }}" class="inline-block px-3 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                    Receipt PDF
+                                </a>
                                 @if ($order->payment_method === 'cod' && $order->payment_status === 'unpaid')
                                     <button type="button"
                                             wire:click="markCodPaid({{ $order->id }})"

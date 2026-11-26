@@ -64,7 +64,10 @@
                         <span class="text-base font-bold text-ink tabular-nums ml-2">
                             RM {{ number_format((float) $order->total_amount, 2) }}
                         </span>
-                        <button type="button" wire:click="viewOrder({{ $order->id }})" class="text-xs font-semibold text-primary dark:text-emerald-400 underline ml-2">
+                        <a href="{{ route('orders.receipt.pdf', $order) }}" class="px-2.5 py-1 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink transition-colors">
+                            Receipt PDF
+                        </a>
+                        <button type="button" wire:click="viewOrder({{ $order->id }})" class="text-xs font-semibold text-primary dark:text-emerald-400 underline ml-1">
                             {{ $selectedOrderId === $order->id ? 'Hide' : 'Details' }}
                         </button>
                     </div>

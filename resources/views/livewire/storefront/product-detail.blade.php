@@ -18,7 +18,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
         <div class="aspect-square rounded-[14px] bg-surface-soft border border-hairline overflow-hidden flex flex-col items-center justify-center text-center">
             @if ($product->image_path)
-                <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" width="600" height="600" class="w-full h-full aspect-square object-cover">
             @else
                 <div class="p-8 flex flex-col items-center justify-center gap-3">
                     <span class="px-3 py-1 rounded-full bg-canvas border border-hairline text-xs font-semibold text-ink tabular-nums">{{ $product->sku }}</span>

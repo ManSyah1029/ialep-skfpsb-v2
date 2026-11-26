@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\LivestockPdfController;
+use App\Http\Controllers\OrderReceiptPdfController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\VoucherPdfController;
@@ -59,6 +60,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', ManageProfile::class)->name('profile');
     Route::get('/account/addresses', AddressBook::class)->name('addresses.index');
     Route::get('/account/orders', MyOrders::class)->name('customer.orders');
+    Route::get('/account/orders/{order}/receipt', [OrderReceiptPdfController::class, 'download'])->name('orders.receipt.pdf');
 
     Route::get('/checkout', CheckoutPage::class)->name('checkout.index');
     Route::view('/checkout/success', 'storefront.checkout-success')->name('checkout.success');

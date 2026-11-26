@@ -18,7 +18,7 @@
                            autocomplete="email"
                            class="w-full h-12 px-3.5 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     @error('email')
-                        <p class="mt-1.5 text-xs font-medium text-error">{{ $message }}</p>
+                        <p role="alert" class="mt-1.5 text-xs font-medium text-error">{{ $message }}</p>
                     @enderror
                 </div>
 

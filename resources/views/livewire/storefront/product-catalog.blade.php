@@ -114,7 +114,7 @@
                      class="group bg-surface-card border border-hairline rounded-[14px] overflow-hidden flex flex-col motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <a href="{{ route('catalog.show', $product->slug) }}" class="block border-b border-hairline-soft">
                     @if ($product->image_path)
-                        <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" class="w-full h-40 object-cover">
+                        <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" width="640" height="480" loading="lazy" class="w-full aspect-[4/3] object-cover">
                     @endif
                     <div class="px-4 py-3 bg-surface-soft flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">

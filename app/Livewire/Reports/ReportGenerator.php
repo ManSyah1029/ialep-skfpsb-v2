@@ -21,12 +21,17 @@ class ReportGenerator extends Component
 
     public function render()
     {
+        $dateRangeInvalid = $this->fromDate !== ''
+            && $this->toDate !== ''
+            && $this->toDate < $this->fromDate;
+
         $export = new AnalyticsReportExport($this->reportType, $this->fromDate, $this->toDate);
 
         return view('livewire.reports.report-generator', [
             'title' => $export->title(),
             'headings' => $export->headings(),
-            'rows' => $export->collection()->take(50),
+            'dateRangeInvalid' => $dateRangeInvalid,
+            'rows' => $dateRangeInvalid ? collect() : $export->collection()->take(50),
         ]);
     }
 }
