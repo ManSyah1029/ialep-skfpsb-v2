@@ -97,12 +97,14 @@
                                         data: this.monthly.map(m => m.revenue),
                                         backgroundColor: '#047857',
                                         borderRadius: 6,
+                                        yAxisID: 'y',
                                     },
                                     {
                                         label: 'Orders Count',
                                         data: this.monthly.map(m => m.orders),
                                         backgroundColor: isDark ? '#64748b' : '#222222',
                                         borderRadius: 6,
+                                        yAxisID: 'y1',
                                     }
                                 ]
                             },
@@ -111,7 +113,8 @@
                                 plugins: { legend: { labels: { color: textColor } } },
                                 scales: {
                                     x: { ticks: { color: textColor }, grid: { color: gridColor } },
-                                    y: { ticks: { color: textColor }, grid: { color: gridColor } }
+                                    y: { position: 'left', ticks: { color: textColor }, grid: { color: gridColor } },
+                                    y1: { position: 'right', beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { drawOnChartArea: false } }
                                 }
                             }
                         });
@@ -150,6 +153,9 @@
                         revChart.options.scales.x.grid.color = gridColor;
                         revChart.options.scales.y.ticks.color = textColor;
                         revChart.options.scales.y.grid.color = gridColor;
+                        if (revChart.options.scales.y1) {
+                            revChart.options.scales.y1.ticks.color = textColor;
+                        }
                         if (revChart.data.datasets[1]) {
                             revChart.data.datasets[1].backgroundColor = isDark ? '#64748b' : '#222222';
                         }

@@ -44,7 +44,7 @@
                 <input type="search" wire:model.live.debounce.300ms="search"
                        placeholder="Search voucher no, plate, or driver..."
                        aria-label="Search vouchers"
-                       class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                       class="w-full sm:w-64 h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
 
                 <select wire:model.live="statusFilter" aria-label="Filter by workflow status"
                         class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
@@ -84,7 +84,7 @@
                     @forelse ($vouchers as $voucher)
                         <tr class="hover:bg-surface-soft/50 dark:hover:bg-slate-700/40 transition-colors">
                             <td class="px-5 py-3.5">
-                                <a href="{{ route('logistics.vouchers.show', $voucher) }}" class="font-semibold text-ink hover:text-primary underline underline-offset-4 tabular-nums">
+                                <a href="{{ route('logistics.vouchers.show', $voucher) }}" class="font-semibold text-ink hover:text-primary underline underline-offset-4 tabular-nums whitespace-nowrap">
                                     {{ $voucher->voucher_no }}
                                 </a>
                                 <p class="text-xs text-muted">{{ $voucher->voucher_type }}</p>
@@ -113,7 +113,7 @@
                                         default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
                                     };
                                 @endphp
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border {{ $voucherBadge }}">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap {{ $voucherBadge }}">
                                     {{ ucfirst($voucher->workflow_status) }}{{ $voucher->is_locked ? ' · Locked' : '' }}
                                 </span>
                             </td>
@@ -172,7 +172,7 @@
                             :class="step === 1 ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-surface-soft text-muted border-hairline'">
                         1. Route &amp; Transport
                     </button>
-                    <button type="button" @click="step = 2"
+                    <button type="button" @click="$wire.nextStep()"
                             class="py-2 px-3 rounded-lg border text-left transition-colors"
                             :class="step === 2 ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-surface-soft text-muted border-hairline'">
                         2. Cattle Manifest ({{ count($selectedCattleIds) }})
@@ -185,7 +185,7 @@
                     </div>
                 @endif
 
-                <form wire:submit="createVoucher" class="space-y-4">
+                <form wire:submit="createVoucher" @keydown.enter.prevent="if (step === 1) $wire.nextStep()" class="space-y-4">
                     <!-- Step 1: Route & Transport -->
                     <div x-show="step === 1" class="space-y-4">
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -270,8 +270,10 @@
 
                         <div class="flex items-center justify-end gap-2 pt-2">
                             <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                            <button type="button" @click="step = 2" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
-                                Next: Cattle Manifest &rarr;
+                            <button type="button" wire:click="nextStep" wire:loading.attr="disabled" wire:target="nextStep"
+                                    class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
+                                <span wire:loading.remove wire:target="nextStep">Next: Cattle Manifest &rarr;</span>
+                                <span wire:loading wire:target="nextStep">Validating...</span>
                             </button>
                         </div>
                     </div>

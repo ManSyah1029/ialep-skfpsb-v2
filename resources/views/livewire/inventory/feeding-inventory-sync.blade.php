@@ -148,7 +148,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="border-b border-hairline dark:border-slate-700 bg-surface-soft dark:bg-slate-900 text-xs font-semibold text-muted dark:text-slate-400 uppercase tracking-wider">
+                        <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
                             <th class="px-5 py-3">Feed Product</th>
                             <th class="px-5 py-3">On Hand</th>
                             <th class="px-5 py-3">Available</th>
@@ -170,9 +170,9 @@
                                 <td class="px-5 py-3 tabular-nums font-medium text-ink">{{ number_format(abs((float) ($fp->total_farm_consumed ?? 0)), 1) }}</td>
                                 <td class="px-5 py-3">
                                     @if ($fp->isLowStock())
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60">Low Stock</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60">Low Stock</span>
                                     @else
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">OK</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold whitespace-nowrap bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">OK</span>
                                     @endif
                                 </td>
                             </tr>

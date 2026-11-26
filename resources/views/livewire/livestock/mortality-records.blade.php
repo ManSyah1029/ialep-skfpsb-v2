@@ -60,7 +60,7 @@
                             </td>
                             <td class="px-5 py-3.5 text-body tabular-nums">{{ $record->date_of_death->format('d M Y') }}</td>
                             <td class="px-5 py-3.5">
-                                <a href="{{ route('livestock.cattle.show', $record->cattle) }}" class="font-semibold text-ink underline underline-offset-4">
+                                <a href="{{ route('livestock.cattle.show', $record->cattle) }}" class="font-semibold text-ink underline underline-offset-4 whitespace-nowrap">
                                     {{ $record->cattle->tag_number }}
                                 </a>
                                 <p class="text-xs text-muted">{{ ucfirst($record->cattle->category) }} &middot; {{ $record->cattle->breed }}</p>
@@ -70,7 +70,7 @@
                                 <p class="text-xs text-muted">Disposal: {{ ucfirst($record->carcass_disposal_method) }}</p>
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border whitespace-nowrap
                                     {{ $record->status === 'approved' ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60' }}">
                                     {{ ucfirst($record->status) }}
                                 </span>
@@ -110,11 +110,11 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title"
+        <div class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title"
              x-data
              x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showModal', false)">
-            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
+            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-auto max-h-[90vh] overflow-y-auto">
                 <div class="flex items-center justify-between">
                     <h3 id="lmc-modal-title" class="text-lg font-semibold text-ink">Record Mortality &amp; Post-Mortem (LMC)</h3>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">

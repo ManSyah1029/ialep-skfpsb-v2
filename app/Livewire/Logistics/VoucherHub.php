@@ -97,9 +97,12 @@ class VoucherHub extends Component
         $this->showModal = true;
     }
 
-    public function createVoucher(): void
+    /**
+     * @return array<string, mixed>
+     */
+    protected function step1Rules(): array
     {
-        $rules = [
+        return [
             'voucher_type' => ['required', Rule::in([CattleVoucher::TYPE_CTV, CattleVoucher::TYPE_SIV, CattleVoucher::TYPE_RECEIVAL])],
             'source_unit_id' => [
                 Rule::requiredIf(fn () => in_array($this->voucher_type, [CattleVoucher::TYPE_CTV, CattleVoucher::TYPE_SIV], true)),
@@ -124,17 +127,33 @@ class VoucherHub extends Component
             'vehicle_plate' => ['required', 'string', 'max:50'],
             'driver_name' => ['required', 'string', 'max:255'],
             'driver_phone' => ['nullable', 'string', 'max:30'],
+        ];
+    }
+
+    public function nextStep(): void
+    {
+        $validated = $this->validate($this->step1Rules());
+
+        if ($this->voucher_type === CattleVoucher::TYPE_CTV
+            && $validated['source_unit_id'] === $validated['destination_unit_id']) {
+            $this->step = 1;
+            $this->addError('destination_unit_id', 'Destination unit must differ from source unit for a CTV.');
+            return;
+        }
+
+        $this->step = 2;
+    }
+
+    public function createVoucher(): void
+    {
+        $rules = array_merge($this->step1Rules(), [
             'remarks' => ['nullable', 'string', 'max:1500'],
             'supporting_document' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'selectedCattleIds' => ['required', 'array', 'min:1'],
             'selectedCattleIds.*' => ['integer', 'exists:cattle,id'],
-        ];
+        ]);
 
-        $step1Fields = [
-            'voucher_type', 'source_unit_id', 'destination_unit_id',
-            'external_party_name', 'external_party_contact', 'dispatch_at',
-            'vehicle_plate', 'driver_name', 'driver_phone',
-        ];
+        $step1Fields = array_keys($this->step1Rules());
 
         try {
             $validated = $this->validate($rules);

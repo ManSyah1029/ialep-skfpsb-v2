@@ -74,7 +74,7 @@
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($orders as $order)
                         <tr class="hover:bg-surface-soft/50 transition-colors">
-                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">
                                 {{ $order->order_no }}
                                 <p class="text-xs font-normal text-muted">{{ $order->created_at->format('d M Y H:i') }}</p>
                             </td>
@@ -91,7 +91,7 @@
                                         default => 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
                                     };
                                 @endphp
-                                <span class="px-2.5 py-0.5 rounded-full font-semibold border {{ $payBadge }}">
+                                <span class="px-2.5 py-0.5 rounded-full font-semibold border whitespace-nowrap {{ $payBadge }}">
                                     {{ strtoupper($order->payment_method) }} · {{ ucfirst($order->payment_status) }}
                                 </span>
                             </td>
