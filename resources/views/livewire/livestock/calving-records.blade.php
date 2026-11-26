@@ -1,0 +1,224 @@
+<div class="max-w-[1360px] mx-auto space-y-6">
+    <div class="bg-canvas border border-hairline rounded-[14px] p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-semibold text-ink">Livestock Calving Certificates (LCC)</h2>
+                <p class="text-sm text-muted">Registering a calving event atomically creates the newborn calf in the Cattle Registry.</p>
+            </div>
+            <button type="button" wire:click="openCreateModal"
+                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+                </svg>
+                Record Calving (LCC)
+            </button>
+        </div>
+
+        @if (session('status'))
+            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="search" wire:model.live.debounce.300ms="search"
+                   placeholder="Search certificate no, dam tag, or calf tag..."
+                   aria-label="Search calving records"
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+
+            <select wire:model.live="statusFilter" aria-label="Filter by approval status"
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending Approval</option>
+                <option value="approved">Approved</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
+                        <th class="px-5 py-3.5">Certificate No</th>
+                        <th class="px-5 py-3.5">Calving Date</th>
+                        <th class="px-5 py-3.5">Dam &rarr; Calf</th>
+                        <th class="px-5 py-3.5">Birth Weight / Ease</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline-soft text-sm">
+                    @forelse ($records as $record)
+                        <tr class="hover:bg-surface-soft/50">
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                                {{ $record->certificate_no }}
+                                <p class="text-xs font-normal text-muted">{{ $record->operatingUnit->name }}</p>
+                            </td>
+                            <td class="px-5 py-3.5 text-body tabular-nums">{{ $record->calving_date->format('d M Y') }}</td>
+                            <td class="px-5 py-3.5">
+                                <p class="text-ink font-medium">
+                                    Dam: <a href="{{ route('livestock.cattle.show', $record->dam) }}" class="underline">{{ $record->dam->tag_number }}</a>
+                                    &rarr;
+                                    Calf: <a href="{{ route('livestock.cattle.show', $record->calf) }}" class="underline font-semibold">{{ $record->calf->tag_number }}</a>
+                                </p>
+                                <p class="text-xs text-muted">Sire: {{ $record->sire?->tag_number ?? 'Not recorded' }}</p>
+                            </td>
+                            <td class="px-5 py-3.5 text-body tabular-nums">
+                                {{ number_format((float) $record->birth_weight_kg, 2) }} kg &middot; {{ ucfirst($record->calving_ease) }}
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
+                                    {{ $record->status === 'approved' ? 'bg-surface-soft text-ink border-hairline' : 'bg-primary/10 text-primary border-primary/25' }}">
+                                    {{ ucfirst($record->status) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                                @if ($record->status === 'pending' && auth()->user()?->isAdmin())
+                                    <button type="button" wire:click="approveRecord({{ $record->id }})"
+                                            class="px-3 py-1.5 rounded-lg bg-ink text-on-dark text-xs font-medium hover:bg-body transition-colors">
+                                        Approve
+                                    </button>
+                                @endif
+                                <a href="{{ route('livestock.lcc.pdf', $record) }}"
+                                   class="inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                    Download LCC PDF
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-5 py-10 text-center text-sm text-muted">
+                                No calving records found.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($records->hasPages())
+            <div class="px-5 py-3.5 border-t border-hairline-soft">
+                {{ $records->links() }}
+            </div>
+        @endif
+    </div>
+
+    @if ($showModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lcc-modal-title">
+            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
+                <div class="flex items-center justify-between">
+                    <h3 id="lcc-modal-title" class="text-lg font-semibold text-ink">Record Calving &amp; Auto-Register Calf</h3>
+                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form wire:submit="saveCalving" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="lcc-dam" class="block text-xs font-semibold text-ink mb-1">Dam (Mother)</label>
+                            <select id="lcc-dam" wire:model="dam_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                <option value="">Select Dam</option>
+                                @foreach ($dams as $dam)
+                                    <option value="{{ $dam->id }}">{{ $dam->tag_number }} {{ $dam->name ? "({$dam->name})" : '' }}</option>
+                                @endforeach
+                            </select>
+                            @error('dam_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lcc-sire" class="block text-xs font-semibold text-ink mb-1">Sire (Father)</label>
+                            <select id="lcc-sire" wire:model="sire_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                <option value="">None / Unknown</option>
+                                @foreach ($sires as $sire)
+                                    <option value="{{ $sire->id }}">{{ $sire->tag_number }} {{ $sire->name ? "({$sire->name})" : '' }}</option>
+                                @endforeach
+                            </select>
+                            @error('sire_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lcc-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
+                            <select id="lcc-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                @foreach ($units as $unit)
+                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('operating_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="lcc-date" class="block text-xs font-semibold text-ink mb-1">Calving Date</label>
+                            <input id="lcc-date" type="date" wire:model="calving_date" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            @error('calving_date') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lcc-weight" class="block text-xs font-semibold text-ink mb-1">Birth Weight (kg)</label>
+                            <input id="lcc-weight" type="number" step="0.01" wire:model="birth_weight_kg" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink tabular-nums">
+                            @error('birth_weight_kg') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lcc-ease" class="block text-xs font-semibold text-ink mb-1">Calving Ease</label>
+                            <select id="lcc-ease" wire:model="calving_ease" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                <option value="normal">Normal</option>
+                                <option value="assisted">Assisted</option>
+                                <option value="difficult">Difficult</option>
+                            </select>
+                            @error('calving_ease') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-muted pt-2 border-t border-hairline-soft">Newborn Calf Registration</h4>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="calf-tag" class="block text-xs font-semibold text-ink mb-1">Calf Tag Number</label>
+                            <input id="calf-tag" type="text" wire:model="calf_tag_number" placeholder="SK-LSB-0105"
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink uppercase">
+                            @error('calf_tag_number') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="calf-name" class="block text-xs font-semibold text-ink mb-1">Calf Name (Optional)</label>
+                            <input id="calf-name" type="text" wire:model="calf_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            @error('calf_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="calf-gender" class="block text-xs font-semibold text-ink mb-1">Calf Gender</label>
+                            <select id="calf-gender" wire:model="calf_gender" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                <option value="female">Female</option>
+                                <option value="male">Male</option>
+                            </select>
+                            @error('calf_gender') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="calf-breed" class="block text-xs font-semibold text-ink mb-1">Breed</label>
+                            <input id="calf-breed" type="text" wire:model="calf_breed" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            @error('calf_breed') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="calf-color" class="block text-xs font-semibold text-ink mb-1">Coat Color</label>
+                            <input id="calf-color" type="text" wire:model="calf_coat_color" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            @error('calf_coat_color') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="lcc-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
+                        <textarea id="lcc-remarks" rows="2" wire:model="remarks" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm text-ink"></textarea>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save LCC &amp; Register Calf</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+</div>

@@ -1,0 +1,190 @@
+<div class="max-w-[1360px] mx-auto space-y-6">
+    <div class="bg-canvas border border-hairline rounded-[14px] p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <h2 class="text-lg font-semibold text-ink">Livestock Mortality Certificates (LMC)</h2>
+                <p class="text-sm text-muted">Recording mortality atomically marks the animal deceased and captures post-mortem organ inspection logs.</p>
+            </div>
+            <button type="button" wire:click="openCreateModal"
+                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+                </svg>
+                Record Mortality (LMC)
+            </button>
+        </div>
+
+        @if (session('status'))
+            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+                {{ session('status') }}
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <input type="search" wire:model.live.debounce.300ms="search"
+                   placeholder="Search LMC no, cattle tag, or cause of death..."
+                   aria-label="Search mortality records"
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+
+            <select wire:model.live="statusFilter" aria-label="Filter by approval status"
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                <option value="">All Statuses</option>
+                <option value="pending">Pending Approval</option>
+                <option value="approved">Approved</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
+                        <th class="px-5 py-3.5">Certificate No</th>
+                        <th class="px-5 py-3.5">Date of Death</th>
+                        <th class="px-5 py-3.5">Cattle</th>
+                        <th class="px-5 py-3.5">Cause &amp; Disposal</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline-soft text-sm">
+                    @forelse ($records as $record)
+                        <tr class="hover:bg-surface-soft/50">
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                                {{ $record->certificate_no }}
+                                <p class="text-xs font-normal text-muted">{{ $record->operatingUnit->name }}</p>
+                            </td>
+                            <td class="px-5 py-3.5 text-body tabular-nums">{{ $record->date_of_death->format('d M Y') }}</td>
+                            <td class="px-5 py-3.5">
+                                <a href="{{ route('livestock.cattle.show', $record->cattle) }}" class="font-semibold text-ink underline underline-offset-4">
+                                    {{ $record->cattle->tag_number }}
+                                </a>
+                                <p class="text-xs text-muted">{{ ucfirst($record->cattle->category) }} &middot; {{ $record->cattle->breed }}</p>
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <p class="font-medium text-ink">{{ $record->cause_of_death }}</p>
+                                <p class="text-xs text-muted">Disposal: {{ ucfirst($record->carcass_disposal_method) }}</p>
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
+                                    {{ $record->status === 'approved' ? 'bg-surface-soft text-ink border-hairline' : 'bg-primary/10 text-primary border-primary/25' }}">
+                                    {{ ucfirst($record->status) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                                @if ($record->status === 'pending' && auth()->user()?->isAdmin())
+                                    <button type="button" wire:click="approveRecord({{ $record->id }})"
+                                            class="px-3 py-1.5 rounded-lg bg-ink text-on-dark text-xs font-medium hover:bg-body transition-colors">
+                                        Approve
+                                    </button>
+                                @endif
+                                <a href="{{ route('livestock.lmc.pdf', $record) }}"
+                                   class="inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                    Download LMC PDF
+                                </a>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-5 py-10 text-center text-sm text-muted">
+                                No mortality records found.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($records->hasPages())
+            <div class="px-5 py-3.5 border-t border-hairline-soft">
+                {{ $records->links() }}
+            </div>
+        @endif
+    </div>
+
+    @if ($showModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title">
+            <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
+                <div class="flex items-center justify-between">
+                    <h3 id="lmc-modal-title" class="text-lg font-semibold text-ink">Record Mortality &amp; Post-Mortem (LMC)</h3>
+                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <form wire:submit="saveMortality" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                            <label for="lmc-cattle" class="block text-xs font-semibold text-ink mb-1">Cattle</label>
+                            <select id="lmc-cattle" wire:model="cattle_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                <option value="">Select Animal</option>
+                                @foreach ($eligibleCattle as $animal)
+                                    <option value="{{ $animal->id }}">{{ $animal->tag_number }} {{ $animal->name ? "({$animal->name})" : '' }}</option>
+                                @endforeach
+                            </select>
+                            @error('cattle_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lmc-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
+                            <select id="lmc-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                @foreach ($units as $unit)
+                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                @endforeach
+                            </select>
+                            @error('operating_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lmc-date" class="block text-xs font-semibold text-ink mb-1">Date of Death</label>
+                            <input id="lmc-date" type="date" wire:model="date_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            @error('date_of_death') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="lmc-cause" class="block text-xs font-semibold text-ink mb-1">Cause of Death</label>
+                            <input id="lmc-cause" type="text" wire:model="cause_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            @error('cause_of_death') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lmc-disposal" class="block text-xs font-semibold text-ink mb-1">Carcass Disposal Method</label>
+                            <select id="lmc-disposal" wire:model="carcass_disposal_method" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                <option value="buried">Buried</option>
+                                <option value="incinerated">Incinerated</option>
+                                <option value="other">Other</option>
+                            </select>
+                            @error('carcass_disposal_method') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="lmc-findings" class="block text-xs font-semibold text-ink mb-1">Post-Mortem Findings Summary</label>
+                        <textarea id="lmc-findings" rows="2" wire:model="post_mortem_findings" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm text-ink"></textarea>
+                        @error('post_mortem_findings') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-muted pt-2 border-t border-hairline-soft">Post-Mortem Organ Inspection Logs</h4>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        @foreach ($organs as $key => $label)
+                            <div>
+                                <label for="organ-{{ $key }}" class="block text-xs font-semibold text-ink mb-1">{{ $label }}</label>
+                                <input id="organ-{{ $key }}" type="text" wire:model="organ_inspection_logs.{{ $key }}"
+                                       class="w-full h-9 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                @error("organ_inspection_logs.{$key}") <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                        @endforeach
+                    </div>
+
+                    <div class="flex items-center justify-end gap-2 pt-2">
+                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save LMC</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+</div>
