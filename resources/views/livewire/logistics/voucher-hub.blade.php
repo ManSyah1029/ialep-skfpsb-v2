@@ -16,8 +16,11 @@
         </div>
 
         @if (session('status'))
-            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
-                {{ session('status') }}
+            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>{{ session('status') }}</span>
             </div>
         @endif
 
@@ -55,7 +58,7 @@
 
                 @if ($typeTab !== '' || $statusFilter !== '' || $search !== '')
                     <button type="button" wire:click="clearFilters"
-                            class="text-xs font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">
+                            class="text-xs font-semibold text-primary dark:text-emerald-400 hover:underline underline-offset-4 whitespace-nowrap">
                         Clear filters
                     </button>
                 @endif
@@ -146,7 +149,7 @@
     <!-- Create Voucher Modal -->
     @if ($showModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="voucher-modal-title"
-             x-data="{ step: 1 }"
+             x-data="{ step: $wire.entangle('step') }"
              x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showModal', false)">
             <div class="w-full max-w-3xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
@@ -290,9 +293,11 @@
                                     @if (in_array((string) $animal->id, array_map('strval', $selectedCattleIds), true))
                                         <div class="flex items-center gap-2">
                                             <input type="number" step="0.01" placeholder="Weight (kg)"
+                                                   aria-label="Weight at transfer in kg for {{ $animal->tag_number }}"
                                                    wire:model="itemMeta.{{ $animal->id }}.weight_at_transfer_kg"
                                                    class="w-28 h-8 px-2 rounded border border-hairline bg-canvas text-ink text-xs tabular-nums focus:border-ink focus:outline-none">
                                             <input type="text" placeholder="Condition notes"
+                                                   aria-label="Condition notes for {{ $animal->tag_number }}"
                                                    wire:model="itemMeta.{{ $animal->id }}.condition_notes"
                                                    class="w-36 h-8 px-2 rounded border border-hairline bg-canvas text-ink text-xs focus:border-ink focus:outline-none">
                                         </div>

@@ -1,7 +1,10 @@
 <div class="max-w-[1360px] mx-auto space-y-6">
     @if (session('status'))
-        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
-            {{ session('status') }}
+        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>{{ session('status') }}</span>
         </div>
     @endif
 
@@ -155,16 +158,16 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-hairline-soft dark:divide-slate-700 text-sm">
-                        @foreach ($feedProducts as $fp)
-                            <tr class="hover:bg-surface-soft/50 dark:hover:bg-slate-700/40 transition-colors">
-                                <td class="px-5 py-3 font-semibold text-ink dark:text-slate-100">
+                        @forelse ($feedProducts as $fp)
+                            <tr class="hover:bg-surface-soft/50 transition-colors">
+                                <td class="px-5 py-3 font-semibold text-ink">
                                     {{ $fp->name }}
-                                    <p class="text-xs font-normal text-muted dark:text-slate-400">{{ $fp->unit_of_measure }}</p>
+                                    <p class="text-xs font-normal text-muted">{{ $fp->unit_of_measure }}</p>
                                 </td>
-                                <td class="px-5 py-3 tabular-nums text-ink dark:text-slate-200">{{ number_format((float) $fp->stock_quantity, 1) }}</td>
-                                <td class="px-5 py-3 tabular-nums font-semibold {{ $fp->isLowStock() ? 'text-primary' : 'text-ink dark:text-slate-100' }}">{{ number_format($fp->available_stock, 1) }}</td>
-                                <td class="px-5 py-3 tabular-nums text-body dark:text-slate-300">{{ number_format(abs((float) ($fp->total_commercial_deducted ?? 0)), 1) }}</td>
-                                <td class="px-5 py-3 tabular-nums font-medium text-ink dark:text-slate-100">{{ number_format(abs((float) ($fp->total_farm_consumed ?? 0)), 1) }}</td>
+                                <td class="px-5 py-3 tabular-nums text-ink">{{ number_format((float) $fp->stock_quantity, 1) }}</td>
+                                <td class="px-5 py-3 tabular-nums font-semibold {{ $fp->isLowStock() ? 'text-danger dark:text-rose-400' : 'text-ink' }}">{{ number_format($fp->available_stock, 1) }}</td>
+                                <td class="px-5 py-3 tabular-nums text-body">{{ number_format(abs((float) ($fp->total_commercial_deducted ?? 0)), 1) }}</td>
+                                <td class="px-5 py-3 tabular-nums font-medium text-ink">{{ number_format(abs((float) ($fp->total_farm_consumed ?? 0)), 1) }}</td>
                                 <td class="px-5 py-3">
                                     @if ($fp->isLowStock())
                                         <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60">Low Stock</span>
@@ -173,7 +176,13 @@
                                     @endif
                                 </td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="6" class="px-5 py-8 text-center text-sm text-muted">
+                                    No estate feed products configured yet.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>
@@ -198,7 +207,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-hairline-soft text-sm">
-                    @foreach ($feedingLogs as $log)
+                    @forelse ($feedingLogs as $log)
                         <tr>
                             <td class="px-5 py-3 tabular-nums text-ink">{{ $log->feeding_date->format('d M Y') }}</td>
                             <td class="px-5 py-3 text-body">{{ $log->operatingUnit->name }}</td>
@@ -207,7 +216,13 @@
                             <td class="px-5 py-3 text-xs text-body tabular-nums">{{ $log->cattle_headcount }} head {{ $log->pasture_or_pen ? "· {$log->pasture_or_pen}" : '' }}</td>
                             <td class="px-5 py-3 text-xs text-muted">{{ $log->recorder->name }}</td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-5 py-8 text-center text-sm text-muted">
+                                No daily herd feeding logs recorded yet.
+                            </td>
+                        </tr>
+                    @endforelse
                 </tbody>
             </table>
         </div>

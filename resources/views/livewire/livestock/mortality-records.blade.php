@@ -15,8 +15,11 @@
         </div>
 
         @if (session('status'))
-            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
-                {{ session('status') }}
+            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>{{ session('status') }}</span>
             </div>
         @endif
 
@@ -24,10 +27,10 @@
             <input type="search" wire:model.live.debounce.300ms="search"
                    placeholder="Search LMC no, cattle tag, or cause of death..."
                    aria-label="Search mortality records"
-                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
 
             <select wire:model.live="statusFilter" aria-label="Filter by approval status"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                 <option value="">All Statuses</option>
                 <option value="pending">Pending Approval</option>
                 <option value="approved">Approved</option>
@@ -108,7 +111,7 @@
 
     @if ($showModal)
         <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title"
-             x-data="{ confirmMortality: false }"
+             x-data
              x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showModal', false)">
             <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
@@ -186,26 +189,32 @@
                     </div>
 
                     <!-- Final Confirmation Summary before permanent deceased mark -->
-                    <div x-show="confirmMortality" x-cloak class="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 space-y-2 text-xs">
-                        <p class="font-semibold text-red-800 dark:text-red-300">
-                            Confirm Permanent Mortality Record
-                        </p>
-                        <p class="text-red-700 dark:text-red-400">
-                            Submitting this LMC will immediately mark the selected animal as <strong>deceased</strong> in the Cattle Master Registry.
-                        </p>
-                    </div>
+                    @if ($confirmMortality)
+                        <div class="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 space-y-2 text-xs">
+                            <p class="font-semibold text-red-800 dark:text-red-300">
+                                Confirm Permanent Mortality Record
+                            </p>
+                            <p class="text-red-700 dark:text-red-400">
+                                Submitting this <abbr title="Livestock Mortality Certificate">LMC</abbr> will immediately mark the selected animal as <strong>deceased</strong> in the Cattle Master Registry.
+                            </p>
+                        </div>
+                    @endif
 
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="button" x-show="!confirmMortality" @click="confirmMortality = true"
-                                class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium transition-colors">
-                            Save LMC
-                        </button>
-                        <button type="submit" x-show="confirmMortality" x-cloak wire:loading.attr="disabled" wire:target="saveMortality"
-                                class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-semibold transition-colors disabled:opacity-60">
-                            <span wire:loading.remove wire:target="saveMortality">Confirm &amp; Save LMC</span>
-                            <span wire:loading wire:target="saveMortality">Recording...</span>
-                        </button>
+                        @if (!$confirmMortality)
+                            <button type="button" wire:click="prepareConfirmation" wire:loading.attr="disabled" wire:target="prepareConfirmation"
+                                    class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium transition-colors disabled:opacity-60">
+                                <span wire:loading.remove wire:target="prepareConfirmation">Save LMC</span>
+                                <span wire:loading wire:target="prepareConfirmation">Validating...</span>
+                            </button>
+                        @else
+                            <button type="submit" wire:loading.attr="disabled" wire:target="saveMortality"
+                                    class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-semibold transition-colors disabled:opacity-60">
+                                <span wire:loading.remove wire:target="saveMortality">Confirm &amp; Save LMC</span>
+                                <span wire:loading wire:target="saveMortality">Recording...</span>
+                            </button>
+                        @endif
                     </div>
                 </form>
             </div>

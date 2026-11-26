@@ -19,7 +19,7 @@
          class="absolute right-0 mt-2 w-80 bg-canvas border border-hairline rounded-[14px] shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] p-3 z-50 space-y-2">
         <div class="flex items-center justify-between px-1 pb-2 border-b border-hairline-soft">
             <span class="text-xs font-bold uppercase tracking-wider text-ink">Low-Stock Alerts</span>
-            <a href="{{ route('inventory.products') }}" class="text-xs font-medium text-primary underline">Manage Stock</a>
+            <a href="{{ route('inventory.products') }}" class="text-xs font-medium text-primary dark:text-emerald-400 underline">Manage Stock</a>
         </div>
 
         @forelse ($lowStockProducts as $item)

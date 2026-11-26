@@ -32,8 +32,11 @@
     </div>
 
     @if (session('status'))
-        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
-            {{ session('status') }}
+        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+            <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            <span>{{ session('status') }}</span>
         </div>
     @endif
 
@@ -187,7 +190,7 @@
             @endif
             @if ($voucher->supporting_document_path)
                 <p class="pt-2 border-t border-hairline-soft text-xs">
-                    <a href="{{ asset('storage/' . $voucher->supporting_document_path) }}" target="_blank" class="font-semibold text-primary underline">
+                    <a href="{{ asset('storage/' . $voucher->supporting_document_path) }}" target="_blank" class="font-semibold text-primary dark:text-emerald-400 underline">
                         View Supporting Document
                     </a>
                 </p>
@@ -209,10 +212,10 @@
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-hairline-soft text-sm">
-                        @foreach ($voucher->items as $item)
+                        @forelse ($voucher->items as $item)
                             <tr>
                                 <td class="px-5 py-3 font-semibold text-ink tabular-nums">
-                                    <a href="{{ route('livestock.cattle.show', $item->cattle) }}" class="underline underline-offset-4 hover:text-primary">
+                                    <a href="{{ route('livestock.cattle.show', $item->cattle) }}" class="underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400">
                                         {{ $item->cattle->tag_number }}
                                     </a>
                                 </td>
@@ -220,7 +223,13 @@
                                 <td class="px-5 py-3 tabular-nums text-ink">{{ $item->weight_at_transfer_kg ? number_format((float) $item->weight_at_transfer_kg, 2) . ' kg' : '—' }}</td>
                                 <td class="px-5 py-3 text-xs text-muted">{{ $item->condition_notes ?? '—' }}</td>
                             </tr>
-                        @endforeach
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-5 py-8 text-center text-sm text-muted">
+                                    No cattle attached to this voucher.
+                                </td>
+                            </tr>
+                        @endforelse
                     </tbody>
                 </table>
             </div>

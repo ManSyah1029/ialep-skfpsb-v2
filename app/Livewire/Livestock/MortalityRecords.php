@@ -20,6 +20,7 @@ class MortalityRecords extends Component
     public string $statusFilter = '';
 
     public bool $showModal = false;
+    public bool $confirmMortality = false;
 
     public ?int $cattle_id = null;
     public ?int $operating_unit_id = null;
@@ -58,10 +59,14 @@ class MortalityRecords extends Component
             ?? OperatingUnit::query()->where('is_active', true)->value('id');
         $this->organ_inspection_logs = array_fill_keys(array_keys(MortalityRecord::ORGANS), 'Normal');
         $this->resetValidation();
+        $this->confirmMortality = false;
         $this->showModal = true;
     }
 
-    public function saveMortality(): void
+    /**
+     * @return array<string, mixed>
+     */
+    protected function validationRules(): array
     {
         $rules = [
             'cattle_id' => ['required', 'integer', 'exists:cattle,id', 'unique:mortality_records,cattle_id'],
@@ -76,10 +81,22 @@ class MortalityRecords extends Component
             $rules["organ_inspection_logs.{$organKey}"] = ['required', 'string', 'max:500'];
         }
 
-        $validated = $this->validate($rules);
+        return $rules;
+    }
+
+    public function prepareConfirmation(): void
+    {
+        $this->validate($this->validationRules());
+        $this->confirmMortality = true;
+    }
+
+    public function saveMortality(): void
+    {
+        $validated = $this->validate($this->validationRules());
 
         $record = MortalityRecord::registerMortality($validated, Auth::id());
 
+        $this->confirmMortality = false;
         $this->showModal = false;
         session()->flash('status', "Mortality certificate {$record->certificate_no} recorded and animal marked deceased.");
     }

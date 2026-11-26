@@ -7,6 +7,7 @@ use App\Models\CattleVoucher;
 use App\Models\OperatingUnit;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -24,6 +25,7 @@ class VoucherHub extends Component
     public string $search = '';
 
     public bool $showModal = false;
+    public int $step = 1;
 
     public string $voucher_type = CattleVoucher::TYPE_CTV;
     public ?int $source_unit_id = null;
@@ -91,6 +93,7 @@ class VoucherHub extends Component
             ?? OperatingUnit::query()->where('is_active', true)->value('id');
         $this->dispatch_at = now('Asia/Kuala_Lumpur')->format('Y-m-d\TH:i');
         $this->resetValidation();
+        $this->step = 1;
         $this->showModal = true;
     }
 
@@ -127,10 +130,24 @@ class VoucherHub extends Component
             'selectedCattleIds.*' => ['integer', 'exists:cattle,id'],
         ];
 
-        $validated = $this->validate($rules);
+        $step1Fields = [
+            'voucher_type', 'source_unit_id', 'destination_unit_id',
+            'external_party_name', 'external_party_contact', 'dispatch_at',
+            'vehicle_plate', 'driver_name', 'driver_phone',
+        ];
+
+        try {
+            $validated = $this->validate($rules);
+        } catch (ValidationException $e) {
+            if (count(array_intersect(array_keys($e->errors()), $step1Fields)) > 0) {
+                $this->step = 1;
+            }
+            throw $e;
+        }
 
         if ($this->voucher_type === CattleVoucher::TYPE_CTV
             && $validated['source_unit_id'] === $validated['destination_unit_id']) {
+            $this->step = 1;
             $this->addError('destination_unit_id', 'Destination unit must differ from source unit for a CTV.');
             return;
         }
