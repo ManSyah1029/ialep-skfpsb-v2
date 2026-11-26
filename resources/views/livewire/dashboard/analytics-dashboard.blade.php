@@ -1,22 +1,22 @@
 <div class="max-w-[1360px] mx-auto space-y-6">
     <!-- Quick Actions Header -->
-    <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+    <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div>
-            <h2 class="text-lg font-semibold text-ink dark:text-slate-100">Centralized Operations &amp; Analytics</h2>
-            <p class="text-sm text-muted dark:text-slate-400">
+            <h2 class="text-lg font-semibold text-ink">Centralized Operations &amp; Analytics</h2>
+            <p class="text-sm text-muted">
                 Live herd, inventory, and commercial telemetry &middot;
                 <span class="tabular-nums">{{ now('Asia/Kuala_Lumpur')->format('D, d M Y · H:i') }} MYT</span>
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('inventory.feeding') }}" class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium inline-flex items-center">
+            <a href="{{ route('inventory.feeding') }}" class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium inline-flex items-center transition-colors">
                 + Log Daily Feed
             </a>
-            <a href="{{ route('logistics.vouchers') }}" class="h-10 px-4 rounded-lg border border-ink dark:border-slate-500 text-ink dark:text-slate-100 text-sm font-medium inline-flex items-center hover:bg-surface-soft dark:hover:bg-slate-700">
+            <a href="{{ route('logistics.vouchers') }}" class="h-10 px-4 rounded-lg border border-ink text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft transition-colors">
                 CTV / SIV Hub
             </a>
-            <a href="{{ route('reports.index') }}" class="h-10 px-4 rounded-lg border border-hairline dark:border-slate-700 text-ink dark:text-slate-100 text-sm font-medium inline-flex items-center hover:bg-surface-soft dark:hover:bg-slate-700">
+            <a href="{{ route('reports.index') }}" class="h-10 px-4 rounded-lg border border-hairline text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft transition-colors">
                 Export Reports
             </a>
         </div>
@@ -24,49 +24,49 @@
 
     <!-- Livestock KPIs -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Active Cattle</p>
-            <p class="mt-1.5 text-2xl font-bold text-ink dark:text-slate-100 tabular-nums">{{ number_format($activeCattleCount) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400">Across all operating units</p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Active Cattle</p>
+            <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums">{{ number_format($activeCattleCount) }}</p>
+            <p class="mt-1 text-xs text-muted">Across all operating units</p>
         </div>
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Calvings (Month)</p>
-            <p class="mt-1.5 text-2xl font-bold text-ink dark:text-slate-100 tabular-nums">{{ number_format($calvingsThisMonth) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400">LCC registered this month</p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Calvings (Month)</p>
+            <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums">{{ number_format($calvingsThisMonth) }}</p>
+            <p class="mt-1 text-xs text-muted">LCC registered this month</p>
         </div>
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Mortalities (Month)</p>
-            <p class="mt-1.5 text-2xl font-bold text-ink dark:text-slate-100 tabular-nums">{{ number_format($mortalitiesThisMonth) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400">LMC logged this month</p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Mortalities (Month)</p>
+            <p class="mt-1.5 text-2xl font-bold {{ $mortalitiesThisMonth > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums">{{ number_format($mortalitiesThisMonth) }}</p>
+            <p class="mt-1 text-xs text-muted">LMC logged this month</p>
         </div>
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Pending Vouchers</p>
-            <p class="mt-1.5 text-2xl font-bold {{ $pendingVouchersCount > 0 ? 'text-primary' : 'text-ink dark:text-slate-100' }} tabular-nums">{{ number_format($pendingVouchersCount) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400">CTV / SIV / CRF in workflow</p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Pending Vouchers</p>
+            <p class="mt-1.5 text-2xl font-bold {{ $pendingVouchersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums">{{ number_format($pendingVouchersCount) }}</p>
+            <p class="mt-1 text-xs text-muted">CTV / SIV / CRF in workflow</p>
         </div>
     </div>
 
     <!-- Commercial & Inventory KPIs -->
     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Paid Revenue</p>
-            <p class="mt-1.5 text-2xl font-bold text-ink dark:text-slate-100 tabular-nums">RM {{ number_format($paidRevenue, 2) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400">Settled Stripe &amp; COD orders</p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Paid Revenue</p>
+            <p class="mt-1.5 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">RM {{ number_format($paidRevenue, 2) }}</p>
+            <p class="mt-1 text-xs text-muted">Settled Stripe &amp; COD orders</p>
         </div>
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Unpaid Orders</p>
-            <p class="mt-1.5 text-2xl font-bold {{ $unpaidOrdersCount > 0 ? 'text-primary' : 'text-ink dark:text-slate-100' }} tabular-nums">{{ number_format($unpaidOrdersCount) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400"><a href="{{ route('orders.unpaid') }}" class="underline">Monitor unpaid</a></p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Unpaid Orders</p>
+            <p class="mt-1.5 text-2xl font-bold {{ $unpaidOrdersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums">{{ number_format($unpaidOrdersCount) }}</p>
+            <p class="mt-1 text-xs text-muted"><a href="{{ route('orders.unpaid') }}" class="underline">Monitor unpaid</a></p>
         </div>
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Low-Stock Products</p>
-            <p class="mt-1.5 text-2xl font-bold {{ $lowStockCount > 0 ? 'text-primary' : 'text-ink dark:text-slate-100' }} tabular-nums">{{ number_format($lowStockCount) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400"><a href="{{ route('inventory.products') }}" class="underline">Check stock</a></p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Low-Stock Products</p>
+            <p class="mt-1.5 text-2xl font-bold {{ $lowStockCount > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums">{{ number_format($lowStockCount) }}</p>
+            <p class="mt-1 text-xs text-muted"><a href="{{ route('inventory.products') }}" class="underline">Check stock</a></p>
         </div>
-        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] px-5 py-4">
-            <p class="text-xs font-medium text-muted dark:text-slate-400">Farm Feed Consumed</p>
-            <p class="mt-1.5 text-2xl font-bold text-ink dark:text-slate-100 tabular-nums">{{ number_format($feedConsumedThisMonth, 1) }}</p>
-            <p class="mt-1 text-xs text-muted dark:text-slate-400">Units fed this month</p>
+        <div class="bg-canvas border border-hairline rounded-[14px] px-5 py-4">
+            <p class="text-xs font-medium text-muted">Farm Feed Consumed</p>
+            <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums">{{ number_format($feedConsumedThisMonth, 1) }}</p>
+            <p class="mt-1 text-xs text-muted">Units fed this month</p>
         </div>
     </div>
 
@@ -97,7 +97,7 @@
                                 {
                                     label: 'Paid Revenue (RM)',
                                     data: this.monthly.map(m => m.revenue),
-                                    backgroundColor: '#ff385c',
+                                    backgroundColor: '#047857',
                                     borderRadius: 6,
                                 },
                                 {
@@ -125,7 +125,7 @@
                             labels: this.herd.map(h => h.name),
                             datasets: [{
                                 data: this.herd.map(h => h.count),
-                                backgroundColor: ['#ff385c', '#222222', '#6a6a6a', '#92174d', '#460479'],
+                                backgroundColor: ['#047857', '#0d9488', '#d97706', '#475569', '#065f46'],
                                 borderWidth: 0
                             }]
                         },
@@ -148,13 +148,13 @@
                 window.addEventListener('theme-changed', renderCharts);
             }
          }">
-        <section class="lg:col-span-7 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-5">
-            <h3 class="text-base font-semibold text-ink dark:text-slate-100 mb-4">Monthly Revenue &amp; Orders</h3>
+        <section class="lg:col-span-7 bg-canvas border border-hairline rounded-[14px] p-5">
+            <h3 class="text-base font-semibold text-ink mb-4">Monthly Revenue &amp; Orders</h3>
             <canvas x-ref="revCanvas" height="140"></canvas>
         </section>
 
-        <section class="lg:col-span-5 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-5">
-            <h3 class="text-base font-semibold text-ink dark:text-slate-100 mb-4">Active Herd by Operating Unit</h3>
+        <section class="lg:col-span-5 bg-canvas border border-hairline rounded-[14px] p-5">
+            <h3 class="text-base font-semibold text-ink mb-4">Active Herd by Operating Unit</h3>
             <canvas x-ref="herdCanvas" height="180"></canvas>
         </section>
     </div>

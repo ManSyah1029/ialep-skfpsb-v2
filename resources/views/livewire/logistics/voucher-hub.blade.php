@@ -16,7 +16,7 @@
         </div>
 
         @if (session('status'))
-            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
                 {{ session('status') }}
             </div>
         @endif
@@ -31,20 +31,20 @@
                     'SIV' => 'SIV (Sales Issue)',
                 ] as $tabKey => $tabLabel)
                     <button type="button" wire:click="$set('typeTab', '{{ $tabKey }}')"
-                            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ $typeTab === $tabKey ? 'bg-canvas text-ink shadow-xs border border-hairline' : 'text-muted hover:text-ink' }}">
+                            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ $typeTab === $tabKey ? 'bg-canvas text-ink border border-hairline' : 'text-muted hover:text-ink' }}">
                         {{ $tabLabel }}
                     </button>
                 @endforeach
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex flex-wrap items-center gap-3">
                 <input type="search" wire:model.live.debounce.300ms="search"
                        placeholder="Search voucher no, plate, or driver..."
                        aria-label="Search vouchers"
-                       class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                       class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
 
                 <select wire:model.live="statusFilter" aria-label="Filter by workflow status"
-                        class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                        class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                     <option value="">All Workflow Stages</option>
                     <option value="issued">Issued</option>
                     <option value="verified">Verified</option>
@@ -52,6 +52,13 @@
                     <option value="approved">Approved (Locked)</option>
                     <option value="rejected">Rejected</option>
                 </select>
+
+                @if ($typeTab !== '' || $statusFilter !== '' || $search !== '')
+                    <button type="button" wire:click="clearFilters"
+                            class="text-xs font-semibold text-primary hover:underline underline-offset-4 whitespace-nowrap">
+                        Clear filters
+                    </button>
+                @endif
             </div>
         </div>
     </div>
@@ -95,12 +102,15 @@
                                 {{ $voucher->items_count }} head
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
-                                    {{ $voucher->workflow_status === 'approved'
-                                        ? 'bg-surface-soft text-ink border-ink'
-                                        : ($voucher->workflow_status === 'rejected'
-                                            ? 'bg-primary/10 text-primary border-primary/25'
-                                            : 'bg-surface-strong text-ink border-hairline') }}">
+                                @php
+                                    $voucherBadge = match($voucher->workflow_status) {
+                                        'approved' => 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
+                                        'rejected' => 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60',
+                                        'verified', 'witnessed' => 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
+                                        default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+                                    };
+                                @endphp
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border {{ $voucherBadge }}">
                                     {{ ucfirst($voucher->workflow_status) }}{{ $voucher->is_locked ? ' · Locked' : '' }}
                                 </span>
                             </td>
@@ -135,10 +145,16 @@
 
     <!-- Create Voucher Modal -->
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="voucher-modal-title">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="voucher-modal-title"
+             x-data="{ step: 1 }"
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)">
             <div class="w-full max-w-3xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
                 <div class="flex items-center justify-between">
-                    <h3 id="voucher-modal-title" class="text-lg font-semibold text-ink">Issue Digital Voucher</h3>
+                    <div>
+                        <h3 id="voucher-modal-title" class="text-lg font-semibold text-ink">Issue Digital Voucher</h3>
+                        <p class="text-xs text-muted mt-0.5">Step <span x-text="step"></span> of 2 &middot; <span x-text="step === 1 ? 'Route & Transport' : 'Cattle Manifest & Weights'"></span></p>
+                    </div>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
@@ -146,131 +162,172 @@
                     </button>
                 </div>
 
+                <!-- 2-Step Indicator -->
+                <div class="grid grid-cols-2 gap-2 text-xs font-semibold">
+                    <button type="button" @click="step = 1"
+                            class="py-2 px-3 rounded-lg border text-left transition-colors"
+                            :class="step === 1 ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-surface-soft text-muted border-hairline'">
+                        1. Route &amp; Transport
+                    </button>
+                    <button type="button" @click="step = 2"
+                            class="py-2 px-3 rounded-lg border text-left transition-colors"
+                            :class="step === 2 ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-surface-soft text-muted border-hairline'">
+                        2. Cattle Manifest ({{ count($selectedCattleIds) }})
+                    </button>
+                </div>
+
+                @if ($errors->any())
+                    <div role="alert" class="px-3.5 py-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs font-medium text-red-700 dark:text-red-300">
+                        Please review the highlighted fields across Step 1 and Step 2 before issuing the voucher.
+                    </div>
+                @endif
+
                 <form wire:submit="createVoucher" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label for="v-type" class="block text-xs font-semibold text-ink mb-1">Voucher Type</label>
-                            <select id="v-type" wire:model.live="voucher_type" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                                <option value="CTV">CTV (Internal Transfer)</option>
-                                <option value="RECEIVAL">Cattle Receival Form (CRF)</option>
-                                <option value="SIV">SIV (Sales Issue)</option>
-                            </select>
-                            @error('voucher_type') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-
-                        <div>
-                            <label for="v-source" class="block text-xs font-semibold text-ink mb-1">
-                                Source Operating Unit {{ $voucher_type === 'RECEIVAL' ? '(Optional)' : '' }}
-                            </label>
-                            <select id="v-source" wire:model.live="source_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                                <option value="">{{ $voucher_type === 'RECEIVAL' ? 'External Supplier' : 'Select Source Unit' }}</option>
-                                @foreach ($units as $unit)
-                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('source_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-
-                        @if (in_array($voucher_type, ['CTV', 'RECEIVAL'], true))
+                    <!-- Step 1: Route & Transport -->
+                    <div x-show="step === 1" class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
-                                <label for="v-dest" class="block text-xs font-semibold text-ink mb-1">Destination Operating Unit</label>
-                                <select id="v-dest" wire:model="destination_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                                    <option value="">Select Destination</option>
+                                <label for="v-type" class="block text-xs font-semibold text-ink mb-1">Voucher Type</label>
+                                <select id="v-type" wire:model.live="voucher_type" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    <option value="CTV">CTV (Internal Transfer)</option>
+                                    <option value="RECEIVAL">Cattle Receival Form (CRF)</option>
+                                    <option value="SIV">SIV (Sales Issue)</option>
+                                </select>
+                                @error('voucher_type') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+
+                            <div>
+                                <label for="v-source" class="block text-xs font-semibold text-ink mb-1">
+                                    Source Operating Unit {{ $voucher_type === 'RECEIVAL' ? '(Optional)' : '' }}
+                                </label>
+                                <select id="v-source" wire:model.live="source_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    <option value="">{{ $voucher_type === 'RECEIVAL' ? 'External Supplier' : 'Select Source Unit' }}</option>
                                     @foreach ($units as $unit)
                                         <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                     @endforeach
                                 </select>
-                                @error('destination_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error('source_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
-                        @else
-                            <div>
-                                <label for="v-buyer" class="block text-xs font-semibold text-ink mb-1">External Buyer Name</label>
-                                <input id="v-buyer" type="text" wire:model="external_party_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                                @error('external_party_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                            </div>
-                        @endif
-                    </div>
 
-                    @if ($voucher_type !== 'CTV')
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            @if ($voucher_type === 'RECEIVAL')
+                            @if (in_array($voucher_type, ['CTV', 'RECEIVAL'], true))
                                 <div>
-                                    <label for="v-supplier" class="block text-xs font-semibold text-ink mb-1">External Supplier Name (if external)</label>
-                                    <input id="v-supplier" type="text" wire:model="external_party_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                    <label for="v-dest" class="block text-xs font-semibold text-ink mb-1">Destination Operating Unit</label>
+                                    <select id="v-dest" wire:model="destination_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                        <option value="">Select Destination</option>
+                                        @foreach ($units as $unit)
+                                            <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    @error('destination_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                </div>
+                            @else
+                                <div>
+                                    <label for="v-buyer" class="block text-xs font-semibold text-ink mb-1">External Buyer Name</label>
+                                    <input id="v-buyer" type="text" wire:model="external_party_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    @error('external_party_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                             @endif
-                            <div>
-                                <label for="v-contact" class="block text-xs font-semibold text-ink mb-1">External Party Contact</label>
-                                <input id="v-contact" type="text" wire:model="external_party_contact" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                            </div>
                         </div>
-                    @endif
 
-                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
-                        <div>
-                            <label for="v-plate" class="block text-xs font-semibold text-ink mb-1">Vehicle Plate</label>
-                            <input id="v-plate" type="text" wire:model="vehicle_plate" placeholder="SAB 4821 K" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink uppercase">
-                            @error('vehicle_plate') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="v-driver" class="block text-xs font-semibold text-ink mb-1">Driver Name</label>
-                            <input id="v-driver" type="text" wire:model="driver_name" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                            @error('driver_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="v-dphone" class="block text-xs font-semibold text-ink mb-1">Driver Phone</label>
-                            <input id="v-dphone" type="text" wire:model="driver_phone" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                        </div>
-                        <div>
-                            <label for="v-dispatch" class="block text-xs font-semibold text-ink mb-1">Dispatch At</label>
-                            <input id="v-dispatch" type="datetime-local" wire:model="dispatch_at" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                        </div>
-                    </div>
-
-                    <!-- Cattle Multi-Select -->
-                    <div class="border border-hairline rounded-lg p-3 space-y-2 max-h-56 overflow-y-auto bg-surface-soft">
-                        <div class="flex items-center justify-between">
-                            <span class="text-xs font-semibold text-ink">Select Active Cattle ({{ count($selectedCattleIds) }} selected)</span>
-                            @error('selectedCattleIds') <span class="text-xs text-error">{{ $message }}</span> @enderror
-                        </div>
-                        @forelse ($availableCattle as $animal)
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded bg-canvas border border-hairline-soft">
-                                <label class="inline-flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
-                                    <input type="checkbox" wire:model.live="selectedCattleIds" value="{{ $animal->id }}" class="rounded border-hairline text-primary">
-                                    <span class="font-semibold tabular-nums">{{ $animal->tag_number }}</span>
-                                    <span class="text-muted">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</span>
-                                </label>
-                                @if (in_array((string) $animal->id, array_map('strval', $selectedCattleIds), true))
-                                    <div class="flex items-center gap-2">
-                                        <input type="number" step="0.01" placeholder="Weight (kg)"
-                                               wire:model="itemMeta.{{ $animal->id }}.weight_at_transfer_kg"
-                                               class="w-28 h-8 px-2 rounded border border-hairline text-xs tabular-nums">
-                                        <input type="text" placeholder="Condition notes"
-                                               wire:model="itemMeta.{{ $animal->id }}.condition_notes"
-                                               class="w-36 h-8 px-2 rounded border border-hairline text-xs">
+                        @if ($voucher_type !== 'CTV')
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                @if ($voucher_type === 'RECEIVAL')
+                                    <div>
+                                        <label for="v-supplier" class="block text-xs font-semibold text-ink mb-1">External Supplier Name (if external)</label>
+                                        <input id="v-supplier" type="text" wire:model="external_party_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                     </div>
                                 @endif
+                                <div>
+                                    <label for="v-contact" class="block text-xs font-semibold text-ink mb-1">External Party Contact</label>
+                                    <input id="v-contact" type="text" wire:model="external_party_contact" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                </div>
                             </div>
-                        @empty
-                            <p class="text-xs text-muted py-2">No active cattle available in the selected source unit.</p>
-                        @endforelse
+                        @endif
+
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
+                            <div>
+                                <label for="v-plate" class="block text-xs font-semibold text-ink mb-1">Vehicle Plate</label>
+                                <input id="v-plate" type="text" wire:model="vehicle_plate" placeholder="SAB 4821 K" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink uppercase focus:border-ink focus:outline-none">
+                                @error('vehicle_plate') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="v-driver" class="block text-xs font-semibold text-ink mb-1">Driver Name</label>
+                                <input id="v-driver" type="text" wire:model="driver_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                @error('driver_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="v-dphone" class="block text-xs font-semibold text-ink mb-1">Driver Phone</label>
+                                <input id="v-dphone" type="text" wire:model="driver_phone" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                            </div>
+                            <div>
+                                <label for="v-dispatch" class="block text-xs font-semibold text-ink mb-1">Dispatch At</label>
+                                <input id="v-dispatch" type="datetime-local" wire:model="dispatch_at" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2 pt-2">
+                            <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                            <button type="button" @click="step = 2" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                                Next: Cattle Manifest &rarr;
+                            </button>
+                        </div>
                     </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="v-doc" class="block text-xs font-semibold text-ink mb-1">Supporting Document (Optional PDF/Image)</label>
-                            <input id="v-doc" type="file" wire:model="supporting_document" class="w-full text-xs text-muted">
-                            @error('supporting_document') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    <!-- Step 2: Cattle Manifest & Weights -->
+                    <div x-show="step === 2" x-cloak class="space-y-4">
+                        <div class="border border-hairline rounded-lg p-3 space-y-2 max-h-64 overflow-y-auto bg-surface-soft">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-ink">Select Active Cattle ({{ count($selectedCattleIds) }} selected)</span>
+                                @error('selectedCattleIds') <span class="text-xs text-error">{{ $message }}</span> @enderror
+                            </div>
+                            @forelse ($availableCattle as $animal)
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2 rounded bg-canvas border border-hairline-soft">
+                                    <label class="inline-flex items-center gap-2 text-xs font-medium text-ink cursor-pointer">
+                                        <input type="checkbox" wire:model.live="selectedCattleIds" value="{{ $animal->id }}" class="rounded border-hairline text-primary">
+                                        <span class="font-semibold tabular-nums">{{ $animal->tag_number }}</span>
+                                        <span class="text-muted">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</span>
+                                    </label>
+                                    @if (in_array((string) $animal->id, array_map('strval', $selectedCattleIds), true))
+                                        <div class="flex items-center gap-2">
+                                            <input type="number" step="0.01" placeholder="Weight (kg)"
+                                                   wire:model="itemMeta.{{ $animal->id }}.weight_at_transfer_kg"
+                                                   class="w-28 h-8 px-2 rounded border border-hairline bg-canvas text-ink text-xs tabular-nums focus:border-ink focus:outline-none">
+                                            <input type="text" placeholder="Condition notes"
+                                                   wire:model="itemMeta.{{ $animal->id }}.condition_notes"
+                                                   class="w-36 h-8 px-2 rounded border border-hairline bg-canvas text-ink text-xs focus:border-ink focus:outline-none">
+                                        </div>
+                                    @endif
+                                </div>
+                            @empty
+                                <p class="text-xs text-muted py-2">No active cattle available in the selected source unit.</p>
+                            @endforelse
                         </div>
-                        <div>
-                            <label for="v-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
-                            <input id="v-remarks" type="text" wire:model="remarks" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
-                        </div>
-                    </div>
 
-                    <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Issue Voucher</button>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="v-doc" class="block text-xs font-semibold text-ink mb-1">Supporting Document (Optional PDF/Image)</label>
+                                <input id="v-doc" type="file" wire:model="supporting_document" class="w-full text-xs text-muted">
+                                @error('supporting_document') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="v-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
+                                <input id="v-remarks" type="text" wire:model="remarks" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 pt-2">
+                            <button type="button" @click="step = 1" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
+                                &larr; Back
+                            </button>
+                            <div class="flex items-center gap-2">
+                                <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                                <button type="submit" wire:loading.attr="disabled" wire:target="createVoucher"
+                                        class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
+                                    <span wire:loading.remove wire:target="createVoucher">Issue Voucher</span>
+                                    <span wire:loading wire:target="createVoucher">Issuing...</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </form>
             </div>

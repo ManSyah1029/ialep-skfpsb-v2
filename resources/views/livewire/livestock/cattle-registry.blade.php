@@ -16,7 +16,7 @@
         </div>
 
         @if (session('status'))
-            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
                 {{ session('status') }}
             </div>
         @endif
@@ -25,10 +25,10 @@
             <input type="search" wire:model.live.debounce.300ms="search"
                    placeholder="Search tag, name, or breed..."
                    aria-label="Search cattle"
-                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                   class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
 
             <select wire:model.live="unitFilter" aria-label="Filter by operating unit"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                 <option value="">All Operating Units</option>
                 @foreach ($units as $unit)
                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
@@ -36,7 +36,7 @@
             </select>
 
             <select wire:model.live="categoryFilter" aria-label="Filter by category"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                 <option value="">All Categories</option>
                 <option value="bull">Bull</option>
                 <option value="cow">Cow</option>
@@ -46,7 +46,7 @@
             </select>
 
             <select wire:model.live="statusFilter" aria-label="Filter by status"
-                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-2 focus:border-ink focus:outline-none">
+                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                 <option value="">All Statuses</option>
                 <option value="active">Active</option>
                 <option value="transferred">Transferred</option>
@@ -54,6 +54,15 @@
                 <option value="deceased">Deceased</option>
             </select>
         </div>
+
+        @if ($search !== '' || $unitFilter !== '' || $categoryFilter !== '' || $statusFilter !== '')
+            <div class="flex justify-end">
+                <button type="button" wire:click="clearFilters"
+                        class="text-xs font-semibold text-primary hover:underline underline-offset-4">
+                    Clear filters
+                </button>
+            </div>
+        @endif
     </div>
 
     <!-- Cattle Table -->
@@ -95,8 +104,14 @@
                                 {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1) . ' kg' : '—' }}
                             </td>
                             <td class="px-5 py-3.5">
-                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
-                                    {{ $animal->status === 'active' ? 'bg-surface-soft text-ink border-hairline' : ($animal->status === 'deceased' ? 'bg-primary/10 text-primary border-primary/25' : 'bg-surface-strong text-muted border-hairline') }}">
+                                @php
+                                    $cattleBadge = match($animal->status) {
+                                        'active' => 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
+                                        'deceased' => 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60',
+                                        default => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
+                                    };
+                                @endphp
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border {{ $cattleBadge }}">
                                     {{ ucfirst($animal->status) }}
                                 </span>
                             </td>
@@ -131,7 +146,9 @@
 
     <!-- Create / Edit Cattle Modal -->
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cattle-modal-title">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cattle-modal-title"
+             x-data x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)">
             <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
                 <div class="flex items-center justify-between">
                     <h3 id="cattle-modal-title" class="text-lg font-semibold text-ink">
@@ -144,143 +161,156 @@
                     </button>
                 </div>
 
-                <form wire:submit="saveCattle" class="space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="cattle-tag" class="block text-xs font-semibold text-ink mb-1">Tag Number</label>
-                            <input id="cattle-tag" type="text" wire:model="tag_number" placeholder="SK-LSB-0001"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink uppercase focus:border-ink focus:outline-none">
-                            @error('tag_number') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                <form wire:submit="saveCattle" class="space-y-5">
+                    <!-- Section 1: Identity -->
+                    <fieldset class="space-y-3">
+                        <legend class="text-xs font-bold uppercase tracking-wider text-muted pb-1 border-b border-hairline-soft w-full">Identity</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="cattle-tag" class="block text-xs font-semibold text-ink mb-1">Tag Number</label>
+                                <input id="cattle-tag" type="text" wire:model="tag_number" placeholder="SK-LSB-0001"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink uppercase focus:border-ink focus:outline-none">
+                                @error('tag_number') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-name" class="block text-xs font-semibold text-ink mb-1">Name (Optional)</label>
+                                <input id="cattle-name" type="text" wire:model="name"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                @error('name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
                         </div>
-                        <div>
-                            <label for="cattle-name" class="block text-xs font-semibold text-ink mb-1">Name (Optional)</label>
-                            <input id="cattle-name" type="text" wire:model="name"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                            @error('name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label for="cattle-category" class="block text-xs font-semibold text-ink mb-1">Category</label>
-                            <select id="cattle-category" wire:model="category"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                                <option value="bull">Bull</option>
-                                <option value="cow">Cow</option>
-                                <option value="heifer">Heifer</option>
-                                <option value="steer">Steer</option>
-                                <option value="calf">Calf</option>
-                            </select>
-                            @error('category') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div>
+                                <label for="cattle-category" class="block text-xs font-semibold text-ink mb-1">Category</label>
+                                <select id="cattle-category" wire:model="category"
+                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    <option value="bull">Bull</option>
+                                    <option value="cow">Cow</option>
+                                    <option value="heifer">Heifer</option>
+                                    <option value="steer">Steer</option>
+                                    <option value="calf">Calf</option>
+                                </select>
+                                @error('category') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-gender" class="block text-xs font-semibold text-ink mb-1">Gender</label>
+                                <select id="cattle-gender" wire:model="gender"
+                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    <option value="female">Female</option>
+                                    <option value="male">Male</option>
+                                </select>
+                                @error('gender') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-breed" class="block text-xs font-semibold text-ink mb-1">Breed</label>
+                                <input id="cattle-breed" type="text" wire:model="breed"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                @error('breed') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-color" class="block text-xs font-semibold text-ink mb-1">Coat Color</label>
+                                <input id="cattle-color" type="text" wire:model="coat_color"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                @error('coat_color') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
                         </div>
-                        <div>
-                            <label for="cattle-gender" class="block text-xs font-semibold text-ink mb-1">Gender</label>
-                            <select id="cattle-gender" wire:model="gender"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                                <option value="female">Female</option>
-                                <option value="male">Male</option>
-                            </select>
-                            @error('gender') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="cattle-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                            <select id="cattle-unit" wire:model="operating_unit_id"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                                @foreach ($units as $unit)
-                                    <option value="{{ $unit->id }}">{{ $unit->name }}</option>
-                                @endforeach
-                            </select>
-                            @error('operating_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
+                    </fieldset>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="cattle-breed" class="block text-xs font-semibold text-ink mb-1">Breed</label>
-                            <input id="cattle-breed" type="text" wire:model="breed"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                            @error('breed') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    <!-- Section 2: Placement & Weight -->
+                    <fieldset class="space-y-3">
+                        <legend class="text-xs font-bold uppercase tracking-wider text-muted pb-1 border-b border-hairline-soft w-full">Placement &amp; Weight</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="cattle-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
+                                <select id="cattle-unit" wire:model="operating_unit_id"
+                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    @foreach ($units as $unit)
+                                        <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('operating_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-status" class="block text-xs font-semibold text-ink mb-1">Status</label>
+                                <select id="cattle-status" wire:model="status"
+                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    <option value="active">Active</option>
+                                    <option value="transferred">Transferred</option>
+                                    <option value="sold">Sold</option>
+                                    <option value="deceased">Deceased</option>
+                                </select>
+                                @error('status') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
                         </div>
-                        <div>
-                            <label for="cattle-color" class="block text-xs font-semibold text-ink mb-1">Coat Color</label>
-                            <input id="cattle-color" type="text" wire:model="coat_color"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                            @error('coat_color') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label for="cattle-dob" class="block text-xs font-semibold text-ink mb-1">Date of Birth</label>
-                            <input id="cattle-dob" type="date" wire:model="date_of_birth"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                            @error('date_of_birth') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                            <div>
+                                <label for="cattle-dob" class="block text-xs font-semibold text-ink mb-1">Date of Birth</label>
+                                <input id="cattle-dob" type="date" wire:model="date_of_birth"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                @error('date_of_birth') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-birth-w" class="block text-xs font-semibold text-ink mb-1">Birth Weight (kg)</label>
+                                <input id="cattle-birth-w" type="number" step="0.01" wire:model="birth_weight_kg"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
+                                @error('birth_weight_kg') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-curr-w" class="block text-xs font-semibold text-ink mb-1">Current Weight (kg)</label>
+                                <input id="cattle-curr-w" type="number" step="0.01" wire:model="current_weight_kg"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
+                                @error('current_weight_kg') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
                         </div>
-                        <div>
-                            <label for="cattle-birth-w" class="block text-xs font-semibold text-ink mb-1">Birth Weight (kg)</label>
-                            <input id="cattle-birth-w" type="number" step="0.01" wire:model="birth_weight_kg"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
-                            @error('birth_weight_kg') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="cattle-curr-w" class="block text-xs font-semibold text-ink mb-1">Current Weight (kg)</label>
-                            <input id="cattle-curr-w" type="number" step="0.01" wire:model="current_weight_kg"
-                                   class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
-                            @error('current_weight_kg') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
+                    </fieldset>
 
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                        <div>
-                            <label for="cattle-sire" class="block text-xs font-semibold text-ink mb-1">Sire (Father)</label>
-                            <select id="cattle-sire" wire:model="sire_id"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                                <option value="">None / Unknown</option>
-                                @foreach ($sires as $sire)
-                                    <option value="{{ $sire->id }}">{{ $sire->tag_number }} {{ $sire->name ? "({$sire->name})" : '' }}</option>
-                                @endforeach
-                            </select>
-                            @error('sire_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    <!-- Section 3: Lineage -->
+                    <fieldset class="space-y-3">
+                        <legend class="text-xs font-bold uppercase tracking-wider text-muted pb-1 border-b border-hairline-soft w-full">Lineage &amp; Notes</legend>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="cattle-sire" class="block text-xs font-semibold text-ink mb-1">Sire (Father)</label>
+                                <select id="cattle-sire" wire:model="sire_id"
+                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    <option value="">None / Unknown</option>
+                                    @foreach ($sires as $sire)
+                                        <option value="{{ $sire->id }}">{{ $sire->tag_number }} {{ $sire->name ? "({$sire->name})" : '' }}</option>
+                                    @endforeach
+                                </select>
+                                @error('sire_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
+                            <div>
+                                <label for="cattle-dam" class="block text-xs font-semibold text-ink mb-1">Dam (Mother)</label>
+                                <select id="cattle-dam" wire:model="dam_id"
+                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    <option value="">None / Unknown</option>
+                                    @foreach ($dams as $dam)
+                                        <option value="{{ $dam->id }}">{{ $dam->tag_number }} {{ $dam->name ? "({$dam->name})" : '' }}</option>
+                                    @endforeach
+                                </select>
+                                @error('dam_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            </div>
                         </div>
-                        <div>
-                            <label for="cattle-dam" class="block text-xs font-semibold text-ink mb-1">Dam (Mother)</label>
-                            <select id="cattle-dam" wire:model="dam_id"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                                <option value="">None / Unknown</option>
-                                @foreach ($dams as $dam)
-                                    <option value="{{ $dam->id }}">{{ $dam->tag_number }} {{ $dam->name ? "({$dam->name})" : '' }}</option>
-                                @endforeach
-                            </select>
-                            @error('dam_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
-                            <label for="cattle-status" class="block text-xs font-semibold text-ink mb-1">Status</label>
-                            <select id="cattle-status" wire:model="status"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none">
-                                <option value="active">Active</option>
-                                <option value="transferred">Transferred</option>
-                                <option value="sold">Sold</option>
-                                <option value="deceased">Deceased</option>
-                            </select>
-                            @error('status') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                    </div>
 
-                    <div>
-                        <label for="cattle-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
-                        <textarea id="cattle-remarks" rows="2" wire:model="remarks"
-                                  class="w-full px-3 py-2 rounded-lg border border-hairline text-sm text-ink focus:border-ink focus:outline-none"></textarea>
-                        @error('remarks') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                    </div>
+                        <div>
+                            <label for="cattle-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
+                            <textarea id="cattle-remarks" rows="2" wire:model="remarks"
+                                      class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
+                            @error('remarks') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                    </fieldset>
 
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)"
                                 class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
                             Cancel
                         </button>
-                        <button type="submit"
-                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
-                            {{ $editingCattleId ? 'Update Cattle' : 'Register Cattle' }}
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveCattle"
+                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveCattle">{{ $editingCattleId ? 'Update Cattle' : 'Register Cattle' }}</span>
+                            <span wire:loading wire:target="saveCattle">Saving...</span>
                         </button>
                     </div>
                 </form>

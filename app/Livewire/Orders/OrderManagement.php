@@ -42,13 +42,25 @@ class OrderManagement extends Component
         $this->resetPage();
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'statusFilter', 'paymentFilter']);
+        $this->resetPage();
+    }
+
     public function updateFulfillment(int $orderId, string $nextStatus): void
     {
         if (! in_array($nextStatus, ['confirmed', 'processing', 'dispatched', 'delivered', 'cancelled'], true)) {
+            $this->addError('fulfillment', 'Invalid fulfillment status selected.');
             return;
         }
 
-        $order = Order::query()->findOrFail($orderId);
+        $order = Order::query()->find($orderId);
+        if (! $order) {
+            $this->addError('fulfillment', 'Order not found or could not be updated.');
+            return;
+        }
+
         $old = $order->order_status;
         $order->update(['order_status' => $nextStatus]);
 

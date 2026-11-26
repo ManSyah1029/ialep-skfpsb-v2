@@ -15,9 +15,29 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <!-- Public Available Cattle List -->
         <div class="lg:col-span-7 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] overflow-hidden">
-            <div class="px-5 py-4 border-b border-hairline dark:border-slate-700">
-                <h2 class="text-base font-semibold text-ink dark:text-slate-100">Available Active Cattle ({{ $availableCattle->count() }})</h2>
-                <p class="text-xs text-muted dark:text-slate-400">Select an animal to prefill your purchase request, or submit a general herd inquiry.</p>
+            <div class="px-5 py-4 border-b border-hairline dark:border-slate-700 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-semibold text-ink dark:text-slate-100">Available Active Cattle ({{ $availableCattle->count() }})</h2>
+                    <p class="text-xs text-muted dark:text-slate-400">Select an animal to prefill your purchase request, or submit a general herd inquiry.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <select wire:model.live="unitFilter" aria-label="Filter by estate"
+                            class="h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
+                        <option value="">All Estates</option>
+                        @foreach ($units as $unit)
+                            <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                        @endforeach
+                    </select>
+                    <select wire:model.live="categoryFilter" aria-label="Filter by cattle category"
+                            class="h-9 px-2.5 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-xs text-ink dark:text-slate-100">
+                        <option value="">All Categories</option>
+                        <option value="bull">Bull</option>
+                        <option value="cow">Cow</option>
+                        <option value="heifer">Heifer</option>
+                        <option value="steer">Steer</option>
+                        <option value="calf">Calf</option>
+                    </select>
+                </div>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
@@ -64,10 +84,11 @@
                         <label for="lcr-cattle" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Specific Animal (Optional)</label>
                         <select id="lcr-cattle" wire:model="cattle_id" class="w-full h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100">
                             <option value="">General Herd Request (Any matching animal)</option>
-                            @foreach ($availableCattle as $animal)
+                            @foreach ($allActiveCattle as $animal)
                                 <option value="{{ $animal->id }}">{{ $animal->tag_number }} ({{ ucfirst($animal->category) }} · {{ $animal->breed }})</option>
                             @endforeach
                         </select>
+                        @error('cattle_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
@@ -91,7 +112,7 @@
 
                     <div>
                         <label for="lcr-date" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Preferred Delivery / Pickup Date</label>
-                        <input id="lcr-date" type="date" wire:model="preferred_delivery_date" class="w-full h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100">
+                        <input id="lcr-date" type="date" min="{{ date('Y-m-d') }}" wire:model="preferred_delivery_date" class="w-full h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100">
                         @error('preferred_delivery_date') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
@@ -99,17 +120,19 @@
                         <label for="lcr-notes" class="block text-xs font-semibold text-ink dark:text-slate-200 mb-1">Notes / Purpose</label>
                         <textarea id="lcr-notes" rows="3" wire:model="customer_notes" placeholder="Specify target weight range or delivery location..."
                                   class="w-full px-3 py-2 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm text-ink dark:text-slate-100"></textarea>
+                        @error('customer_notes') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <button type="submit" wire:loading.attr="disabled" class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold transition-colors">
                         Submit Request
                     </button>
+                    <p class="text-xs text-muted dark:text-slate-400 text-center">Custom quotation issued within 1–2 business days.</p>
                 </form>
             @else
-                <div class="p-4 rounded-lg bg-surface-soft dark:bg-slate-900 border border-hairline dark:border-slate-700 space-y-3">
+                <div class="border-t border-hairline-soft dark:border-slate-700 pt-4 space-y-3">
                     <p class="text-sm text-body dark:text-slate-300">Please log in or register as a commercial customer to submit a Live Cattle Purchase Request.</p>
                     <div class="flex items-center gap-2">
-                        <a href="{{ route('login') }}" class="h-10 px-4 rounded-lg bg-primary text-on-primary text-xs font-semibold inline-flex items-center">Log in</a>
+                        <a href="{{ route('login') }}" class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center">Log in</a>
                         <a href="{{ route('register') }}" class="h-10 px-4 rounded-lg border border-ink dark:border-slate-400 text-ink dark:text-slate-100 text-xs font-semibold inline-flex items-center">Register</a>
                     </div>
                 </div>

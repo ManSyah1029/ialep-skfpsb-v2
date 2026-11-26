@@ -1,6 +1,7 @@
 <div x-data="{ open: false }" class="relative" @click.outside="open = false">
     <button type="button"
             @click="open = !open"
+            :aria-expanded="open.toString()"
             class="relative p-2 rounded-full hover:bg-surface-soft text-ink transition-colors"
             aria-label="Low-stock alerts">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
@@ -8,7 +9,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M13.73 21a2 2 0 0 1-3.46 0"/>
         </svg>
         @if ($lowStockProducts->isNotEmpty())
-            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-primary text-on-primary text-[10px] font-bold flex items-center justify-center tabular-nums">
+            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-danger text-white text-[11px] font-bold flex items-center justify-center tabular-nums">
                 {{ $lowStockProducts->count() }}
             </span>
         @endif
@@ -27,7 +28,7 @@
                     <p class="font-semibold text-ink truncate">{{ $item->name }}</p>
                     <p class="text-muted">Threshold: {{ number_format((float) $item->low_stock_threshold, 0) }}</p>
                 </div>
-                <span class="font-bold text-primary tabular-nums flex-shrink-0">
+                <span class="font-bold text-danger dark:text-rose-400 tabular-nums flex-shrink-0">
                     {{ number_format($item->available_stock, 0) }} {{ $item->unit_of_measure }}
                 </span>
             </div>

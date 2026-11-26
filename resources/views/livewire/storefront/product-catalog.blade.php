@@ -15,7 +15,7 @@
                    wire:model.live.debounce.300ms="search"
                    placeholder="Search feed, fertilizer, beef, or SKU..."
                    aria-label="Search commercial products"
-                   class="w-full h-14 pl-6 pr-14 rounded-full border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] focus:border-ink dark:focus:border-slate-400 focus:outline-none">
+                   class="w-full h-14 pl-6 pr-14 rounded-full border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-800 text-sm text-ink dark:text-slate-100 placeholder:text-muted dark:placeholder:text-slate-400 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] focus:border-ink dark:focus:border-slate-400 focus:outline-none">
             <span class="absolute right-2 top-2 w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center pointer-events-none" aria-hidden="true">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <circle cx="11" cy="11" r="7"/>
@@ -27,12 +27,12 @@
 
     <!-- Category Strip -->
     <div class="flex flex-wrap items-center gap-2 border-b border-hairline dark:border-slate-800 pb-4" role="tablist" aria-label="Filter by product category">
-        <button type="button" wire:click="$set('category', '')"
+        <button type="button" role="tab" aria-selected="{{ $category === '' ? 'true' : 'false' }}" wire:click="$set('category', '')"
                 class="h-10 px-4 rounded-full text-sm font-medium transition-colors duration-150 {{ $category === '' ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-200 hover:bg-surface-strong dark:hover:bg-slate-700' }}">
             All Products
         </button>
         @foreach ($categories as $cat)
-            <button type="button" wire:click="$set('category', '{{ $cat->slug }}')"
+            <button type="button" role="tab" aria-selected="{{ $category === $cat->slug ? 'true' : 'false' }}" wire:click="$set('category', '{{ $cat->slug }}')"
                     class="h-10 px-4 rounded-full text-sm font-medium transition-colors duration-150 {{ $category === $cat->slug ? 'bg-ink dark:bg-slate-100 text-on-dark dark:text-slate-900' : 'bg-surface-soft dark:bg-slate-800 text-ink dark:text-slate-200 hover:bg-surface-strong dark:hover:bg-slate-700' }}">
                 {{ $cat->name }}
             </button>
@@ -56,11 +56,29 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         @forelse ($products as $product)
             <article class="group bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] overflow-hidden flex flex-col hover:shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] transition-shadow duration-200">
-                <a href="{{ route('catalog.show', $product->slug) }}" class="block aspect-[4/3] bg-surface-soft dark:bg-slate-900/70 border-b border-hairline-soft dark:border-slate-700 relative p-5 flex flex-col items-center justify-center gap-2">
+                <a href="{{ route('catalog.show', $product->slug) }}" class="block aspect-[16/10] bg-surface-soft dark:bg-slate-900/70 border-b border-hairline-soft dark:border-slate-700 relative p-5 flex flex-col items-center justify-center gap-2">
                     <span class="w-11 h-11 rounded-full bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 flex items-center justify-center text-ink dark:text-slate-200 group-hover:border-ink dark:group-hover:border-slate-400 transition-colors" aria-hidden="true">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/>
-                        </svg>
+                        @if ($product->category->slug === 'animal-feed')
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M8 7l4 4 4-4M7 12l5 5 5-5M8 17l4 4 4-4"/>
+                            </svg>
+                        @elseif ($product->category->slug === 'commercial-fertilizers')
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 20V10m0 0C12 6 16 4 20 4c0 4-2 8-8 6zm0 0C12 6 8 4 4 4c0 4 2 8 8 6z"/>
+                            </svg>
+                        @elseif ($product->category->slug === 'palm-based-products')
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4 5-6 8.5-6 11.5a6 6 0 1 0 12 0C18 11.5 16 8 12 3z"/>
+                            </svg>
+                        @elseif ($product->category->slug === 'processed-beef')
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3zm-2.5 9.5l2 2 3.5-4"/>
+                            </svg>
+                        @else
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/>
+                            </svg>
+                        @endif
                     </span>
                     <span class="text-xs font-medium text-muted dark:text-slate-400 text-center">{{ $product->category->name }}</span>
 
@@ -69,7 +87,7 @@
                     </span>
 
                     @if ($product->is_feed_item)
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface-strong dark:bg-slate-700 text-[10px] font-semibold text-ink dark:text-slate-200">
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-surface-strong dark:bg-slate-700 text-[11px] font-semibold text-ink dark:text-slate-200">
                             Estate Feed
                         </span>
                     @endif
@@ -103,15 +121,22 @@
                                 wire:target="addToCart({{ $product->id }})"
                                 @disabled($product->available_stock < 1)
                                 class="h-10 px-4 rounded-lg text-xs font-semibold transition-colors duration-150 {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary' : 'bg-primary-disabled text-on-primary cursor-not-allowed' }}">
-                            Add to Cart
+                            <span wire:loading.remove wire:target="addToCart({{ $product->id }})">Add to Cart</span>
+                            <span wire:loading wire:target="addToCart({{ $product->id }})">Adding...</span>
                         </button>
                     </div>
                 </div>
             </article>
         @empty
-            <div class="col-span-full py-14 text-center bg-surface-soft dark:bg-slate-800 rounded-[14px] border border-hairline dark:border-slate-700">
-                <p class="text-base font-semibold text-ink dark:text-slate-100">No products match your search</p>
-                <p class="mt-1 text-sm text-muted dark:text-slate-400">Try clearing your search or selecting another category.</p>
+            <div class="col-span-full py-14 text-center bg-surface-soft dark:bg-slate-800 rounded-[14px] border border-hairline dark:border-slate-700 space-y-3">
+                <div>
+                    <p class="text-base font-semibold text-ink dark:text-slate-100">No products match your search</p>
+                    <p class="mt-1 text-sm text-muted dark:text-slate-400">Try clearing your search or selecting another category.</p>
+                </div>
+                <button type="button" wire:click="clearFilters"
+                        class="h-10 px-4 rounded-lg border border-ink dark:border-slate-400 text-xs font-semibold text-ink dark:text-slate-100 hover:bg-canvas dark:hover:bg-slate-700 transition-colors">
+                    Clear search &amp; filters
+                </button>
             </div>
         @endforelse
     </div>

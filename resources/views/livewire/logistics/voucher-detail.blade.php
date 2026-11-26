@@ -8,7 +8,7 @@
                     {{ $voucher->typeLabel() }}
                 </span>
                 @if ($voucher->is_locked)
-                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-ink text-on-dark">
+                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-800/60 dark:bg-emerald-950/60 dark:text-emerald-300">
                         Locked
                     </span>
                 @endif
@@ -32,51 +32,108 @@
     </div>
 
     @if (session('status'))
-        <div class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
+        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
             {{ session('status') }}
         </div>
     @endif
 
     @if ($voucher->workflow_status === 'rejected')
-        <div class="px-5 py-4 rounded-[14px] bg-primary/10 border border-primary/25 text-sm text-ink">
-            <p class="font-semibold text-primary">Voucher Rejected</p>
+        <div class="px-5 py-4 rounded-[14px] bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-800/60 text-sm text-ink">
+            <p class="font-semibold text-red-700 dark:text-red-300">Voucher Rejected</p>
             <p class="mt-1">{{ $voucher->rejection_reason }}</p>
         </div>
     @endif
 
     <!-- 4-Step Endorsement Progress Stepper -->
-    <section class="bg-canvas border border-hairline rounded-[14px] p-6 space-y-5">
+    <section class="bg-canvas border border-hairline rounded-[14px] p-6 space-y-5"
+             x-data="{ confirmApprove: false }"
+             @keydown.escape.window="confirmApprove = false">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <h3 class="text-base font-semibold text-ink">Digital Endorsement Workflow</h3>
 
             @if (!$voucher->is_locked && $voucher->workflow_status !== 'rejected')
                 <div class="flex flex-wrap items-center gap-2">
                     @if ($voucher->workflow_status === 'issued')
-                        <button type="button" wire:click="verify"
-                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
-                            Verify
+                        <button type="button" wire:click="verify" wire:loading.attr="disabled" wire:target="verify"
+                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="verify">Verify</span>
+                            <span wire:loading wire:target="verify">Verifying...</span>
                         </button>
                     @elseif ($voucher->workflow_status === 'verified')
-                        <button type="button" wire:click="witness"
-                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
-                            Witness
+                        <button type="button" wire:click="witness" wire:loading.attr="disabled" wire:target="witness"
+                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="witness">Witness</span>
+                            <span wire:loading wire:target="witness">Witnessing...</span>
                         </button>
                     @elseif ($voucher->workflow_status === 'witnessed' && auth()->user()?->isAdmin())
-                        <button type="button" wire:click="approve"
-                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
+                        <button type="button" @click="confirmApprove = true"
+                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors">
                             Approve &amp; Lock
                         </button>
                     @endif
 
                     @if (auth()->user()?->isAdmin())
                         <button type="button" wire:click="$toggle('showRejectForm')"
-                                class="h-9 px-4 rounded-lg border border-error text-error hover:bg-primary/5 text-xs font-semibold">
+                                class="h-9 px-4 rounded-lg border border-error text-error hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold transition-colors">
                             Reject
                         </button>
                     @endif
                 </div>
             @endif
         </div>
+
+        <!-- Two-Step Confirmation Modal for Approve & Lock -->
+        @if (!$voucher->is_locked && $voucher->workflow_status === 'witnessed' && auth()->user()?->isAdmin())
+            <div x-show="confirmApprove" x-cloak
+                 x-trap.noscroll="confirmApprove"
+                 class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+                 role="dialog" aria-modal="true" aria-labelledby="confirm-approve-title">
+                <div @click.outside="confirmApprove = false"
+                     class="w-full max-w-md bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+                    <div class="space-y-1">
+                        <h4 id="confirm-approve-title" class="text-lg font-semibold text-ink">Confirm Final Approval &amp; Lock</h4>
+                        <p class="text-xs text-muted">Review the permanent operational effects before endorsing this statutory voucher.</p>
+                    </div>
+
+                    <dl class="p-3.5 rounded-lg bg-surface-soft border border-hairline space-y-2 text-xs">
+                        <div class="flex justify-between gap-2">
+                            <dt class="text-muted">Voucher</dt>
+                            <dd class="font-semibold text-ink tabular-nums">{{ $voucher->voucher_no }} ({{ $voucher->typeLabel() }})</dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <dt class="text-muted">Cattle Affected</dt>
+                            <dd class="font-semibold text-ink tabular-nums">{{ $voucher->items->count() }} head</dd>
+                        </div>
+                        <div class="flex justify-between gap-2">
+                            <dt class="text-muted">Lifecycle Effect</dt>
+                            <dd class="font-semibold text-ink text-right">
+                                @if ($voucher->voucher_type === 'SIV')
+                                    Marks {{ $voucher->items->count() }} head as <span class="text-red-700 dark:text-red-400">sold</span> ({{ $voucher->external_party_name ?: 'External Buyer' }})
+                                @else
+                                    Places {{ $voucher->items->count() }} head at {{ $voucher->destinationUnit?->name ?? 'Destination Unit' }}
+                                @endif
+                            </dd>
+                        </div>
+                    </dl>
+
+                    <p class="px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300 font-medium">
+                        Notice: Once approved, this statutory record will be permanently locked and cannot be edited or reversed.
+                    </p>
+
+                    <div class="flex justify-end gap-2 pt-1">
+                        <button type="button" @click="confirmApprove = false"
+                                class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
+                            Cancel
+                        </button>
+                        <button type="button" wire:click="approve" @click="confirmApprove = false" wire:loading.attr="disabled" wire:target="approve"
+                                class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="approve">Confirm Approve &amp; Lock</span>
+                            <span wire:loading wire:target="approve">Locking...</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         @if ($showRejectForm && auth()->user()?->isAdmin() && !$voucher->is_locked)
             <form wire:submit="reject" class="p-4 rounded-lg bg-surface-soft border border-hairline space-y-3">
@@ -85,8 +142,11 @@
                           class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink"></textarea>
                 @error('rejection_reason') <p class="text-xs text-error">{{ $message }}</p> @enderror
                 <div class="flex justify-end gap-2">
-                    <button type="button" wire:click="$set('showRejectForm', false)" class="h-8 px-3 rounded border border-hairline text-xs">Cancel</button>
-                    <button type="submit" class="h-8 px-4 rounded bg-error text-white text-xs font-semibold">Confirm Reject</button>
+                    <button type="button" wire:click="$set('showRejectForm', false)" class="h-8 px-3 rounded border border-hairline text-xs text-ink">Cancel</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="reject" class="h-8 px-4 rounded bg-danger-bg hover:bg-danger-bg-hover text-white text-xs font-semibold disabled:opacity-60">
+                        <span wire:loading.remove wire:target="reject">Confirm Reject</span>
+                        <span wire:loading wire:target="reject">Rejecting...</span>
+                    </button>
                 </div>
             </form>
         @endif

@@ -6,7 +6,7 @@
                 <p class="text-sm text-muted">Recording mortality atomically marks the animal deceased and captures post-mortem organ inspection logs.</p>
             </div>
             <button type="button" wire:click="openCreateModal"
-                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium transition-colors">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
                 </svg>
@@ -15,7 +15,7 @@
         </div>
 
         @if (session('status'))
-            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+            <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
                 {{ session('status') }}
             </div>
         @endif
@@ -68,14 +68,17 @@
                             </td>
                             <td class="px-5 py-3.5">
                                 <span class="px-2.5 py-1 rounded-full text-xs font-semibold border
-                                    {{ $record->status === 'approved' ? 'bg-surface-soft text-ink border-hairline' : 'bg-primary/10 text-primary border-primary/25' }}">
+                                    {{ $record->status === 'approved' ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60' : 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60' }}">
                                     {{ ucfirst($record->status) }}
                                 </span>
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 @if ($record->status === 'pending' && auth()->user()?->isAdmin())
-                                    <button type="button" wire:click="approveRecord({{ $record->id }})"
-                                            class="px-3 py-1.5 rounded-lg bg-ink text-on-dark text-xs font-medium hover:bg-body transition-colors">
+                                    <button type="button"
+                                            wire:click="approveRecord({{ $record->id }})"
+                                            wire:confirm="Approve this Livestock Mortality Certificate?"
+                                            wire:loading.attr="disabled"
+                                            class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium transition-colors">
                                         Approve
                                     </button>
                                 @endif
@@ -104,7 +107,10 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title">
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title"
+             x-data="{ confirmMortality: false }"
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.set('showModal', false)">
             <div class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
                 <div class="flex items-center justify-between">
                     <h3 id="lmc-modal-title" class="text-lg font-semibold text-ink">Record Mortality &amp; Post-Mortem (LMC)</h3>
@@ -119,7 +125,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="lmc-cattle" class="block text-xs font-semibold text-ink mb-1">Cattle</label>
-                            <select id="lmc-cattle" wire:model="cattle_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="lmc-cattle" wire:model="cattle_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="">Select Animal</option>
                                 @foreach ($eligibleCattle as $animal)
                                     <option value="{{ $animal->id }}">{{ $animal->tag_number }} {{ $animal->name ? "({$animal->name})" : '' }}</option>
@@ -129,7 +135,7 @@
                         </div>
                         <div>
                             <label for="lmc-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                            <select id="lmc-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="lmc-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 @foreach ($units as $unit)
                                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                 @endforeach
@@ -138,7 +144,7 @@
                         </div>
                         <div>
                             <label for="lmc-date" class="block text-xs font-semibold text-ink mb-1">Date of Death</label>
-                            <input id="lmc-date" type="date" wire:model="date_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="lmc-date" type="date" wire:model="date_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('date_of_death') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
@@ -146,12 +152,12 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="lmc-cause" class="block text-xs font-semibold text-ink mb-1">Cause of Death</label>
-                            <input id="lmc-cause" type="text" wire:model="cause_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <input id="lmc-cause" type="text" wire:model="cause_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                             @error('cause_of_death') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="lmc-disposal" class="block text-xs font-semibold text-ink mb-1">Carcass Disposal Method</label>
-                            <select id="lmc-disposal" wire:model="carcass_disposal_method" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm text-ink">
+                            <select id="lmc-disposal" wire:model="carcass_disposal_method" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 <option value="buried">Buried</option>
                                 <option value="incinerated">Incinerated</option>
                                 <option value="other">Other</option>
@@ -162,7 +168,7 @@
 
                     <div>
                         <label for="lmc-findings" class="block text-xs font-semibold text-ink mb-1">Post-Mortem Findings Summary</label>
-                        <textarea id="lmc-findings" rows="2" wire:model="post_mortem_findings" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm text-ink"></textarea>
+                        <textarea id="lmc-findings" rows="2" wire:model="post_mortem_findings" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
                         @error('post_mortem_findings') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
@@ -173,15 +179,33 @@
                             <div>
                                 <label for="organ-{{ $key }}" class="block text-xs font-semibold text-ink mb-1">{{ $label }}</label>
                                 <input id="organ-{{ $key }}" type="text" wire:model="organ_inspection_logs.{{ $key }}"
-                                       class="w-full h-9 px-3 rounded-lg border border-hairline text-sm text-ink">
+                                       class="w-full h-9 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                 @error("organ_inspection_logs.{$key}") <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                         @endforeach
                     </div>
 
+                    <!-- Final Confirmation Summary before permanent deceased mark -->
+                    <div x-show="confirmMortality" x-cloak class="p-3.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 space-y-2 text-xs">
+                        <p class="font-semibold text-red-800 dark:text-red-300">
+                            Confirm Permanent Mortality Record
+                        </p>
+                        <p class="text-red-700 dark:text-red-400">
+                            Submitting this LMC will immediately mark the selected animal as <strong>deceased</strong> in the Cattle Master Registry.
+                        </p>
+                    </div>
+
                     <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink">Cancel</button>
-                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Save LMC</button>
+                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="button" x-show="!confirmMortality" @click="confirmMortality = true"
+                                class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium transition-colors">
+                            Save LMC
+                        </button>
+                        <button type="submit" x-show="confirmMortality" x-cloak wire:loading.attr="disabled" wire:target="saveMortality"
+                                class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-semibold transition-colors disabled:opacity-60">
+                            <span wire:loading.remove wire:target="saveMortality">Confirm &amp; Save LMC</span>
+                            <span wire:loading wire:target="saveMortality">Recording...</span>
+                        </button>
                     </div>
                 </form>
             </div>

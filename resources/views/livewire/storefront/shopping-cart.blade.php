@@ -1,4 +1,4 @@
-<section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
+<section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-24 lg:pb-14 space-y-6">
     <h1 class="text-[28px] font-bold tracking-tight text-ink dark:text-slate-100">Shopping Cart</h1>
 
     @if (session('error'))
@@ -30,7 +30,13 @@
                         <div class="flex items-center justify-between sm:justify-end gap-4">
                             <div class="inline-flex items-center border border-hairline dark:border-slate-600 rounded-lg bg-canvas dark:bg-slate-900">
                                 <button type="button" wire:click="decrement({{ $item->id }})" class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-l-lg" aria-label="Decrease quantity">-</button>
-                                <span class="w-10 text-center text-sm font-semibold text-ink dark:text-slate-100 tabular-nums">{{ $item->quantity }}</span>
+                                <input type="number"
+                                       min="1"
+                                       max="{{ max(1, (int) $item->product->available_stock) }}"
+                                       value="{{ $item->quantity }}"
+                                       wire:change="updateQuantity({{ $item->id }}, $event.target.value)"
+                                       aria-label="Quantity for {{ $item->product->name }}"
+                                       class="w-12 h-10 text-center text-sm font-semibold text-ink dark:text-slate-100 bg-transparent border-x border-hairline dark:border-slate-600 tabular-nums focus:outline-none">
                                 <button type="button" wire:click="increment({{ $item->id }})" class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-r-lg" aria-label="Increase quantity">+</button>
                             </div>
 
@@ -38,7 +44,7 @@
                                 RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}
                             </p>
 
-                            <button type="button" wire:click="removeItem({{ $item->id }})" class="text-xs font-semibold text-error hover:underline">
+                            <button type="button" wire:click="removeItem({{ $item->id }})" class="min-h-[44px] px-2 inline-flex items-center text-xs font-semibold text-error hover:underline">
                                 Remove
                             </button>
                         </div>
@@ -91,7 +97,23 @@
                    class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold flex items-center justify-center transition-colors">
                     Proceed to Checkout
                 </a>
+                <p class="text-xs text-muted dark:text-slate-400 text-center">Stock is held for 5 minutes once you proceed to Stripe checkout.</p>
+                <a href="{{ route('catalog.index') }}" class="block text-center text-xs font-semibold text-ink dark:text-slate-200 underline underline-offset-4 hover:text-primary">
+                    Continue Shopping
+                </a>
             </aside>
+        </div>
+
+        <!-- Sticky Mobile Bottom Checkout Bar -->
+        <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas dark:bg-slate-900 border-t border-hairline dark:border-slate-800 px-4 py-3 flex items-center justify-between gap-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+            <div>
+                <p class="text-[11px] text-muted dark:text-slate-400">Total</p>
+                <p class="text-base font-bold text-ink dark:text-slate-100 tabular-nums">RM {{ number_format($total, 2) }}</p>
+            </div>
+            <a href="{{ route('checkout.index') }}"
+               class="h-11 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center justify-center transition-colors">
+                Proceed to Checkout
+            </a>
         </div>
     @endif
 </section>

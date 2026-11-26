@@ -58,6 +58,12 @@ class VoucherHub extends Component
         $this->resetPage();
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['typeTab', 'statusFilter', 'search']);
+        $this->resetPage();
+    }
+
     public function updatedSourceUnitId(): void
     {
         $this->selectedCattleIds = [];

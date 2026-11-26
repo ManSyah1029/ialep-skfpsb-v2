@@ -1,66 +1,137 @@
 <div class="max-w-[1360px] mx-auto space-y-6">
     @if (session('status'))
-        <div class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
+        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
             {{ session('status') }}
         </div>
     @endif
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <!-- Log Daily Herd Feed Form -->
-        <section class="xl:col-span-4 bg-canvas border border-hairline rounded-[14px] p-6 space-y-4">
+        @php
+            $feedPreviewMap = $feedProducts->mapWithKeys(fn ($p) => [
+                $p->id => [
+                    'avail' => (float) $p->available_stock,
+                    'threshold' => (float) $p->low_stock_threshold,
+                    'uom' => $p->unit_of_measure,
+                ],
+            ]);
+        @endphp
+        <section class="xl:col-span-4 bg-canvas border border-hairline rounded-[14px] p-6 space-y-4"
+                 x-data="{
+                    products: @js($feedPreviewMap),
+                    selectedId: $wire.entangle('product_id'),
+                    qtyInput: $wire.entangle('quantity_consumed'),
+                    get current() {
+                        return this.products[this.selectedId] || null;
+                    },
+                    get qty() {
+                        const n = parseFloat(this.qtyInput);
+                        return isNaN(n) || n < 0 ? 0 : n;
+                    },
+                    get remaining() {
+                        return this.current ? (this.current.avail - this.qty) : 0;
+                    },
+                    get exceedsStock() {
+                        return this.current !== null && this.qty > this.current.avail;
+                    },
+                    get triggersLowStock() {
+                        return this.current !== null && !this.exceedsStock && this.remaining <= this.current.threshold;
+                    }
+                 }">
             <h2 class="text-lg font-semibold text-ink">Log Daily Herd Feed</h2>
-            <p class="text-xs text-muted">Submitting deducts warehouse stock atomically via <code>InventoryService</code>.</p>
+            <p class="text-xs text-muted">Submitting deducts warehouse stock atomically across farm and commercial balances.</p>
 
             <form wire:submit="recordFeeding" class="space-y-3.5">
                 <div>
                     <label for="feed-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                    <select id="feed-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                    <select id="feed-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         @foreach ($units as $unit)
                             <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                         @endforeach
                     </select>
+                    @error('operating_unit_id') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div>
                     <label for="feed-product" class="block text-xs font-semibold text-ink mb-1">Feed Product</label>
-                    <select id="feed-product" wire:model="product_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                    <select id="feed-product" wire:model="product_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                         @foreach ($feedProducts as $fp)
                             <option value="{{ $fp->id }}">{{ $fp->name }} (Avail: {{ number_format($fp->available_stock, 0) }})</option>
                         @endforeach
                     </select>
+                    @error('product_id') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="feed-date" class="block text-xs font-semibold text-ink mb-1">Feeding Date</label>
-                        <input id="feed-date" type="date" wire:model="feeding_date" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <input id="feed-date" type="date" wire:model="feeding_date" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                        @error('feeding_date') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="feed-qty" class="block text-xs font-semibold text-ink mb-1">Quantity Consumed</label>
-                        <input id="feed-qty" type="number" step="0.01" wire:model="quantity_consumed" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                        <input id="feed-qty" type="number" step="0.01" min="0.01" wire:model="quantity_consumed" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
                         @error('quantity_consumed') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
+                </div>
+
+                <!-- Live Inline Stock Preview -->
+                <div x-show="current !== null" x-cloak
+                     role="status" aria-live="polite"
+                     class="p-3 rounded-lg border text-xs space-y-1.5"
+                     :class="exceedsStock
+                        ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800/60'
+                        : (triggersLowStock
+                            ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60'
+                            : 'bg-surface-soft border-hairline')">
+                    <div class="flex justify-between gap-2">
+                        <span class="text-muted">Current Available Stock</span>
+                        <span class="font-semibold text-ink tabular-nums" x-text="current ? current.avail.toFixed(1) + ' ' + current.uom : ''"></span>
+                    </div>
+                    <div class="flex justify-between gap-2">
+                        <span class="text-muted">Quantity to Deduct</span>
+                        <span class="font-semibold text-ink tabular-nums" x-text="current ? '- ' + qty.toFixed(1) + ' ' + current.uom : ''"></span>
+                    </div>
+                    <div class="flex justify-between gap-2 pt-1.5 border-t border-hairline-soft">
+                        <span class="font-semibold text-ink">Projected Remaining</span>
+                        <span class="font-bold tabular-nums"
+                              :class="exceedsStock ? 'text-red-700 dark:text-red-400' : (triggersLowStock ? 'text-amber-800 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-400')"
+                              x-text="current ? remaining.toFixed(1) + ' ' + current.uom : ''"></span>
+                    </div>
+                    <p x-show="exceedsStock" class="text-red-700 dark:text-red-400 font-medium pt-0.5">
+                        Entered quantity exceeds available warehouse stock.
+                    </p>
+                    <p x-show="triggersLowStock" class="text-amber-800 dark:text-amber-300 font-medium pt-0.5">
+                        This deduction will trigger a low-stock alert.
+                    </p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="feed-head" class="block text-xs font-semibold text-ink mb-1">Cattle Headcount</label>
-                        <input id="feed-head" type="number" min="1" wire:model="cattle_headcount" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                        <input id="feed-head" type="number" min="1" wire:model="cattle_headcount" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
                         @error('cattle_headcount') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="feed-pen" class="block text-xs font-semibold text-ink mb-1">Pasture / Pen</label>
-                        <input id="feed-pen" type="text" wire:model="pasture_or_pen" placeholder="Pen A1" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        <input id="feed-pen" type="text" wire:model="pasture_or_pen" placeholder="Pen A1" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                        @error('pasture_or_pen') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
                 <div>
                     <label for="feed-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
-                    <input id="feed-remarks" type="text" wire:model="remarks" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                    <input id="feed-remarks" type="text" wire:model="remarks" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                    @error('remarks') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                 </div>
 
-                <button type="submit" class="w-full h-10 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
-                    Record Feed &amp; Sync Stock
+                <button type="submit"
+                        :disabled="exceedsStock"
+                        wire:loading.attr="disabled"
+                        wire:target="recordFeeding"
+                        class="w-full h-10 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    <span wire:loading.remove wire:target="recordFeeding">Record Feed &amp; Sync Stock</span>
+                    <span wire:loading wire:target="recordFeeding">Syncing...</span>
                 </button>
             </form>
         </section>
@@ -96,9 +167,9 @@
                                 <td class="px-5 py-3 tabular-nums font-medium text-ink dark:text-slate-100">{{ number_format(abs((float) ($fp->total_farm_consumed ?? 0)), 1) }}</td>
                                 <td class="px-5 py-3">
                                     @if ($fp->isLowStock())
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">Low Stock</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-red-50 text-red-700 border border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60">Low Stock</span>
                                     @else
-                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200 border border-hairline dark:border-slate-600">OK</span>
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60">OK</span>
                                     @endif
                                 </td>
                             </tr>

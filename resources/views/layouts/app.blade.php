@@ -66,8 +66,10 @@
                 <!-- Overview -->
                 <div>
                     <a href="{{ route('dashboard') }}"
-                       class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('dashboard') ? 'bg-primary/10 text-primary' : 'text-ink hover:bg-surface-soft' }}">
-                        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                       @if (request()->routeIs('dashboard')) aria-current="page" @endif
+                       :title="sidebarCollapsed ? 'Dashboard Overview' : ''"
+                       class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-semibold transition-colors {{ request()->routeIs('dashboard') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'text-ink hover:bg-surface-soft' }}">
+                        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <rect x="3" y="3" width="7" height="7" rx="1"/>
                             <rect x="14" y="3" width="7" height="7" rx="1"/>
                             <rect x="3" y="14" width="7" height="7" rx="1"/>
@@ -86,30 +88,46 @@
                         @if (auth()->user()?->isAdmin())
                             <li>
                                 <a href="{{ route('admin.users') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.users') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.users') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Users & RBAC' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.users') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Users &amp; RBAC</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('admin.operating-units') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.operating-units') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.operating-units') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Operating Units' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.operating-units') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Operating Units</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('admin.settings') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.settings') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.settings') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'General Settings' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.settings') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="3"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.79 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">General Settings</span>
                                 </a>
                             </li>
                         @endif
                         <li>
                             <a href="{{ route('profile') }}"
-                               class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('profile') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('profile') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                               :title="sidebarCollapsed ? 'My Profile' : ''"
+                               class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('profile') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <circle cx="12" cy="8" r="4"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M20 21a8 8 0 1 0-16 0"/>
+                                </svg>
                                 <span x-show="!sidebarCollapsed" class="truncate">My Profile</span>
                             </a>
                         </li>
@@ -125,36 +143,53 @@
                         <ul class="space-y-0.5 text-sm">
                             <li>
                                 <a href="{{ route('livestock.cattle') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.cattle*') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('livestock.cattle*') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Cattle Registry' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.cattle*') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Cattle Registry</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('livestock.calving') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.calving') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('livestock.calving') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Calving & LCC' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.calving') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10Z"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Calving &amp; LCC</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('livestock.health') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.health') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('livestock.health') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Health & Treatment' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.health') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12M6 12h12"/>
+                                        <rect x="3" y="3" width="18" height="18" rx="3"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Health &amp; Treatment</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('livestock.mortality') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.mortality') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('livestock.mortality') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Mortality & LMC' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.mortality') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.3 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Mortality &amp; LMC</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('livestock.daily-logs') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.daily-logs') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('livestock.daily-logs') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Daily Operation Logs' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('livestock.daily-logs') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 9h8M8 13h8M8 17h5"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Daily Operation Logs</span>
                                 </a>
                             </li>
@@ -169,22 +204,32 @@
                         <ul class="space-y-0.5 text-sm">
                             <li>
                                 <a href="{{ route('logistics.vouchers', ['typeTab' => 'CTV']) }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'CTV' ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'CTV' ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Transfer Vouchers (CTV)' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'CTV' ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Transfer Vouchers (CTV)</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('logistics.vouchers', ['typeTab' => 'RECEIVAL']) }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'RECEIVAL' ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'RECEIVAL' ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Cattle Receival Forms' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'RECEIVAL' ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Cattle Receival Forms</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('logistics.vouchers', ['typeTab' => 'SIV']) }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'SIV' ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'SIV' ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Stock Issue (SIV)' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'SIV' ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6M9 15h6"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Stock Issue (SIV)</span>
                                 </a>
                             </li>
@@ -198,24 +243,24 @@
                         </p>
                         <ul class="space-y-0.5 text-sm">
                             <li>
-                                <a href="{{ route('inventory.products') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('inventory.products') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('inventory.products') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Product Catalog</span>
-                                </a>
-                            </li>
-                            <li>
                                 <a href="{{ route('ecommerce.live-requests') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('ecommerce.live-requests') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('ecommerce.live-requests') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Live Cattle Requests' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('ecommerce.live-requests') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Live Cattle Requests</span>
                                 </a>
                             </li>
                             @if (auth()->user()?->isAdmin())
                                 <li>
                                     <a href="{{ route('admin.coupons') }}"
-                                       class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.coupons') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                        <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('admin.coupons') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                       :title="sidebarCollapsed ? 'Coupons & Promos' : ''"
+                                       class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.coupons') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                        <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82Z"/>
+                                            <circle cx="7" cy="7" r="1"/>
+                                        </svg>
                                         <span x-show="!sidebarCollapsed" class="truncate">Coupons &amp; Promos</span>
                                     </a>
                                 </li>
@@ -231,15 +276,21 @@
                         <ul class="space-y-0.5 text-sm">
                             <li>
                                 <a href="{{ route('inventory.products') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('inventory.products') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('inventory.products') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Warehouse Stock</span>
+                                   :title="sidebarCollapsed ? 'Products & Warehouse Stock' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('inventory.products') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/>
+                                    </svg>
+                                    <span x-show="!sidebarCollapsed" class="truncate">Products &amp; Stock</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('inventory.feeding') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('inventory.feeding') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('inventory.feeding') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Feeding vs. Inventory' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('inventory.feeding') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 20V10m0 0C12 6 16 4 20 4c0 4-2 8-8 6zm0 0C12 6 8 4 4 4c0 4 2 8 8 6z"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Feeding vs. Inventory</span>
                                 </a>
                             </li>
@@ -254,22 +305,32 @@
                         <ul class="space-y-0.5 text-sm">
                             <li>
                                 <a href="{{ route('orders.index') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('orders.index') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('orders.index') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Orders & Fulfillment' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('orders.index') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4ZM3 6h18M16 10a4 4 0 0 1-8 0"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Orders &amp; Fulfillment</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('orders.unpaid') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('orders.unpaid') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('orders.unpaid') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Unpaid Payments' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('orders.unpaid') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <rect x="2" y="5" width="20" height="14" rx="2"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2 10h20"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Unpaid Payments</span>
                                 </a>
                             </li>
                             <li>
                                 <a href="{{ route('reports.index') }}"
-                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('reports.*') ? 'bg-primary/10 text-primary font-semibold' : 'text-ink hover:bg-surface-soft' }}">
-                                    <span class="w-1.5 h-1.5 rounded-full {{ request()->routeIs('reports.*') ? 'bg-primary' : 'bg-muted' }} flex-shrink-0"></span>
+                                   :title="sidebarCollapsed ? 'Reports & Exports' : ''"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('reports.*') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M18 20V10M12 20V4M6 20v-6"/>
+                                    </svg>
                                     <span x-show="!sidebarCollapsed" class="truncate">Reports &amp; Exports</span>
                                 </a>
                             </li>
@@ -319,7 +380,7 @@
                         };
                     @endphp
                     <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-surface-strong text-ink border border-hairline">
-                        <span class="w-2 h-2 rounded-full bg-primary"></span>
+                        <span class="w-2 h-2 rounded-full bg-emerald-600 dark:bg-emerald-400"></span>
                         {{ $roleLabel }}
                     </span>
 
@@ -328,7 +389,7 @@
 
                     <!-- User Dropdown -->
                     <div x-data="{ open: false }" class="relative pl-2 border-l border-hairline" @click.outside="open = false">
-                        <button @click="open = !open" type="button" class="flex items-center gap-2 rounded-full py-1 px-1.5 hover:bg-surface-soft transition-colors">
+                        <button @click="open = !open" :aria-expanded="open.toString()" type="button" class="flex items-center gap-2 rounded-full py-1 px-1.5 hover:bg-surface-soft transition-colors">
                             <div class="w-8 h-8 rounded-full bg-ink text-on-dark text-xs font-semibold flex items-center justify-center">
                                 {{ strtoupper(substr(auth()->user()?->name ?? 'U', 0, 1)) }}
                             </div>

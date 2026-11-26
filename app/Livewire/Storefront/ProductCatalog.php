@@ -32,6 +32,12 @@ class ProductCatalog extends Component
         $this->resetPage();
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'category']);
+        $this->resetPage();
+    }
+
     public function addToCart(int $productId): void
     {
         $product = Product::query()->where('is_active', true)->findOrFail($productId);

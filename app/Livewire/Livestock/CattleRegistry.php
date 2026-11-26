@@ -59,6 +59,12 @@ class CattleRegistry extends Component
         $this->resetPage();
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'unitFilter', 'categoryFilter', 'statusFilter']);
+        $this->resetPage();
+    }
+
     public function openCreateModal(): void
     {
         $this->resetForm();

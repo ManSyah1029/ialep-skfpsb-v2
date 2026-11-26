@@ -58,6 +58,25 @@ class ShoppingCart extends Component
         $this->dispatch('cart-updated');
     }
 
+    public function updateQuantity(int $cartItemId, int $qty): void
+    {
+        $item = CartItem::forCurrentActor()->with('product')->findOrFail($cartItemId);
+
+        if ($qty < 1) {
+            $item->delete();
+            $this->dispatch('cart-updated');
+            return;
+        }
+
+        if ($qty > $item->product->available_stock) {
+            session()->flash('error', "Only {$item->product->available_stock} {$item->product->unit_of_measure} available for {$item->product->name}.");
+            return;
+        }
+
+        $item->update(['quantity' => $qty]);
+        $this->dispatch('cart-updated');
+    }
+
     public function applyCoupon(): void
     {
         $this->couponError = null;

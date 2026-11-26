@@ -36,7 +36,7 @@
                 <a href="{{ route('live-cattle.request') }}"
                    class="text-[15px] pb-1 transition-colors flex items-center gap-1.5 {{ request()->routeIs('live-cattle.*') ? 'font-semibold text-ink dark:text-slate-100 border-b-2 border-ink dark:border-slate-100' : 'font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-100' }}">
                     Live Cattle Request
-                    <span class="px-1.5 py-0.5 rounded-full bg-surface-strong dark:bg-slate-800 text-[9px] font-bold tracking-wider uppercase text-ink dark:text-slate-200">B2B</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-surface-strong dark:bg-slate-800 text-[11px] font-bold tracking-wider uppercase text-ink dark:text-slate-200">B2B</span>
                 </a>
                 @auth
                     @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
