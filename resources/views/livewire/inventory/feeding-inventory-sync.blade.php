@@ -1,0 +1,147 @@
+<div class="max-w-[1360px] mx-auto space-y-6">
+    @if (session('status'))
+        <div class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- Log Daily Herd Feed Form -->
+        <section class="xl:col-span-4 bg-canvas border border-hairline rounded-[14px] p-6 space-y-4">
+            <h2 class="text-lg font-semibold text-ink">Log Daily Herd Feed</h2>
+            <p class="text-xs text-muted">Submitting deducts warehouse stock atomically via <code>InventoryService</code>.</p>
+
+            <form wire:submit="recordFeeding" class="space-y-3.5">
+                <div>
+                    <label for="feed-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
+                    <select id="feed-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        @foreach ($units as $unit)
+                            <option value="{{ $unit->id }}">{{ $unit->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div>
+                    <label for="feed-product" class="block text-xs font-semibold text-ink mb-1">Feed Product</label>
+                    <select id="feed-product" wire:model="product_id" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                        @foreach ($feedProducts as $fp)
+                            <option value="{{ $fp->id }}">{{ $fp->name }} (Avail: {{ number_format($fp->available_stock, 0) }})</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="feed-date" class="block text-xs font-semibold text-ink mb-1">Feeding Date</label>
+                        <input id="feed-date" type="date" wire:model="feeding_date" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                    </div>
+                    <div>
+                        <label for="feed-qty" class="block text-xs font-semibold text-ink mb-1">Quantity Consumed</label>
+                        <input id="feed-qty" type="number" step="0.01" wire:model="quantity_consumed" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                        @error('quantity_consumed') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="feed-head" class="block text-xs font-semibold text-ink mb-1">Cattle Headcount</label>
+                        <input id="feed-head" type="number" min="1" wire:model="cattle_headcount" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                        @error('cattle_headcount') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label for="feed-pen" class="block text-xs font-semibold text-ink mb-1">Pasture / Pen</label>
+                        <input id="feed-pen" type="text" wire:model="pasture_or_pen" placeholder="Pen A1" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="feed-remarks" class="block text-xs font-semibold text-ink mb-1">Remarks</label>
+                    <input id="feed-remarks" type="text" wire:model="remarks" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                </div>
+
+                <button type="submit" class="w-full h-10 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
+                    Record Feed &amp; Sync Stock
+                </button>
+            </form>
+        </section>
+
+        <!-- Feeding vs. Inventory Sync Table -->
+        <section class="xl:col-span-8 bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+            <div class="px-5 py-4 border-b border-hairline">
+                <h2 class="text-base font-semibold text-ink">Feeding vs. Inventory Live Sync</h2>
+                <p class="text-xs text-muted">Unified view of warehouse balance, commercial deductions, and estate herd consumption.</p>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-hairline dark:border-slate-700 bg-surface-soft dark:bg-slate-900 text-xs font-semibold text-muted dark:text-slate-400 uppercase tracking-wider">
+                            <th class="px-5 py-3">Feed Product</th>
+                            <th class="px-5 py-3">On Hand</th>
+                            <th class="px-5 py-3">Available</th>
+                            <th class="px-5 py-3">Commercial Out</th>
+                            <th class="px-5 py-3">Farm Fed</th>
+                            <th class="px-5 py-3">Alert</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-hairline-soft dark:divide-slate-700 text-sm">
+                        @foreach ($feedProducts as $fp)
+                            <tr class="hover:bg-surface-soft/50 dark:hover:bg-slate-700/40 transition-colors">
+                                <td class="px-5 py-3 font-semibold text-ink dark:text-slate-100">
+                                    {{ $fp->name }}
+                                    <p class="text-xs font-normal text-muted dark:text-slate-400">{{ $fp->unit_of_measure }}</p>
+                                </td>
+                                <td class="px-5 py-3 tabular-nums text-ink dark:text-slate-200">{{ number_format((float) $fp->stock_quantity, 1) }}</td>
+                                <td class="px-5 py-3 tabular-nums font-semibold {{ $fp->isLowStock() ? 'text-primary' : 'text-ink dark:text-slate-100' }}">{{ number_format($fp->available_stock, 1) }}</td>
+                                <td class="px-5 py-3 tabular-nums text-body dark:text-slate-300">{{ number_format(abs((float) ($fp->total_commercial_deducted ?? 0)), 1) }}</td>
+                                <td class="px-5 py-3 tabular-nums font-medium text-ink dark:text-slate-100">{{ number_format(abs((float) ($fp->total_farm_consumed ?? 0)), 1) }}</td>
+                                <td class="px-5 py-3">
+                                    @if ($fp->isLowStock())
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/25">Low Stock</span>
+                                    @else
+                                        <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-surface-soft dark:bg-slate-900 text-ink dark:text-slate-200 border border-hairline dark:border-slate-600">OK</span>
+                                    @endif
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <!-- Recent Feeding Logs -->
+    <section class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+        <div class="px-5 py-4 border-b border-hairline">
+            <h3 class="text-base font-semibold text-ink">Recent Daily Herd Feeding Logs</h3>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
+                        <th class="px-5 py-3">Date</th>
+                        <th class="px-5 py-3">Operating Unit</th>
+                        <th class="px-5 py-3">Feed Item</th>
+                        <th class="px-5 py-3">Qty Consumed</th>
+                        <th class="px-5 py-3">Headcount / Pen</th>
+                        <th class="px-5 py-3">Recorded By</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline-soft text-sm">
+                    @foreach ($feedingLogs as $log)
+                        <tr>
+                            <td class="px-5 py-3 tabular-nums text-ink">{{ $log->feeding_date->format('d M Y') }}</td>
+                            <td class="px-5 py-3 text-body">{{ $log->operatingUnit->name }}</td>
+                            <td class="px-5 py-3 font-medium text-ink">{{ $log->product->name }}</td>
+                            <td class="px-5 py-3 tabular-nums font-semibold text-ink">{{ number_format((float) $log->quantity_consumed, 2) }} {{ $log->product->unit_of_measure }}</td>
+                            <td class="px-5 py-3 text-xs text-body tabular-nums">{{ $log->cattle_headcount }} head {{ $log->pasture_or_pen ? "· {$log->pasture_or_pen}" : '' }}</td>
+                            <td class="px-5 py-3 text-xs text-muted">{{ $log->recorder->name }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @if ($feedingLogs->hasPages())
+            <div class="px-5 py-3.5 border-t border-hairline-soft">{{ $feedingLogs->links() }}</div>
+        @endif
+    </section>
+</div>

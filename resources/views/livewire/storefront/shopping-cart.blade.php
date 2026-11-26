@@ -1,0 +1,97 @@
+<section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
+    <h1 class="text-[28px] font-bold tracking-tight text-ink dark:text-slate-100">Shopping Cart</h1>
+
+    @if (session('error'))
+        <div class="px-4 py-3 rounded-[10px] bg-primary/10 border border-primary/25 text-sm font-medium text-error">
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if ($items->isEmpty())
+        <div class="bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-10 text-center space-y-4">
+            <p class="text-base font-semibold text-ink dark:text-slate-100">Your cart is empty</p>
+            <p class="text-sm text-muted dark:text-slate-400">Browse our commercial catalog for animal feed, fertilizers, palm products, and processed beef.</p>
+            <a href="{{ route('catalog.index') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold">
+                Browse Catalog
+            </a>
+        </div>
+    @else
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-8 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] divide-y divide-hairline-soft dark:divide-slate-700">
+                @foreach ($items as $item)
+                    <div class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div class="space-y-1">
+                            <a href="{{ route('catalog.show', $item->product->slug) }}" class="text-base font-semibold text-ink dark:text-slate-100 hover:text-primary transition-colors">
+                                {{ $item->product->name }}
+                            </a>
+                            <p class="text-xs text-muted dark:text-slate-400">{{ $item->product->category->name }} &middot; RM {{ number_format((float) $item->product->price, 2) }} / {{ $item->product->unit_of_measure }}</p>
+                        </div>
+
+                        <div class="flex items-center justify-between sm:justify-end gap-4">
+                            <div class="inline-flex items-center border border-hairline dark:border-slate-600 rounded-lg bg-canvas dark:bg-slate-900">
+                                <button type="button" wire:click="decrement({{ $item->id }})" class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-l-lg" aria-label="Decrease quantity">-</button>
+                                <span class="w-10 text-center text-sm font-semibold text-ink dark:text-slate-100 tabular-nums">{{ $item->quantity }}</span>
+                                <button type="button" wire:click="increment({{ $item->id }})" class="w-10 h-10 text-sm font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700 rounded-r-lg" aria-label="Increase quantity">+</button>
+                            </div>
+
+                            <p class="w-24 text-right text-sm font-bold text-ink dark:text-slate-100 tabular-nums">
+                                RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}
+                            </p>
+
+                            <button type="button" wire:click="removeItem({{ $item->id }})" class="text-xs font-semibold text-error hover:underline">
+                                Remove
+                            </button>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <!-- Sticky Order Summary & Coupon -->
+            <aside class="lg:col-span-4 bg-canvas dark:bg-slate-800 border border-hairline dark:border-slate-700 rounded-[14px] p-6 space-y-5 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
+                <h2 class="text-base font-semibold text-ink dark:text-slate-100">Order Summary</h2>
+
+                <form wire:submit="applyCoupon" class="space-y-2">
+                    <label for="coupon-code" class="block text-xs font-semibold text-ink dark:text-slate-200">Promotional Coupon</label>
+                    <div class="flex gap-2">
+                        <input id="coupon-code" type="text" wire:model="couponCode" placeholder="SAWIT10"
+                               class="flex-1 h-11 px-3 rounded-lg border border-hairline dark:border-slate-700 bg-canvas dark:bg-slate-900 text-sm uppercase text-ink dark:text-slate-100 focus:border-ink dark:focus:border-slate-400 focus:outline-none">
+                        <button type="submit" class="h-11 px-4 rounded-lg border border-ink dark:border-slate-400 text-xs font-semibold text-ink dark:text-slate-100 hover:bg-surface-soft dark:hover:bg-slate-700">
+                            Apply
+                        </button>
+                    </div>
+                    @if ($couponError)
+                        <p class="text-xs font-medium text-error">{{ $couponError }}</p>
+                    @endif
+                    @if ($couponSuccess)
+                        <p class="text-xs font-medium text-ink dark:text-slate-200">{{ $couponSuccess }}</p>
+                    @endif
+                    @if ($appliedCoupon)
+                        <button type="button" wire:click="removeCoupon" class="text-xs text-muted dark:text-slate-400 underline">Remove {{ $appliedCoupon->code }}</button>
+                    @endif
+                </form>
+
+                <dl class="space-y-2 pt-3 border-t border-hairline-soft dark:border-slate-700 text-sm">
+                    <div class="flex justify-between">
+                        <dt class="text-muted dark:text-slate-400">Subtotal</dt>
+                        <dd class="font-medium text-ink dark:text-slate-100 tabular-nums">RM {{ number_format($subtotal, 2) }}</dd>
+                    </div>
+                    @if ($discount > 0)
+                        <div class="flex justify-between text-primary">
+                            <dt>Discount ({{ $appliedCoupon?->code }})</dt>
+                            <dd class="font-semibold tabular-nums">- RM {{ number_format($discount, 2) }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex justify-between pt-2 border-t border-hairline-soft dark:border-slate-700 text-base font-bold text-ink dark:text-slate-100">
+                        <dt>Total</dt>
+                        <dd class="tabular-nums">RM {{ number_format($total, 2) }}</dd>
+                    </div>
+                </dl>
+
+                <a href="{{ route('checkout.index') }}"
+                   class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold flex items-center justify-center transition-colors">
+                    Proceed to Checkout
+                </a>
+            </aside>
+        </div>
+    @endif
+</section>

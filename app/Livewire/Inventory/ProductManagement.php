@@ -1,0 +1,232 @@
+<?php
+
+namespace App\Livewire\Inventory;
+
+use App\Models\AuditLog;
+use App\Models\OperatingUnit;
+use App\Models\Product;
+use App\Models\ProductCategory;
+use App\Services\InventoryService;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use InvalidArgumentException;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+use Livewire\WithPagination;
+
+#[Layout('layouts.app', ['title' => 'Product & Stock Management', 'header' => 'Warehouse Stock & Products'])]
+class ProductManagement extends Component
+{
+    use WithPagination;
+
+    public string $search = '';
+    public string $categoryFilter = '';
+    public bool $lowStockOnly = false;
+
+    public bool $showProductModal = false;
+    public ?int $editingProductId = null;
+    public ?int $product_category_id = null;
+    public ?int $operating_unit_id = null;
+    public string $sku = '';
+    public string $name = '';
+    public string $description = '';
+    public string $unit_of_measure = '50kg bag';
+    public string $price = '0.00';
+    public string $stock_quantity = '0';
+    public string $low_stock_threshold = '50';
+    public bool $is_feed_item = false;
+    public bool $is_active = true;
+
+    public bool $showStockModal = false;
+    public ?int $stockProductId = null;
+    public string $stockProductName = '';
+    public string $stockAction = 'add';
+    public string $stockDelta = '';
+    public string $stockNotes = '';
+
+    public bool $showCategoryModal = false;
+    public string $catName = '';
+    public string $catDescription = '';
+
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingCategoryFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingLowStockOnly(): void
+    {
+        $this->resetPage();
+    }
+
+    public function openCreateProduct(): void
+    {
+        $this->reset([
+            'editingProductId', 'sku', 'name', 'description',
+        ]);
+        $this->unit_of_measure = '50kg bag';
+        $this->price = '0.00';
+        $this->stock_quantity = '0';
+        $this->low_stock_threshold = '50';
+        $this->is_feed_item = false;
+        $this->is_active = true;
+        $this->product_category_id = ProductCategory::query()->where('is_active', true)->value('id');
+        $this->operating_unit_id = OperatingUnit::query()->where('type', 'warehouse')->value('id')
+            ?? OperatingUnit::query()->value('id');
+        $this->resetValidation();
+        $this->showProductModal = true;
+    }
+
+    public function openEditProduct(int $productId): void
+    {
+        $p = Product::query()->findOrFail($productId);
+        $this->editingProductId = $p->id;
+        $this->product_category_id = $p->product_category_id;
+        $this->operating_unit_id = $p->operating_unit_id;
+        $this->sku = $p->sku;
+        $this->name = $p->name;
+        $this->description = $p->description;
+        $this->unit_of_measure = $p->unit_of_measure;
+        $this->price = (string) $p->price;
+        $this->stock_quantity = (string) $p->stock_quantity;
+        $this->low_stock_threshold = (string) $p->low_stock_threshold;
+        $this->is_feed_item = $p->is_feed_item;
+        $this->is_active = $p->is_active;
+        $this->resetValidation();
+        $this->showProductModal = true;
+    }
+
+    public function saveProduct(): void
+    {
+        $validated = $this->validate([
+            'product_category_id' => ['required', 'integer', 'exists:product_categories,id'],
+            'operating_unit_id' => ['nullable', 'integer', 'exists:operating_units,id'],
+            'sku' => ['required', 'string', 'max:60', Rule::unique('products', 'sku')->ignore($this->editingProductId)],
+            'name' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string', 'max:3000'],
+            'unit_of_measure' => ['required', 'string', 'max:50'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'low_stock_threshold' => ['required', 'numeric', 'min:0'],
+            'is_feed_item' => ['boolean'],
+            'is_active' => ['boolean'],
+        ]);
+
+        $slugBase = Str::slug($validated['name']);
+        $slug = $this->editingProductId
+            ? Product::query()->findOrFail($this->editingProductId)->slug
+            : ($slugBase . '-' . Str::lower(Str::random(4)));
+
+        $payload = [
+            'product_category_id' => $validated['product_category_id'],
+            'operating_unit_id' => $validated['operating_unit_id'] ?: null,
+            'sku' => strtoupper(trim($validated['sku'])),
+            'name' => $validated['name'],
+            'slug' => $slug,
+            'description' => $validated['description'],
+            'unit_of_measure' => $validated['unit_of_measure'],
+            'price' => $validated['price'],
+            'low_stock_threshold' => $validated['low_stock_threshold'],
+            'is_feed_item' => $validated['is_feed_item'],
+            'is_active' => $validated['is_active'],
+        ];
+
+        if ($this->editingProductId === null) {
+            $product = Product::query()->create($payload);
+            $initialStock = (float) $this->stock_quantity;
+            if ($initialStock > 0) {
+                app(InventoryService::class)->addStock($product, $initialStock, Auth::user(), 'Initial stock on product creation');
+            }
+            AuditLog::record('product.created', $product, null, $payload);
+            session()->flash('status', "Product {$product->name} created.");
+        } else {
+            $product = Product::query()->findOrFail($this->editingProductId);
+            $product->update($payload);
+            AuditLog::record('product.updated', $product, null, $payload);
+            session()->flash('status', "Product {$product->name} updated.");
+        }
+
+        $this->showProductModal = false;
+        $this->dispatch('inventory-updated');
+    }
+
+    public function openStockModal(int $productId): void
+    {
+        $product = Product::query()->findOrFail($productId);
+        $this->stockProductId = $product->id;
+        $this->stockProductName = $product->name;
+        $this->stockAction = 'add';
+        $this->stockDelta = '';
+        $this->stockNotes = '';
+        $this->resetValidation();
+        $this->showStockModal = true;
+    }
+
+    public function applyStockChange(InventoryService $inventory): void
+    {
+        $this->validate([
+            'stockAction' => ['required', Rule::in(['add', 'adjust'])],
+            'stockDelta' => ['required', 'numeric'],
+            'stockNotes' => ['required', 'string', 'max:500'],
+        ]);
+
+        $product = Product::query()->findOrFail($this->stockProductId);
+
+        try {
+            if ($this->stockAction === 'add') {
+                $inventory->addStock($product, (float) $this->stockDelta, Auth::user(), $this->stockNotes);
+            } else {
+                $inventory->adjustStock($product, (float) $this->stockDelta, Auth::user(), $this->stockNotes);
+            }
+        } catch (InvalidArgumentException $e) {
+            $this->addError('stockDelta', $e->getMessage());
+            return;
+        }
+
+        $this->showStockModal = false;
+        $this->dispatch('inventory-updated');
+        session()->flash('status', "Stock updated for {$product->name}.");
+    }
+
+    public function saveCategory(): void
+    {
+        $validated = $this->validate([
+            'catName' => ['required', 'string', 'max:255'],
+            'catDescription' => ['nullable', 'string', 'max:500'],
+        ]);
+
+        ProductCategory::query()->create([
+            'name' => $validated['catName'],
+            'slug' => Str::slug($validated['catName']) . '-' . Str::lower(Str::random(3)),
+            'description' => $validated['catDescription'] ?: null,
+            'is_active' => true,
+        ]);
+
+        $this->reset(['catName', 'catDescription', 'showCategoryModal']);
+        session()->flash('status', 'Product category created.');
+    }
+
+    public function render()
+    {
+        $products = Product::query()
+            ->with(['category', 'operatingUnit'])
+            ->when($this->search !== '', function ($q) {
+                $term = '%' . $this->search . '%';
+                $q->where(fn ($sub) => $sub->where('name', 'like', $term)->orWhere('sku', 'like', $term));
+            })
+            ->when($this->categoryFilter !== '', fn ($q) => $q->where('product_category_id', $this->categoryFilter))
+            ->when($this->lowStockOnly, fn ($q) => $q->whereRaw('(stock_quantity - reserved_quantity) <= low_stock_threshold'))
+            ->orderBy('name')
+            ->paginate(10);
+
+        return view('livewire.inventory.product-management', [
+            'products' => $products,
+            'categories' => ProductCategory::query()->orderBy('name')->get(),
+            'units' => OperatingUnit::query()->where('is_active', true)->orderBy('name')->get(),
+        ]);
+    }
+}

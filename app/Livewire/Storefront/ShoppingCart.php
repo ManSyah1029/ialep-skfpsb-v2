@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Livewire\Storefront;
+
+use App\Models\CartItem;
+use App\Models\Coupon;
+use Livewire\Attributes\Layout;
+use Livewire\Component;
+
+#[Layout('layouts.storefront', ['title' => 'Shopping Cart'])]
+class ShoppingCart extends Component
+{
+    public string $couponCode = '';
+    public ?int $appliedCouponId = null;
+    public ?string $couponError = null;
+    public ?string $couponSuccess = null;
+
+    public function mount(): void
+    {
+        $this->appliedCouponId = session('applied_coupon_id');
+        if ($this->appliedCouponId) {
+            $coupon = Coupon::query()->find($this->appliedCouponId);
+            if ($coupon) {
+                $this->couponCode = $coupon->code;
+            }
+        }
+    }
+
+    public function increment(int $cartItemId): void
+    {
+        $item = CartItem::forCurrentActor()->with('product')->findOrFail($cartItemId);
+
+        if ($item->quantity + 1 > $item->product->available_stock) {
+            session()->flash('error', "Only {$item->product->available_stock} {$item->product->unit_of_measure} available for {$item->product->name}.");
+            return;
+        }
+
+        $item->increment('quantity');
+        $this->dispatch('cart-updated');
+    }
+
+    public function decrement(int $cartItemId): void
+    {
+        $item = CartItem::forCurrentActor()->findOrFail($cartItemId);
+
+        if ($item->quantity <= 1) {
+            $item->delete();
+        } else {
+            $item->decrement('quantity');
+        }
+
+        $this->dispatch('cart-updated');
+    }
+
+    public function removeItem(int $cartItemId): void
+    {
+        CartItem::forCurrentActor()->where('id', $cartItemId)->delete();
+        $this->dispatch('cart-updated');
+    }
+
+    public function applyCoupon(): void
+    {
+        $this->couponError = null;
+        $this->couponSuccess = null;
+
+        $code = strtoupper(trim($this->couponCode));
+        if ($code === '') {
+            $this->couponError = 'Please enter a coupon code.';
+            return;
+        }
+
+        $coupon = Coupon::query()->where('code', $code)->first();
+        if (! $coupon) {
+            $this->appliedCouponId = null;
+            session()->forget('applied_coupon_id');
+            $this->couponError = 'Coupon code not found.';
+            return;
+        }
+
+        $subtotal = $this->calculateSubtotal();
+        $error = $coupon->validateForSubtotal($subtotal);
+        if ($error !== null) {
+            $this->appliedCouponId = null;
+            session()->forget('applied_coupon_id');
+            $this->couponError = $error;
+            return;
+        }
+
+        $this->appliedCouponId = $coupon->id;
+        session(['applied_coupon_id' => $coupon->id]);
+        $this->couponSuccess = "Coupon {$coupon->code} applied.";
+    }
+
+    public function removeCoupon(): void
+    {
+        $this->appliedCouponId = null;
+        $this->couponCode = '';
+        $this->couponError = null;
+        $this->couponSuccess = null;
+        session()->forget('applied_coupon_id');
+    }
+
+    private function calculateSubtotal(): float
+    {
+        $items = CartItem::forCurrentActor()->with('product')->get();
+        return round($items->sum(fn ($i) => (float) $i->product->price * $i->quantity), 2);
+    }
+
+    public function render()
+    {
+        $items = CartItem::forCurrentActor()->with('product.category')->get();
+        $subtotal = round($items->sum(fn ($i) => (float) $i->product->price * $i->quantity), 2);
+
+        $discount = 0.0;
+        $appliedCoupon = $this->appliedCouponId ? Coupon::query()->find($this->appliedCouponId) : null;
+        if ($appliedCoupon) {
+            if ($appliedCoupon->validateForSubtotal($subtotal) === null) {
+                $discount = $appliedCoupon->calculateDiscount($subtotal);
+            } else {
+                $appliedCoupon = null;
+                $this->appliedCouponId = null;
+                session()->forget('applied_coupon_id');
+            }
+        }
+
+        $total = max(0.0, round($subtotal - $discount, 2));
+
+        return view('livewire.storefront.shopping-cart', [
+            'items' => $items,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'total' => $total,
+            'appliedCoupon' => $appliedCoupon,
+        ]);
+    }
+}

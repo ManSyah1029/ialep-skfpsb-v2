@@ -1,0 +1,115 @@
+<div class="max-w-[1360px] mx-auto space-y-6">
+    <div class="bg-canvas border border-hairline rounded-[14px] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-lg font-semibold text-ink">Live Cattle Purchase Requests</h2>
+            <p class="text-sm text-muted">Review customer inquiries, issue quotations, and approve or reject requests.</p>
+        </div>
+
+        <select wire:model.live="statusFilter" class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink">
+            <option value="">All Statuses</option>
+            <option value="pending">Pending</option>
+            <option value="quoted">Quoted</option>
+            <option value="approved">Approved</option>
+            <option value="rejected">Rejected</option>
+            <option value="completed">Completed</option>
+        </select>
+    </div>
+
+    @if (session('status'))
+        <div class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
+            {{ session('status') }}
+        </div>
+    @endif
+
+    <div class="bg-canvas border border-hairline rounded-[14px] overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
+                        <th class="px-5 py-3.5">Request No</th>
+                        <th class="px-5 py-3.5">Customer</th>
+                        <th class="px-5 py-3.5">Requested Cattle</th>
+                        <th class="px-5 py-3.5">Quoted Price</th>
+                        <th class="px-5 py-3.5">Status</th>
+                        <th class="px-5 py-3.5 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-hairline-soft text-sm">
+                    @forelse ($requests as $req)
+                        <tr>
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                                {{ $req->request_no }}
+                                <p class="text-xs font-normal text-muted">{{ $req->preferred_delivery_date?->format('d M Y') ?? 'Flexible date' }}</p>
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <p class="font-medium text-ink">{{ $req->user->name }}</p>
+                                <p class="text-xs text-muted">{{ $req->user->email }}</p>
+                            </td>
+                            <td class="px-5 py-3.5 text-body">
+                                {{ $req->quantity }}x {{ ucfirst($req->requested_category) }}
+                                @if ($req->cattle) ({{ $req->cattle->tag_number }}) @endif
+                                @if ($req->customer_notes)
+                                    <p class="text-xs text-muted">{{ $req->customer_notes }}</p>
+                                @endif
+                            </td>
+                            <td class="px-5 py-3.5 tabular-nums font-semibold text-ink">
+                                {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : '—' }}
+                            </td>
+                            <td class="px-5 py-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold border border-hairline bg-surface-soft text-ink">
+                                    {{ ucfirst($req->status) }}
+                                </span>
+                            </td>
+                            <td class="px-5 py-3.5 text-right">
+                                <button type="button" wire:click="openReviewModal({{ $req->id }})"
+                                        class="px-3 py-1.5 rounded-lg border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-on-dark">
+                                    Review / Quote
+                                </button>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-5 py-10 text-center text-sm text-muted">No live cattle requests found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if ($requests->hasPages())
+            <div class="px-5 py-3.5 border-t border-hairline-soft">{{ $requests->links() }}</div>
+        @endif
+    </div>
+
+    @if ($showModal)
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50" role="dialog" aria-modal="true">
+            <div class="w-full max-w-md bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+                <h3 class="text-lg font-semibold text-ink">Review Request {{ $requestNo }}</h3>
+                <form wire:submit="saveReview" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-ink mb-1">Quoted Price (RM)</label>
+                        <input type="number" step="0.01" wire:model="quoted_price" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm tabular-nums">
+                        @error('quoted_price') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-ink mb-1">Status</label>
+                        <select wire:model="status" class="w-full h-10 px-3 rounded-lg border border-hairline text-sm">
+                            <option value="pending">Pending</option>
+                            <option value="quoted">Quoted</option>
+                            <option value="approved">Approved</option>
+                            <option value="rejected">Rejected</option>
+                            <option value="completed">Completed</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-ink mb-1">Admin / Staff Notes</label>
+                        <textarea rows="3" wire:model="admin_notes" class="w-full px-3 py-2 rounded-lg border border-hairline text-sm"></textarea>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm">Cancel</button>
+                        <button type="submit" class="h-10 px-5 rounded-lg bg-primary text-on-primary text-sm font-medium">Save Review</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endif
+</div>
