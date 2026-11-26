@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ $title ?? 'Storefront' }} — {{ config('app.name', 'iALEP') }} | SKFPSB</title>
+    @include('partials.theme-head')
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @livewireStyles
+</head>
+<body class="bg-canvas dark:bg-slate-900 text-ink dark:text-slate-100 antialiased min-h-screen flex flex-col">
+    <!-- Top Navigation -->
+    <header x-data="{ mobileMenuOpen: false }" class="border-b border-hairline dark:border-slate-800 sticky top-0 z-50 bg-canvas/95 dark:bg-slate-900/95 backdrop-blur-sm">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4">
+            <!-- Brand Wordmark -->
+            <a href="{{ route('home') }}" class="flex items-center gap-2.5 flex-shrink-0" aria-label="SKFPSB iALEP Home">
+                <span class="w-9 h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v8m0-4 3-2m-3 4-3-2"/>
+                    </svg>
+                </span>
+                <div class="leading-tight">
+                    <span class="text-[18px] font-semibold tracking-tight text-ink dark:text-slate-100 block">SKFPSB <span class="text-primary">iALEP</span></span>
+                    <span class="text-[11px] text-muted dark:text-slate-400 hidden sm:block">Sawit Kinabalu Farm Products</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden lg:flex items-center gap-8" aria-label="Main navigation">
+                <a href="{{ route('catalog.index') }}"
+                   class="text-[15px] pb-1 transition-colors {{ request()->routeIs('home', 'catalog.*') ? 'font-semibold text-ink dark:text-slate-100 border-b-2 border-ink dark:border-slate-100' : 'font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-100' }}">
+                    Catalog
+                </a>
+                <a href="{{ route('live-cattle.request') }}"
+                   class="text-[15px] pb-1 transition-colors flex items-center gap-1.5 {{ request()->routeIs('live-cattle.*') ? 'font-semibold text-ink dark:text-slate-100 border-b-2 border-ink dark:border-slate-100' : 'font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-100' }}">
+                    Live Cattle Request
+                    <span class="px-1.5 py-0.5 rounded-full bg-surface-strong dark:bg-slate-800 text-[9px] font-bold tracking-wider uppercase text-ink dark:text-slate-200">B2B</span>
+                </a>
+                @auth
+                    @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
+                        <a href="{{ route('dashboard') }}"
+                           class="text-[15px] font-medium text-muted dark:text-slate-400 hover:text-ink dark:hover:text-slate-100 transition-colors pb-1">
+                            Operations Portal
+                        </a>
+                    @endif
+                @endauth
+            </nav>
+
+            <!-- Right Side Actions -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                @include('partials.theme-toggle')
+                @livewire('storefront.cart-badge')
+
+                <!-- Auth Dropdown / Login & Register -->
+                @auth
+                    <div x-data="{ open: false }" class="relative" @click.outside="open = false">
+                        <button @click="open = !open"
+                                type="button"
+                                class="flex items-center gap-2 pl-2 pr-3 py-1.5 rounded-full border border-hairline hover:shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] transition-shadow"
+                                :aria-expanded="open.toString()"
+                                aria-haspopup="true">
+                            <span class="w-7 h-7 rounded-full bg-ink text-on-dark text-xs font-semibold flex items-center justify-center">
+                                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                            </span>
+                            <span class="hidden sm:block text-sm font-medium text-ink max-w-[120px] truncate">{{ auth()->user()->name }}</span>
+                            <svg class="w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                            </svg>
+                        </button>
+
+                        <div x-show="open"
+                             x-cloak
+                             x-transition:enter="transition ease-out duration-100"
+                             x-transition:enter-start="opacity-0 -translate-y-1"
+                             x-transition:enter-end="opacity-100 translate-y-0"
+                             x-transition:leave="transition ease-in duration-75"
+                             x-transition:leave-start="opacity-100 translate-y-0"
+                             x-transition:leave-end="opacity-0 -translate-y-1"
+                             class="absolute right-0 mt-2 w-56 bg-surface-card border border-hairline rounded-[14px] shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] py-1.5 z-50"
+                             role="menu">
+                            <div class="px-4 py-2.5 border-b border-hairline-soft">
+                                <p class="text-sm font-semibold text-ink truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-xs text-muted truncate">{{ auth()->user()->email }}</p>
+                            </div>
+                            @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
+                                <a href="{{ route('dashboard') }}" class="block px-4 py-2 text-sm text-ink hover:bg-surface-soft" role="menuitem">Operations Portal</a>
+                            @endif
+                            <a href="{{ route('profile') }}" class="block px-4 py-2 text-sm text-ink hover:bg-surface-soft" role="menuitem">My Profile</a>
+                            @if (auth()->user()->isCustomer())
+                                <a href="{{ route('customer.orders') }}" class="block px-4 py-2 text-sm text-ink hover:bg-surface-soft" role="menuitem">My Orders</a>
+                                <a href="{{ route('addresses.index') }}" class="block px-4 py-2 text-sm text-ink hover:bg-surface-soft" role="menuitem">Address Book</a>
+                            @endif
+                            <hr class="border-hairline-soft my-1">
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full text-left px-4 py-2 text-sm text-error hover:bg-surface-soft" role="menuitem">Log out</button>
+                            </form>
+                        </div>
+                    </div>
+                @else
+                    <div class="hidden sm:flex items-center gap-2">
+                        <a href="{{ route('login') }}"
+                           class="px-4 py-2 rounded-lg text-sm font-medium text-ink hover:bg-surface-soft transition-colors">
+                            Log in
+                        </a>
+                        <a href="{{ route('register') }}"
+                           class="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                            Register
+                        </a>
+                    </div>
+                @endauth
+
+                <!-- Mobile Menu Button -->
+                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                        type="button"
+                        class="lg:hidden p-2 rounded-full hover:bg-surface-soft transition-colors"
+                        aria-label="Toggle menu"
+                        :aria-expanded="mobileMenuOpen.toString()">
+                    <svg x-show="!mobileMenuOpen" class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                    <svg x-show="mobileMenuOpen" x-cloak class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div x-show="mobileMenuOpen"
+             x-cloak
+             x-transition
+             class="lg:hidden border-t border-hairline bg-canvas"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Mobile navigation">
+            <nav class="px-4 py-4 space-y-1">
+                <a href="{{ Route::has('catalog.index') ? route('catalog.index') : '#catalog' }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">Catalog</a>
+                <a href="{{ Route::has('live-cattle.request') ? route('live-cattle.request') : '#live-cattle' }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">Live Cattle Request</a>
+                @auth
+                    @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
+                        <a href="{{ route('dashboard') }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">Operations Portal</a>
+                    @endif
+                    <a href="{{ route('profile') }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">My Profile</a>
+                    <form action="{{ route('logout') }}" method="POST">
+                        @csrf
+                        <button type="submit" class="w-full text-left px-3 py-2.5 text-base font-medium text-error hover:bg-surface-soft rounded-lg">Log out</button>
+                    </form>
+                @else
+                    <hr class="border-hairline-soft my-2">
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        <a href="{{ route('login') }}" class="text-center px-4 py-2.5 rounded-lg border border-ink text-sm font-medium text-ink">Log in</a>
+                        <a href="{{ route('register') }}" class="text-center px-4 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-medium">Register</a>
+                    </div>
+                @endauth
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1">
+        {{ $slot }}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-canvas dark:bg-slate-900 border-t border-hairline dark:border-slate-800">
+        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10">
+                <div>
+                    <h3 class="text-base font-medium text-ink dark:text-slate-100 mb-4">Commercial Catalog</h3>
+                    <ul class="space-y-2.5 text-sm text-ink dark:text-slate-300">
+                        <li><a href="{{ route('catalog.index', ['category' => 'animal-feed']) }}" class="hover:underline">Animal Feed &amp; Pellets</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'commercial-fertilizers']) }}" class="hover:underline">Organic Fertilizers</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'palm-based-products']) }}" class="hover:underline">Palm-Based Products</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'processed-beef']) }}" class="hover:underline">Processed Beef</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-medium text-ink dark:text-slate-100 mb-4">Livestock &amp; Orders</h3>
+                    <ul class="space-y-2.5 text-sm text-ink dark:text-slate-300">
+                        <li><a href="{{ route('live-cattle.request') }}" class="hover:underline">Live Cattle Purchase Requests</a></li>
+                        <li><a href="{{ route('cart.index') }}" class="hover:underline">Shopping Cart</a></li>
+                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="hover:underline">Order Tracking</a></li>
+                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="hover:underline">Delivery Addresses</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-medium text-ink dark:text-slate-100 mb-4">SKFPSB Operating Units</h3>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><span class="text-muted dark:text-slate-400">Ladang Sungai Balung</span></li>
+                        <li><span class="text-muted dark:text-slate-400">Sungai Kawa</span></li>
+                        <li><span class="text-muted dark:text-slate-400">SKUC Breedlot</span></li>
+                        <li><span class="text-muted dark:text-slate-400">SK Feedlot</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Legal Band -->
+            <div class="pt-6 border-t border-hairline-soft dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-muted dark:text-slate-400">
+                <p>&copy; {{ date('Y') }} Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB) — Sabah, Malaysia.</p>
+                <div class="flex items-center gap-6">
+                    <span>FPX &middot; Card &middot; COD</span>
+                    <span>MYR (RM)</span>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    @livewireScripts
+</body>
+</html>
