@@ -64,13 +64,13 @@ class ShoppingCart extends Component
         $item = CartItem::forCurrentActor()->with('product')->findOrFail($cartItemId);
 
         if ($qty < 1) {
-            $item->delete();
-            $this->dispatch('cart-updated');
+            session()->flash('error', "Minimum quantity is 1. Use Remove to delete {$item->product->name} from your cart.");
             return;
         }
 
         if ($qty > $item->product->available_stock) {
-            session()->flash('error', "Only {$item->product->available_stock} {$item->product->unit_of_measure} available for {$item->product->name}.");
+            $available = number_format($item->product->available_stock, 0);
+            session()->flash('error', "Only {$available} x {$item->product->unit_of_measure} available for {$item->product->name}.");
             return;
         }
 
@@ -134,9 +134,12 @@ class ShoppingCart extends Component
         $discount = 0.0;
         $appliedCoupon = $this->appliedCouponId ? Coupon::query()->find($this->appliedCouponId) : null;
         if ($appliedCoupon) {
-            if ($appliedCoupon->validateForSubtotal($subtotal) === null) {
+            $validationError = $appliedCoupon->validateForSubtotal($subtotal);
+            if ($validationError === null) {
                 $discount = $appliedCoupon->calculateDiscount($subtotal);
             } else {
+                $this->couponError = "Coupon {$appliedCoupon->code} was removed: {$validationError}";
+                $this->couponSuccess = null;
                 $appliedCoupon = null;
                 $this->appliedCouponId = null;
                 session()->forget('applied_coupon_id');

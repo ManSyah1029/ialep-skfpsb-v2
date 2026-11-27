@@ -43,7 +43,7 @@
                    @if (request()->routeIs('live-cattle.*')) aria-current="page" @endif
                    class="text-[15px] pb-1 transition-colors flex items-center gap-1.5 {{ request()->routeIs('live-cattle.*') ? 'font-semibold text-ink border-b-2 border-ink' : 'font-medium text-muted hover:text-ink' }}">
                     Live Cattle Request
-                    <span class="px-1.5 py-0.5 rounded-full bg-surface-strong text-[11px] font-bold tracking-wider uppercase text-ink">B2B</span>
+                    <span class="px-1.5 py-0.5 rounded-full bg-surface-strong text-[11px] font-bold tracking-wider uppercase text-ink">Quote</span>
                 </a>
                 @auth
                     @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
@@ -109,7 +109,7 @@
                         </div>
                     </div>
                 @else
-                    <div class="hidden sm:flex items-center gap-2">
+                    <div class="hidden lg:flex items-center gap-2">
                         <a href="{{ route('login') }}"
                            class="px-4 py-2 rounded-lg text-sm font-medium text-ink hover:bg-surface-soft transition-colors">
                             Log in
@@ -198,9 +198,14 @@
     </main>
 
     <!-- Footer -->
+    @php
+        $supportAddress = \App\Models\GeneralSetting::getValue('company_address', 'Kota Kinabalu & Tawau Distribution Hubs, Sabah');
+        $supportPhone = \App\Models\GeneralSetting::getValue('company_phone', '');
+        $supportEmail = \App\Models\GeneralSetting::getValue('company_email', '');
+    @endphp
     <footer class="bg-canvas border-t border-hairline">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-10">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
                 <div>
                     <h3 class="text-base font-medium text-ink mb-4">Commercial Catalog</h3>
                     <ul class="space-y-2.5 text-sm text-body">
@@ -216,8 +221,8 @@
                     <ul class="space-y-2.5 text-sm text-body">
                         <li><a href="{{ route('live-cattle.request') }}" class="hover:underline">Live Cattle Purchase Requests</a></li>
                         <li><a href="{{ route('cart.index') }}" class="hover:underline">Shopping Cart</a></li>
-                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="hover:underline">Order Tracking</a></li>
-                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="hover:underline">Delivery Addresses</a></li>
+                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="hover:underline">Order Tracking @guest <span class="text-xs text-muted">(Sign in)</span> @endguest</a></li>
+                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="hover:underline">Delivery Addresses @guest <span class="text-xs text-muted">(Sign in)</span> @endguest</a></li>
                     </ul>
                 </div>
 
@@ -228,6 +233,21 @@
                         <li><span>Sungai Kawa</span></li>
                         <li><span>SKUC Breedlot</span></li>
                         <li><span>SK Feedlot</span></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="text-base font-medium text-ink mb-4">Sabah Delivery &amp; Support</h3>
+                    <ul class="space-y-2 text-sm text-muted">
+                        <li class="text-body">Direct commercial dispatch across Tawau, Sandakan, Lahad Datu, and Kota Kinabalu.</li>
+                        <li>Hours: Mon-Fri, 08:00-17:00 MYT</li>
+                        <li>{{ $supportAddress }}</li>
+                        @if ($supportPhone !== '')
+                            <li>Tel: <span class="text-ink tabular-nums">{{ $supportPhone }}</span></li>
+                        @endif
+                        @if ($supportEmail !== '')
+                            <li>Email: <span class="text-ink">{{ $supportEmail }}</span></li>
+                        @endif
                     </ul>
                 </div>
             </div>

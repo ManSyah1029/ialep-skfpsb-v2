@@ -28,6 +28,11 @@ class ProductCatalog extends Component
     #[Url]
     public bool $inStockOnly = false;
 
+    /**
+     * @var array<int, int|string>
+     */
+    public array $quantities = [];
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -57,21 +62,27 @@ class ProductCatalog extends Component
         $this->resetPage();
     }
 
-    public function addToCart(int $productId): void
+    public function addToCart(int $productId, ?int $qty = null): void
     {
         $product = Product::query()->where('is_active', true)->findOrFail($productId);
+        $requestedQty = max(1, (int) ($qty ?? ($this->quantities[$productId] ?? 1)));
 
         if ($product->available_stock < 1) {
-            session()->flash('error', "{$product->name} is currently out of stock.");
+            $message = "{$product->name} is currently out of stock.";
+            session()->flash('error', $message);
+            $this->dispatch('catalog-toast', type: 'error', message: $message);
             return;
         }
 
         $query = CartItem::forCurrentActor()->where('product_id', $product->id);
         $existing = $query->first();
 
-        $newQty = ($existing?->quantity ?? 0) + 1;
+        $newQty = ($existing?->quantity ?? 0) + $requestedQty;
         if ($newQty > $product->available_stock) {
-            session()->flash('error', "Only {$product->available_stock} {$product->unit_of_measure} available for {$product->name}.");
+            $available = number_format($product->available_stock, 0);
+            $message = "Only {$available} x {$product->unit_of_measure} available for {$product->name}.";
+            session()->flash('error', $message);
+            $this->dispatch('catalog-toast', type: 'error', message: $message);
             return;
         }
 
@@ -82,17 +93,21 @@ class ProductCatalog extends Component
                 'user_id' => Auth::id(),
                 'session_id' => Auth::check() ? null : session()->getId(),
                 'product_id' => $product->id,
-                'quantity' => 1,
+                'quantity' => $requestedQty,
             ]);
         }
 
+        $this->quantities[$productId] = 1;
+        $statusMessage = "Added {$requestedQty} x {$product->name} to your cart.";
         $this->dispatch('cart-updated');
-        session()->flash('status', "Added {$product->name} to your cart.");
+        $this->dispatch('catalog-toast', type: 'success', message: $statusMessage);
+        session()->flash('status', $statusMessage);
     }
 
     public function render()
     {
         $categories = ProductCategory::query()->where('is_active', true)->orderBy('name')->get();
+        $cartQuantities = CartItem::forCurrentActor()->pluck('quantity', 'product_id')->all();
 
         $products = Product::query()
             ->with(['category', 'operatingUnit'])
@@ -118,6 +133,7 @@ class ProductCatalog extends Component
         return view('livewire.storefront.product-catalog', [
             'categories' => $categories,
             'products' => $products,
+            'cartQuantities' => $cartQuantities,
         ]);
     }
 }

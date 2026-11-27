@@ -7,6 +7,8 @@ use App\Http\Controllers\OrderReceiptPdfController;
 use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\VoucherPdfController;
+use App\Models\Order;
+use Illuminate\Http\Request;
 use App\Livewire\Admin\CouponManagement;
 use App\Livewire\Admin\GeneralSettings;
 use App\Livewire\Admin\OperatingUnitManagement;
@@ -63,7 +65,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/orders/{order}/receipt', [OrderReceiptPdfController::class, 'download'])->name('orders.receipt.pdf');
 
     Route::get('/checkout', CheckoutPage::class)->name('checkout.index');
-    Route::view('/checkout/success', 'storefront.checkout-success')->name('checkout.success');
+    Route::get('/checkout/success', function (Request $request) {
+        $orderNo = (string) $request->query('order', '');
+        $order = $orderNo !== ''
+            ? Order::query()
+                ->with(['items.product', 'coupon'])
+                ->where('user_id', $request->user()->id)
+                ->where('order_no', $orderNo)
+                ->first()
+            : null;
+
+        return view('storefront.checkout-success', ['order' => $order]);
+    })->name('checkout.success');
     Route::view('/checkout/cancel', 'storefront.checkout-cancel')->name('checkout.cancel');
 });
 

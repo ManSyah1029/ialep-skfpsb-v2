@@ -68,7 +68,7 @@ class CheckoutPage extends Component
 
     public function placeOrder(OrderService $orders): void
     {
-        if (! $this->selectedAddressId && $this->showInlineAddressForm) {
+        if ($this->showInlineAddressForm) {
             $this->saveInlineAddress();
         }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\Cattle;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,9 +14,34 @@ use Illuminate\View\View;
 
 class RegisteredUserController extends Controller
 {
-    public function create(): View
+    public function create(Request $request): View
     {
-        return view('auth.register');
+        $intendedMap = [
+            'checkout' => route('checkout.index'),
+            'live-cattle' => route('live-cattle.request'),
+            'cart' => route('cart.index'),
+        ];
+
+        $requested = (string) $request->query('intended', '');
+        if (isset($intendedMap[$requested])) {
+            session(['url.intended' => $intendedMap[$requested]]);
+        }
+
+        $intendedUrl = (string) session('url.intended', '');
+        $authContext = null;
+
+        if (str_contains($intendedUrl, '/checkout')) {
+            $authContext = 'Create an account to complete checkout. Your shopping cart items are saved.';
+        } elseif (str_contains($intendedUrl, '/live-cattle')) {
+            $cattle = session('intended_cattle_id')
+                ? Cattle::query()->where('status', 'active')->find((int) session('intended_cattle_id'))
+                : null;
+            $authContext = 'Create an account to submit your Live Cattle Purchase Request'
+                . ($cattle ? " for {$cattle->tag_number}" : '')
+                . '.';
+        }
+
+        return view('auth.register', ['authContext' => $authContext]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -41,6 +67,6 @@ class RegisteredUserController extends Controller
 
         AuditLog::record('user.registered', $user, null, ['role' => User::ROLE_CUSTOMER], $user->id);
 
-        return redirect()->route('home');
+        return redirect()->intended(route('home'));
     }
 }

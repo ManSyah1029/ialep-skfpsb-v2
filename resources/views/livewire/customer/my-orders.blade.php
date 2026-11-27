@@ -64,10 +64,13 @@
                         <span class="text-base font-bold text-ink tabular-nums ml-2">
                             RM {{ number_format((float) $order->total_amount, 2) }}
                         </span>
-                        <a href="{{ route('orders.receipt.pdf', $order) }}" class="px-2.5 py-1 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink transition-colors">
+                        <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink inline-flex items-center transition-colors">
                             Receipt PDF
                         </a>
-                        <button type="button" wire:click="viewOrder({{ $order->id }})" class="text-xs font-semibold text-primary dark:text-emerald-400 underline ml-1">
+                        <button type="button"
+                                wire:click="viewOrder({{ $order->id }})"
+                                aria-expanded="{{ $selectedOrderId === $order->id ? 'true' : 'false' }}"
+                                class="min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-xs font-semibold text-primary dark:text-emerald-400 underline">
                             {{ $selectedOrderId === $order->id ? 'Hide' : 'Details' }}
                         </button>
                     </div>
@@ -76,10 +79,16 @@
                 @if ($selectedOrderId === $order->id)
                     <div class="pt-3 border-t border-hairline-soft grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                         <div>
-                            <p class="font-semibold text-ink mb-1">Items</p>
-                            <ul class="space-y-1 text-body">
+                            <p class="font-semibold text-ink mb-1.5">Items</p>
+                            <ul class="space-y-1.5 text-body tabular-nums">
                                 @foreach ($order->items as $item)
-                                    <li>{{ $item->quantity }}x {{ $item->product_name_snapshot }}: RM {{ number_format((float) $item->line_total, 2) }}</li>
+                                    <li>
+                                        <span class="font-medium text-ink">{{ $item->quantity }}x {{ $item->product_name_snapshot }}</span>
+                                        @if ($item->product?->sku)
+                                            <span class="text-muted">({{ $item->product->sku }})</span>
+                                        @endif
+                                        &middot; RM {{ number_format((float) $item->unit_price, 2) }} ea &rarr; <strong class="text-ink">RM {{ number_format((float) $item->line_total, 2) }}</strong>
+                                    </li>
                                 @endforeach
                             </ul>
                         </div>

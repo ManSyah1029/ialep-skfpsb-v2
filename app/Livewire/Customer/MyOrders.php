@@ -23,7 +23,7 @@ class MyOrders extends Component
     public function render()
     {
         $orders = Order::query()
-            ->with(['items', 'payment'])
+            ->with(['items.product', 'payment'])
             ->where('user_id', Auth::id())
             ->orderByDesc('id')
             ->paginate(10);

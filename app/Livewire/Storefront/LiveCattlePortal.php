@@ -11,10 +11,16 @@ use Illuminate\Validation\Rule;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 #[Layout('layouts.storefront', ['title' => 'Live Cattle Purchase Requests'])]
 class LiveCattlePortal extends Component
 {
+    use WithPagination;
+
+    #[Url]
+    public string $search = '';
+
     #[Url]
     public string $categoryFilter = '';
 
@@ -27,6 +33,21 @@ class LiveCattlePortal extends Component
     public string $preferred_delivery_date = '';
     public string $customer_notes = '';
 
+    public function updatingSearch(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingCategoryFilter(): void
+    {
+        $this->resetPage();
+    }
+
+    public function updatingUnitFilter(): void
+    {
+        $this->resetPage();
+    }
+
     public function mount(): void
     {
         if (session()->has('intended_cattle_id')) {
@@ -34,6 +55,18 @@ class LiveCattlePortal extends Component
             $cattle = Cattle::query()->where('status', 'active')->find($id);
             if ($cattle) {
                 $this->cattle_id = $cattle->id;
+                $this->requested_category = $cattle->category;
+                $this->quantity = 1;
+            }
+        }
+    }
+
+    public function updatedCattleId($value): void
+    {
+        if ($value) {
+            $this->quantity = 1;
+            $cattle = Cattle::query()->where('status', 'active')->find((int) $value);
+            if ($cattle) {
                 $this->requested_category = $cattle->category;
             }
         }
@@ -50,20 +83,36 @@ class LiveCattlePortal extends Component
         }
     }
 
+    public function clearAnimalSelection(): void
+    {
+        $this->cattle_id = null;
+        session()->forget('intended_cattle_id');
+        $this->resetErrorBag('quantity');
+    }
+
     public function submitRequest(): void
     {
         if (! Auth::check()) {
             if ($this->cattle_id) {
                 session(['intended_cattle_id' => $this->cattle_id]);
             }
+            session(['url.intended' => route('live-cattle.request')]);
             $this->redirectRoute('login');
             return;
+        }
+
+        if ($this->cattle_id) {
+            $this->validate([
+                'quantity' => ['required', 'integer', 'min:1', 'max:1'],
+            ], [
+                'quantity.max' => 'Quantity is locked to 1 head when requesting a specific ear-tagged animal.',
+            ]);
         }
 
         $validated = $this->validate([
             'cattle_id' => ['nullable', 'integer', 'exists:cattle,id'],
             'requested_category' => ['required', Rule::in(['bull', 'cow', 'heifer', 'steer', 'calf'])],
-            'quantity' => ['required', 'integer', 'min:1', 'max:100'],
+            'quantity' => ['required', 'integer', 'min:1', $this->cattle_id ? 'max:1' : 'max:100'],
             'preferred_delivery_date' => ['nullable', 'date', 'after_or_equal:today'],
             'customer_notes' => ['nullable', 'string', 'max:1500'],
         ]);
@@ -73,7 +122,7 @@ class LiveCattlePortal extends Component
             'user_id' => Auth::id(),
             'cattle_id' => $validated['cattle_id'] ?: null,
             'requested_category' => $validated['requested_category'],
-            'quantity' => $validated['quantity'],
+            'quantity' => $validated['cattle_id'] ? 1 : $validated['quantity'],
             'preferred_delivery_date' => $validated['preferred_delivery_date'] ?: null,
             'customer_notes' => $validated['customer_notes'] ?: null,
             'status' => 'pending',
@@ -87,7 +136,7 @@ class LiveCattlePortal extends Component
 
         $this->reset(['cattle_id', 'preferred_delivery_date', 'customer_notes']);
         $this->quantity = 1;
-        session()->flash('status', "Request {$req->request_no} submitted. Our team will quote pricing within 1–2 business days.");
+        session()->flash('status', "Request {$req->request_no} submitted. Our team will quote pricing within 1-2 business days.");
     }
 
     public function render()
@@ -95,15 +144,18 @@ class LiveCattlePortal extends Component
         $availableCattle = Cattle::query()
             ->with('operatingUnit:id,name')
             ->where('status', 'active')
+            ->when($this->search !== '', function ($q) {
+                $term = '%' . $this->search . '%';
+                $q->where(fn ($sub) => $sub->where('tag_number', 'like', $term)->orWhere('breed', 'like', $term));
+            })
             ->when($this->categoryFilter !== '', fn ($q) => $q->where('category', $this->categoryFilter))
             ->when($this->unitFilter !== '', fn ($q) => $q->where('operating_unit_id', $this->unitFilter))
             ->orderBy('tag_number')
-            ->get(['id', 'tag_number', 'category', 'breed', 'current_weight_kg', 'operating_unit_id']);
+            ->paginate(10, ['id', 'tag_number', 'category', 'breed', 'current_weight_kg', 'operating_unit_id']);
 
-        $allActiveCattle = Cattle::query()
-            ->where('status', 'active')
-            ->orderBy('tag_number')
-            ->get(['id', 'tag_number', 'category', 'breed']);
+        $selectedAnimal = $this->cattle_id
+            ? Cattle::query()->where('status', 'active')->find($this->cattle_id, ['id', 'tag_number', 'category', 'breed', 'current_weight_kg'])
+            : null;
 
         $units = OperatingUnit::query()
             ->where('is_active', true)
@@ -121,7 +173,7 @@ class LiveCattlePortal extends Component
 
         return view('livewire.storefront.live-cattle-portal', [
             'availableCattle' => $availableCattle,
-            'allActiveCattle' => $allActiveCattle,
+            'selectedAnimal' => $selectedAnimal,
             'units' => $units,
             'myRequests' => $myRequests,
         ]);
