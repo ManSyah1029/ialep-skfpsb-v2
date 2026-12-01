@@ -57,6 +57,13 @@
       "skillPath": "skills/context-engineering/SKILL.md",
       "computedHash": "0b9e3d177ec4e42d9b39c76ef8ee751f88cce40e3879c785a1a8c6eeabc6119d"
     },
+    "context7": {
+      "source": "netresearch/context7-skill",
+      "commit": "c965a2ff5fd7d652998382ada61bdca5def65a75",
+      "sourceType": "github",
+      "skillPath": "skills/context7/SKILL.md",
+      "computedHash": "4d6ba3af908340f01c9e66853655571629fefc0d5b9a4e01b697c38f5391523b"
+    },
     "debugging-and-error-recovery": {
       "source": "addyosmani/agent-skills",
       "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
