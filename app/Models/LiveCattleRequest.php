@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class LiveCattleRequest extends Model
 {
@@ -46,6 +47,11 @@ class LiveCattleRequest extends Model
     public function reviewer(): BelongsTo
     {
         return $this->belongsTo(User::class, 'reviewed_by');
+    }
+
+    public function voucher(): HasOne
+    {
+        return $this->hasOne(CattleVoucher::class, 'live_cattle_request_id')->latestOfMany();
     }
 
     public static function generateRequestNo(?int $year = null): string

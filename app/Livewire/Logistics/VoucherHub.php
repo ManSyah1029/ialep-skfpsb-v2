@@ -4,8 +4,10 @@ namespace App\Livewire\Logistics;
 
 use App\Models\Cattle;
 use App\Models\CattleVoucher;
+use App\Models\LiveCattleRequest;
 use App\Models\OperatingUnit;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Layout;
@@ -28,6 +30,9 @@ class VoucherHub extends Component
     public int $step = 1;
 
     public string $voucher_type = CattleVoucher::TYPE_CTV;
+    public ?int $live_cattle_request_id = null;
+    public ?string $linkedRequestNo = null;
+    public bool $lockVoucherType = false;
     public ?int $source_unit_id = null;
     public ?int $destination_unit_id = null;
     public string $external_party_name = '';
@@ -44,6 +49,73 @@ class VoucherHub extends Component
 
     /** @var array<int, array{weight_at_transfer_kg: string, condition_notes: string}> */
     public array $itemMeta = [];
+
+    public function mount(): void
+    {
+        $fromRequestId = request()->integer('from_request');
+        if ($fromRequestId > 0) {
+            $this->prefillFromLiveCattleRequest($fromRequestId);
+        }
+    }
+
+    public function prefillFromLiveCattleRequest(int $requestId): void
+    {
+        $req = LiveCattleRequest::query()
+            ->with(['user', 'cattle', 'voucher'])
+            ->find($requestId);
+
+        if (! $req || $req->status !== 'approved') {
+            return;
+        }
+
+        if ($req->voucher) {
+            session()->flash('status', "Request {$req->request_no} is already linked to {$req->voucher->voucher_no}.");
+            $this->redirectRoute('logistics.vouchers.show', $req->voucher);
+
+            return;
+        }
+
+        $this->reset([
+            'destination_unit_id', 'vehicle_plate', 'driver_name', 'driver_phone',
+            'supporting_document', 'selectedCattleIds', 'itemMeta',
+        ]);
+
+        $this->typeTab = CattleVoucher::TYPE_SIV;
+        $this->voucher_type = CattleVoucher::TYPE_SIV;
+        $this->lockVoucherType = true;
+        $this->live_cattle_request_id = $req->id;
+        $this->linkedRequestNo = $req->request_no;
+
+        $this->external_party_name = $req->user?->name ?? '';
+        $contactParts = array_filter([
+            $req->user?->phone ? trim($req->user->phone) : null,
+            $req->user?->email ? trim($req->user->email) : null,
+        ]);
+        $this->external_party_contact = Str::limit(implode(' / ', $contactParts), 100, '');
+
+        if ($req->cattle && $req->cattle->status === 'active') {
+            $this->source_unit_id = $req->cattle->operating_unit_id;
+            $this->selectedCattleIds = [$req->cattle->id];
+            $this->itemMeta[$req->cattle->id] = [
+                'weight_at_transfer_kg' => $req->cattle->current_weight_kg !== null
+                    ? (string) $req->cattle->current_weight_kg
+                    : '',
+                'condition_notes' => '',
+            ];
+        } else {
+            $this->source_unit_id = Auth::user()->operating_unit_id
+                ?? OperatingUnit::query()->where('is_active', true)->value('id');
+        }
+
+        $this->dispatch_at = now('Asia/Kuala_Lumpur')->format('Y-m-d\TH:i');
+        $this->remarks = "Converted from {$req->request_no}"
+            . ($req->quoted_price ? ' (Quoted RM ' . number_format((float) $req->quoted_price, 2) . ')' : '')
+            . '.';
+
+        $this->resetValidation();
+        $this->step = 1;
+        $this->showModal = true;
+    }
 
     public function updatingSearch(): void
     {
@@ -74,6 +146,12 @@ class VoucherHub extends Component
 
     public function updatedVoucherType(): void
     {
+        if ($this->lockVoucherType) {
+            $this->voucher_type = CattleVoucher::TYPE_SIV;
+
+            return;
+        }
+
         $this->selectedCattleIds = [];
         $this->itemMeta = [];
         $this->resetValidation();
@@ -85,7 +163,9 @@ class VoucherHub extends Component
             'destination_unit_id', 'external_party_name', 'external_party_contact',
             'vehicle_plate', 'driver_name', 'driver_phone', 'remarks',
             'supporting_document', 'selectedCattleIds', 'itemMeta',
+            'live_cattle_request_id', 'linkedRequestNo',
         ]);
+        $this->lockVoucherType = false;
         $this->voucher_type = in_array($this->typeTab, ['CTV', 'SIV', 'RECEIVAL'], true)
             ? $this->typeTab
             : CattleVoucher::TYPE_CTV;
@@ -146,7 +226,12 @@ class VoucherHub extends Component
 
     public function createVoucher(): void
     {
+        if ($this->lockVoucherType) {
+            $this->voucher_type = CattleVoucher::TYPE_SIV;
+        }
+
         $rules = array_merge($this->step1Rules(), [
+            'live_cattle_request_id' => ['nullable', 'integer', 'exists:live_cattle_requests,id'],
             'remarks' => ['nullable', 'string', 'max:1500'],
             'supporting_document' => ['nullable', 'file', 'mimes:jpg,jpeg,png,pdf', 'max:5120'],
             'selectedCattleIds' => ['required', 'array', 'min:1'],
@@ -191,6 +276,7 @@ class VoucherHub extends Component
 
         $voucher = CattleVoucher::createWithItems([
             'voucher_type' => $validated['voucher_type'],
+            'live_cattle_request_id' => $validated['live_cattle_request_id'] ?? null,
             'source_unit_id' => $validated['source_unit_id'] ?: null,
             'destination_unit_id' => $validated['destination_unit_id'] ?: null,
             'external_party_name' => $validated['external_party_name'] ?: null,
@@ -203,6 +289,7 @@ class VoucherHub extends Component
             'supporting_document_path' => $docPath,
         ], $items, Auth::id());
 
+        $this->reset(['live_cattle_request_id', 'linkedRequestNo', 'lockVoucherType']);
         $this->showModal = false;
         session()->flash('status', "Voucher {$voucher->voucher_no} issued with " . count($items) . ' cattle.');
     }

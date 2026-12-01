@@ -63,10 +63,25 @@
                                 </x-status-badge>
                             </td>
                             <td class="px-5 py-3.5 text-right">
-                                <button type="button" wire:click="openReviewModal({{ $req->id }})"
-                                        class="px-3 py-1.5 rounded-lg border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-on-dark">
-                                    Review / Quote
-                                </button>
+                                <div class="inline-flex flex-wrap items-center justify-end gap-2">
+                                    @if ($req->voucher)
+                                        <a href="{{ route('logistics.vouchers.show', $req->voucher) }}"
+                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors tabular-nums">
+                                            <span>{{ $req->voucher->voucher_no }}</span>
+                                            <span class="text-[11px] font-medium opacity-80">({{ ucfirst($req->voucher->workflow_status) }})</span>
+                                        </a>
+                                    @elseif ($req->status === 'approved')
+                                        <a href="{{ route('logistics.vouchers', ['from_request' => $req->id]) }}"
+                                           class="inline-flex items-center px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors whitespace-nowrap">
+                                            Convert to SIV
+                                        </a>
+                                    @endif
+
+                                    <button type="button" wire:click="openReviewModal({{ $req->id }})"
+                                            class="px-3 py-1.5 rounded-lg border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-on-dark transition-colors">
+                                        Review / Quote
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     @empty

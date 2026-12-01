@@ -144,6 +144,18 @@
                                     <span x-show="!sidebarCollapsed" class="truncate">General Settings</span>
                                 </a>
                             </li>
+                            <li>
+                                <a href="{{ route('admin.audit-logs') }}"
+                                   @if (request()->routeIs('admin.audit-logs')) aria-current="page" @endif
+                                   :title="sidebarCollapsed ? 'Audit Trail' : ''"
+                                   :aria-label="sidebarCollapsed ? 'Audit Trail' : null"
+                                   class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('admin.audit-logs') ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
+                                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>
+                                    </svg>
+                                    <span x-show="!sidebarCollapsed" class="truncate">Audit Trail</span>
+                                </a>
+                            </li>
                         @endif
                         <li>
                             <a href="{{ route('profile') }}"

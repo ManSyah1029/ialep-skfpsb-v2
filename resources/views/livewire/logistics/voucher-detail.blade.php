@@ -129,7 +129,7 @@
                             <dt class="text-muted">Lifecycle Effect</dt>
                             <dd class="font-semibold text-ink text-right">
                                 @if ($voucher->voucher_type === 'SIV')
-                                    Marks {{ $voucher->items->count() }} head as <span class="text-red-700 dark:text-red-400">sold</span> ({{ $voucher->external_party_name ?: 'External Buyer' }})
+                                    Marks {{ $voucher->items->count() }} head as <span class="text-red-700 dark:text-red-400">sold</span> ({{ $voucher->external_party_name ?: 'External Buyer' }})@if ($voucher->liveCattleRequest) and completes {{ $voucher->liveCattleRequest->request_no }}@endif
                                 @else
                                     Places {{ $voucher->items->count() }} head at {{ $voucher->destinationUnit?->name ?? 'Destination Unit' }}
                                 @endif
@@ -202,6 +202,17 @@
                 @endif
                 <div class="flex justify-between gap-2"><dt class="text-muted">Dispatch At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->dispatch_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
                 <div class="flex justify-between gap-2"><dt class="text-muted">Received At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->received_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
+                @if ($voucher->liveCattleRequest)
+                    <div class="flex justify-between gap-2 pt-2 border-t border-hairline-soft">
+                        <dt class="text-muted">Linked Request</dt>
+                        <dd class="font-semibold text-ink tabular-nums text-right">
+                            <a href="{{ route('ecommerce.live-requests') }}" class="text-primary dark:text-emerald-400 underline underline-offset-4">
+                                {{ $voucher->liveCattleRequest->request_no }}
+                            </a>
+                            <span class="text-xs font-normal text-muted">({{ ucfirst($voucher->liveCattleRequest->status) }})</span>
+                        </dd>
+                    </div>
+                @endif
             </dl>
             @if ($voucher->remarks)
                 <p class="pt-2 border-t border-hairline-soft text-xs text-body">{{ $voucher->remarks }}</p>

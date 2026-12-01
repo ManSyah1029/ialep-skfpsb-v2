@@ -24,6 +24,7 @@ class VoucherDetail extends Component
         $this->voucher->load([
             'sourceUnit',
             'destinationUnit',
+            'liveCattleRequest',
             'items.cattle',
             'issuer',
             'verifier',

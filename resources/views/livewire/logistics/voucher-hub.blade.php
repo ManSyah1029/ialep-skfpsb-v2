@@ -201,6 +201,12 @@
                     </button>
                 </div>
 
+                @if ($linkedRequestNo)
+                    <div class="px-3.5 py-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-medium text-emerald-900 dark:text-emerald-200">
+                        Converting approved live cattle request <strong class="tabular-nums">{{ $linkedRequestNo }}</strong> into an SIV. Approving this voucher will mark the request as completed.
+                    </div>
+                @endif
+
                 @if ($errors->any())
                     <div role="alert" class="px-3.5 py-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs font-medium text-red-700 dark:text-red-300">
                         Please review the highlighted fields across Step 1 and Step 2 before issuing the voucher.
@@ -213,7 +219,7 @@
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                             <div>
                                 <label for="v-type" class="block text-xs font-semibold text-ink mb-1">Voucher Type</label>
-                                <select id="v-type" wire:model.live="voucher_type" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                <select id="v-type" wire:model.live="voucher_type" @disabled($lockVoucherType) class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none disabled:bg-surface-soft disabled:text-muted">
                                     <option value="CTV">CTV (Internal Transfer)</option>
                                     <option value="RECEIVAL">Cattle Receival Form (CRF)</option>
                                     <option value="SIV">SIV (Sales Issue)</option>

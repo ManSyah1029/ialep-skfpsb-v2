@@ -9,6 +9,7 @@ use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\VoucherPdfController;
 use App\Models\Order;
 use Illuminate\Http\Request;
+use App\Livewire\Admin\AuditLogViewer;
 use App\Livewire\Admin\CouponManagement;
 use App\Livewire\Admin\GeneralSettings;
 use App\Livewire\Admin\OperatingUnitManagement;
@@ -126,5 +127,6 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/users', UserManagement::class)->name('users');
     Route::get('/operating-units', OperatingUnitManagement::class)->name('operating-units');
     Route::get('/settings', GeneralSettings::class)->name('settings');
+    Route::get('/audit-logs', AuditLogViewer::class)->name('audit-logs');
     Route::get('/coupons', CouponManagement::class)->name('coupons');
 });

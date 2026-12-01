@@ -66,7 +66,7 @@ class LiveCattleRequestManager extends Component
     public function render()
     {
         $requests = LiveCattleRequest::query()
-            ->with(['user', 'cattle', 'reviewer'])
+            ->with(['user', 'cattle', 'reviewer', 'voucher'])
             ->when($this->statusFilter !== '', fn ($q) => $q->where('status', $this->statusFilter))
             ->orderByDesc('id')
             ->paginate(10);

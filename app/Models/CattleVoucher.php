@@ -28,6 +28,7 @@ class CattleVoucher extends Model
     protected $fillable = [
         'voucher_no',
         'voucher_type',
+        'live_cattle_request_id',
         'source_unit_id',
         'destination_unit_id',
         'external_party_name',
@@ -107,6 +108,11 @@ class CattleVoucher extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    public function liveCattleRequest(): BelongsTo
+    {
+        return $this->belongsTo(LiveCattleRequest::class, 'live_cattle_request_id');
+    }
+
     public function typeLabel(): string
     {
         return match ($this->voucher_type) {
@@ -159,6 +165,7 @@ class CattleVoucher extends Model
             $voucher = static::query()->create([
                 'voucher_no' => static::generateVoucherNo($data['voucher_type']),
                 'voucher_type' => $data['voucher_type'],
+                'live_cattle_request_id' => $data['live_cattle_request_id'] ?? null,
                 'source_unit_id' => $data['source_unit_id'] ?? null,
                 'destination_unit_id' => $data['destination_unit_id'] ?? null,
                 'external_party_name' => $data['external_party_name'] ?? null,
@@ -184,11 +191,12 @@ class CattleVoucher extends Model
                 ]);
             }
 
-            AuditLog::record('voucher.issued', $voucher, null, [
+            AuditLog::record('voucher.issued', $voucher, null, array_filter([
                 'voucher_no' => $voucher->voucher_no,
                 'voucher_type' => $voucher->voucher_type,
                 'cattle_count' => count($items),
-            ], $userId);
+                'live_cattle_request_id' => $voucher->live_cattle_request_id,
+            ], fn ($v) => $v !== null), $userId);
 
             return $voucher;
         });
@@ -304,6 +312,25 @@ class CattleVoucher extends Model
                 'approved_by' => $user->id,
                 'voucher_type' => $lockedVoucher->voucher_type,
             ], $user->id);
+
+            if ($lockedVoucher->voucher_type === self::TYPE_SIV && $lockedVoucher->live_cattle_request_id !== null) {
+                $linkedRequest = LiveCattleRequest::query()
+                    ->lockForUpdate()
+                    ->find($lockedVoucher->live_cattle_request_id);
+
+                if ($linkedRequest && $linkedRequest->status !== 'completed') {
+                    $oldRequestStatus = $linkedRequest->status;
+                    $linkedRequest->update(['status' => 'completed']);
+
+                    AuditLog::record('live_cattle_request.completed', $linkedRequest, [
+                        'status' => $oldRequestStatus,
+                    ], [
+                        'status' => 'completed',
+                        'cattle_voucher_id' => $lockedVoucher->id,
+                        'voucher_no' => $lockedVoucher->voucher_no,
+                    ], $user->id);
+                }
+            }
         });
 
         $this->refresh();
