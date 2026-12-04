@@ -1,6 +1,10 @@
 @component('layouts.storefront', ['title' => 'Reset Password'])
     <section class="max-w-md mx-auto px-4 py-12 sm:py-16">
         <div class="bg-surface-card border border-border-strong/70 dark:border-hairline rounded-card p-6 sm:p-8 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
+            <div class="mb-4 flex items-center gap-2.5">
+                <x-skfpsb-logo img-class="h-8 w-auto" alt="SKFPSB Sawit Kinabalu" />
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">SKFPSB iALEP</span>
+            </div>
             <h1 class="text-2xl font-bold text-ink">Reset your password</h1>
             <p class="mt-1 text-sm text-muted">Enter your account email. We will send you a link to choose a new password.</p>
 

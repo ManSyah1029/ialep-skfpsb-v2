@@ -12,12 +12,7 @@
     <header class="border-b border-hairline glass">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-h-[44px] py-1" aria-label="SKFPSB iALEP Home">
-                <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v8m0-4 3-2m-3 4-3-2"/>
-                    </svg>
-                </span>
+                <x-skfpsb-logo img-class="h-8 w-auto" alt="" />
                 <span class="text-base font-semibold tracking-tight text-ink">SKFPSB <span class="text-primary dark:text-emerald-400">iALEP</span></span>
             </a>
 

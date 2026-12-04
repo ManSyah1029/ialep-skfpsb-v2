@@ -6,6 +6,8 @@
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #222222; line-height: 1.5; margin: 28px; }
         .header { border-bottom: 2px solid #222222; padding-bottom: 12px; margin-bottom: 18px; }
+        .header-table { width: 100%; border-collapse: collapse; }
+        .header-table td { border: none; padding: 0; vertical-align: middle; }
         .company { font-size: 16px; font-weight: bold; }
         .address { font-size: 10px; color: #6a6a6a; }
         .doc-title { font-size: 15px; font-weight: bold; margin-top: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
@@ -22,8 +24,15 @@
 </head>
 <body>
     <div class="header">
-        <div class="company">{{ $companyName }}</div>
-        <div class="address">{{ $companyAddress }}</div>
+        <table class="header-table">
+            <tr>
+                @include('pdfs.partials.logo-cell', ['height' => 42, 'width' => 78])
+                <td>
+                    <div class="company">{{ $companyName }}</div>
+                    <div class="address">{{ $companyAddress }}</div>
+                </td>
+            </tr>
+        </table>
         <div class="doc-title">Livestock Calving Certificate (LCC)</div>
     </div>
 

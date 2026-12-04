@@ -46,13 +46,14 @@ Real-time biological-to-commercial synchronization under one normalized database
 
 - **Organization:** Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB), Sabah, Malaysia.
 - **Platform Name:** iALEP (`SKFPSB iALEP`).
-- **Copy & Asset Integrity:** Do not fabricate product photographs, customer testimonials, benchmarks, or deployment claims; use honest placeholders when real photography is absent.
+- **Copy & Asset Integrity:** Do not fabricate product photographs, customer testimonials, benchmarks, or deployment claims; render the owner-supplied official branding and product catalog photography directly, and use honest placeholders when live animal photography is absent.
 
 ## Evidence on Hand
 
 - Architecture and domain specification: [CLAUDE.md](CLAUDE.md)
 - Existing visual reference: [DESIGN.md](DESIGN.md)
-- **Absences:** Official SKFPSB product photography, cattle imagery, and verified customer testimonials are not yet present in the repository and must not be fabricated.
+- Owner-supplied branding and catalog media: official SKFPSB logo (`public/images/skfpsb-logo.png.png`) and 4:3 product catalog photography (`public/images/products/*.webp`).
+- **Absences:** Individual live cattle herd photographs and verified customer testimonials are not yet present in the repository and must not be fabricated.
 
 ## Product Principles
 

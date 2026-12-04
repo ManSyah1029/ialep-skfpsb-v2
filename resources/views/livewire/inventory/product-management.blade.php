@@ -61,8 +61,8 @@
                         <tr class="hover:bg-surface-soft/50">
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center gap-3">
-                                    @if ($p->image_path)
-                                        <img src="{{ asset('storage/' . $p->image_path) }}" alt="{{ $p->name }}" width="40" height="40" class="w-10 h-10 aspect-square rounded-lg object-cover border border-hairline flex-shrink-0">
+                                    @if ($p->image_url)
+                                        <img src="{{ $p->image_url }}" alt="{{ $p->name }}" width="48" height="36" class="w-12 h-9 aspect-[4/3] rounded-md object-cover bg-[#F5F4F0] dark:bg-slate-800 border border-hairline flex-shrink-0">
                                     @endif
                                     <div class="min-w-0">
                                         <p class="font-semibold text-ink">{{ $p->name }}</p>
@@ -214,16 +214,19 @@
                         <p wire:loading wire:target="image" class="text-xs text-primary dark:text-emerald-400 font-medium mt-1.5">Uploading preview...</p>
                         @error('image') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
 
+                        @php
+                            $existingImageUrl = \App\Models\Product::resolveImageUrl($existingImagePath);
+                        @endphp
                         @if ($image && $errors->missing('image') && method_exists($image, 'isPreviewable') && $image->isPreviewable())
                             <div class="mt-2.5 flex items-center gap-3">
-                                <img src="{{ $image->temporaryUrl() }}" alt="New product preview" width="96" height="96" class="w-24 h-24 aspect-square rounded-lg object-cover border border-hairline">
+                                <img src="{{ $image->temporaryUrl() }}" alt="New product preview" width="112" height="84" class="w-28 aspect-[4/3] rounded-lg object-cover bg-[#F5F4F0] dark:bg-slate-800 border border-hairline">
                                 <button type="button" wire:click="removeUploadedImage" class="px-3 py-1.5 rounded-lg border border-hairline hover:border-error text-xs font-medium text-error transition-colors">
                                     Remove
                                 </button>
                             </div>
-                        @elseif ($existingImagePath && !$removeImage)
+                        @elseif ($existingImageUrl && !$removeImage)
                             <div class="mt-2.5 flex items-center gap-3">
-                                <img src="{{ asset('storage/' . $existingImagePath) }}" alt="{{ $name ?: 'Current product image' }}" width="96" height="96" class="w-24 h-24 aspect-square rounded-lg object-cover border border-hairline">
+                                <img src="{{ $existingImageUrl }}" alt="{{ $name ?: 'Current product image' }}" width="112" height="84" class="w-28 aspect-[4/3] rounded-lg object-cover bg-[#F5F4F0] dark:bg-slate-800 border border-hairline">
                                 <button type="button" wire:click="removeUploadedImage" class="px-3 py-1.5 rounded-lg border border-hairline hover:border-error text-xs font-medium text-error transition-colors">
                                     Remove image
                                 </button>

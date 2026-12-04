@@ -17,6 +17,8 @@ use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -85,17 +87,61 @@ class StorefrontBuyingInfoTest extends TestCase
             ->assertSeeInOrder(['CHEAP-PER-KG', 'RM 0.68/kg', 'DEAR-PER-KG', 'RM 3.20/kg', 'NO-WEIGHT']);
     }
 
-    public function test_catalog_only_reserves_photo_space_once_a_product_has_a_photo(): void
+    public function test_product_image_url_resolves_static_and_uploaded_assets_and_renders_clean_frames(): void
     {
-        $this->makeProduct(['sku' => 'PLAIN-1']);
-        $second = $this->makeProduct(['sku' => 'PLAIN-2']);
+        $plain = $this->makeProduct(['sku' => 'PLAIN-1', 'image_path' => null]);
+        $this->assertNull($plain->image_url);
 
-        $this->get(route('catalog.index'))->assertOk()->assertDontSee('No photo yet');
+        $missing = $this->makeProduct(['sku' => 'MISS-1', 'image_path' => 'products/does-not-exist.webp']);
+        $this->assertNull($missing->image_url);
 
-        $second->update(['image_path' => 'products/example.png']);
+        $staticFeed = $this->makeProduct([
+            'sku' => 'SEED-NAP',
+            'name' => 'Napier Grass Chopped (50kg)',
+            'image_path' => 'images/products/napier-grass.webp',
+        ]);
+        $chilledCut = $this->makeProduct([
+            'sku' => 'SEED-BEEF',
+            'name' => 'Sabah Ribeye Steak Cut (1kg)',
+            'storage_type' => 'chilled',
+            'unit_of_measure' => 'kg',
+            'net_weight_kg' => 1,
+            'image_path' => 'images/products/beef-ribeye.webp',
+        ]);
 
-        $html = $this->get(route('catalog.index'))->assertOk()->getContent();
-        $this->assertSame(1, substr_count($html, 'No photo yet'));
+        $this->assertSame(asset('images/products/napier-grass.webp'), $staticFeed->image_url);
+
+        $this->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee('skfpsb-logo.png.png')
+            ->assertSee('images/products/napier-grass.webp')
+            ->assertSee('0-4 °C Chilled')
+            ->assertSee('50kg Bag')
+            ->assertSee('View details')
+            ->assertDontSee('products/does-not-exist.webp');
+
+        $this->get(route('catalog.show', $chilledCut->slug))
+            ->assertOk()
+            ->assertSee('images/products/beef-ribeye.webp')
+            ->assertSee('aspect-[4/3]');
+
+        Storage::fake('public');
+        $uploadedFile = UploadedFile::fake()->image('uploaded-test.jpg', 400, 300);
+        $storedPath = $uploadedFile->store('products', 'public');
+        $uploaded = $this->makeProduct(['sku' => 'UP-01', 'image_path' => $storedPath]);
+        $this->assertSame(asset('storage/' . $storedPath), $uploaded->image_url);
+
+        $admin = User::factory()->create(['role' => User::ROLE_ADMIN, 'is_active' => true]);
+        Livewire::actingAs($admin)
+            ->test(ProductManagement::class)
+            ->call('openEditProduct', $staticFeed->id)
+            ->call('removeUploadedImage')
+            ->call('saveProduct')
+            ->assertHasNoErrors();
+
+        $staticFeed->refresh();
+        $this->assertNull($staticFeed->image_path);
+        $this->assertFileExists(public_path('images/products/napier-grass.webp'));
     }
 
     public function test_catalog_and_product_page_confirm_with_one_toast_and_explain_stock_limits(): void

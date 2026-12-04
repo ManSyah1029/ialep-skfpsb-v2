@@ -48,13 +48,10 @@
                class="fixed inset-y-0 left-0 z-50 w-68 bg-canvas border-r border-hairline flex flex-col transition-all duration-200 ease-in-out lg:static">
 
             <!-- Brand Header -->
-            <div class="h-16 px-4 border-b border-hairline flex items-center justify-between flex-shrink-0">
+            <div :class="sidebarCollapsed ? 'lg:px-2.5' : 'px-4'"
+                 class="h-16 px-4 border-b border-hairline flex items-center justify-between flex-shrink-0">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 overflow-hidden">
-                    <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z"/>
-                        </svg>
-                    </span>
+                    <x-skfpsb-logo img-class="h-6 sm:h-7 w-auto" alt="" />
                     <div x-show="!sidebarCollapsed" class="leading-tight truncate">
                         <span class="text-base font-semibold text-ink block">iALEP <span class="text-primary dark:text-emerald-400">ERP</span></span>
                         <span class="text-[11px] text-muted block">SKFPSB Operations</span>

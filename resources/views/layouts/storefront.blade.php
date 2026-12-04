@@ -21,12 +21,7 @@
         <div class="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Brand Wordmark -->
             <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-2.5 min-w-0 min-h-[44px] py-1" aria-label="SKFPSB iALEP Home">
-                <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
-                    <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v8m0-4 3-2m-3 4-3-2"/>
-                    </svg>
-                </span>
+                <x-skfpsb-logo img-class="h-8 sm:h-9 w-auto" alt="" />
                 <div class="leading-tight min-w-0">
                     <span class="text-[15px] sm:text-[18px] font-semibold tracking-tight text-ink block truncate">SKFPSB <span class="text-primary dark:text-emerald-400">iALEP</span></span>
                     <span class="text-[11px] text-muted hidden sm:block">Sawit Kinabalu Farm Products</span>
@@ -290,7 +285,10 @@
 
             <!-- Legal Band -->
             <div class="pt-6 border-t border-hairline-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-muted">
-                <p>&copy; {{ date('Y') }} Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB), Sabah, Malaysia.</p>
+                <div class="flex items-center gap-3">
+                    <x-skfpsb-logo img-class="h-7 w-auto" alt="Sawit Kinabalu Farm Products Sdn. Bhd." />
+                    <p>&copy; {{ date('Y') }} Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB), Sabah, Malaysia.</p>
+                </div>
                 <div class="flex items-center gap-6">
                     <span>FPX &middot; Card &middot; COD</span>
                     <span>MYR (RM)</span>

@@ -170,12 +170,14 @@ class ProductManagement extends Component
 
         if ($this->image) {
             $newPath = $this->image->store('products', 'public');
-            if ($imagePath) {
+            if ($imagePath && ! str_starts_with($imagePath, 'images/') && Storage::disk('public')->exists($imagePath)) {
                 Storage::disk('public')->delete($imagePath);
             }
             $imagePath = $newPath;
         } elseif ($this->removeImage && $imagePath) {
-            Storage::disk('public')->delete($imagePath);
+            if (! str_starts_with($imagePath, 'images/') && Storage::disk('public')->exists($imagePath)) {
+                Storage::disk('public')->delete($imagePath);
+            }
             $imagePath = null;
         }
 

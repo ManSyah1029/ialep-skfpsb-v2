@@ -32,6 +32,7 @@
     <div class="header">
         <table class="header-table">
             <tr>
+                @include('pdfs.partials.logo-cell', ['height' => 42, 'width' => 78])
                 <td style="vertical-align: top;">
                     <div class="company">{{ $companyName }}</div>
                     <div class="company-meta">{{ $companyAddress }}</div>

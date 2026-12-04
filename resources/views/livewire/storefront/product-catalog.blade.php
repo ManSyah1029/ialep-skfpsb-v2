@@ -105,9 +105,6 @@
     </div>
 
     <!-- Product Grid -->
-    @php
-        $hasPhotos = $products->contains(fn ($product) => filled($product->image_path));
-    @endphp
     <div wire:loading.class="opacity-60 pointer-events-none"
          wire:target="search,category,sort,inStockOnly,clearFilters,gotoPage,previousPage,nextPage"
          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 transition-opacity duration-150">
@@ -117,6 +114,19 @@
                 $maxAddable = max(1, (int) floor($product->available_stock));
                 $cardUnit = trim((string) $product->unit_of_measure);
                 $cardUnitPlural = strtolower($cardUnit) === 'kg' ? 'kg' : ($cardUnit !== '' ? \Illuminate\Support\Str::plural($cardUnit, $maxAddable) : 'units');
+                $imageUrl = $product->image_url;
+                $formattedPack = preg_replace_callback('/(?<=^|\s)(?!kg\b)([a-z])/', fn ($m) => strtoupper($m[1]), trim((string) $product->pack_label));
+                [$mediaPill, $mediaPillClass] = match ($product->storage_type) {
+                    'chilled' => ['0-4 °C Chilled', 'bg-sky-950/85 text-sky-50 border-sky-300/30'],
+                    'frozen' => ['-18 °C Frozen', 'bg-indigo-950/85 text-indigo-50 border-indigo-300/30'],
+                    default => [$formattedPack !== '' ? $formattedPack : $product->category->name, 'bg-white/95 dark:bg-slate-900/90 text-ink border-hairline/80 shadow-xs'],
+                };
+                $categoryAccent = match ($product->category->slug) {
+                    'animal-feed' => 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300',
+                    'commercial-fertilizers' => 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300',
+                    'processed-beef' => 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300',
+                    default => 'bg-canvas border-hairline text-ink',
+                };
             @endphp
             <article wire:key="product-{{ $product->id }}"
                      x-data="{
@@ -137,59 +147,57 @@
                      class="group">
                 {{-- The article stays still so the hover area does not move out from under the cursor. --}}
                 <div class="relative h-full bg-surface-card border border-hairline rounded-card overflow-hidden flex flex-col motion-safe:transition-[translate,box-shadow,border-color] duration-200 ease-out motion-safe:group-hover:-translate-y-1 group-hover:shadow-md group-hover:border-primary/40 has-[h2_a:focus-visible]:outline-2 has-[h2_a:focus-visible]:outline-offset-2 has-[h2_a:focus-visible]:outline-ink">
-                <div class="border-b border-hairline-soft">
-                    @if ($product->image_path)
-                        <img src="{{ asset('storage/' . $product->image_path) }}" alt="" width="640" height="480" loading="lazy" class="w-full aspect-[4/3] object-cover">
-                    @elseif ($hasPhotos)
-                        {{-- Lines this card up with cards in the same row that have a photo. --}}
-                        <div class="hidden sm:flex w-full aspect-[4/3] items-center justify-center bg-surface-strong text-xs text-body">No photo yet</div>
-                    @endif
-                    @php
-                        $categoryAccent = match ($product->category->slug) {
-                            'animal-feed' => 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300',
-                            'commercial-fertilizers' => 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300',
-                            'processed-beef' => 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300',
-                            default => 'bg-canvas border-hairline text-ink',
-                        };
-                    @endphp
-                    <div class="px-4 py-3 bg-surface-soft flex items-center justify-between gap-2">
-                        <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-full border flex items-center justify-center flex-shrink-0 {{ $categoryAccent }}" aria-hidden="true">
+                <div class="relative aspect-[4/3] w-full overflow-hidden bg-[#F5F4F0] dark:bg-slate-800/80 border-b border-hairline-soft">
+                    @if ($imageUrl)
+                        <img src="{{ $imageUrl }}"
+                             alt="{{ $product->name }}"
+                             width="800"
+                             height="600"
+                             loading="lazy"
+                             decoding="async"
+                             class="w-full h-full object-cover motion-safe:transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.03]">
+                    @else
+                        <div class="w-full h-full flex flex-col items-center justify-center gap-2 p-4" aria-hidden="true">
+                            <span class="w-11 h-11 rounded-full border flex items-center justify-center {{ $categoryAccent }}">
                                 @if ($product->category->slug === 'animal-feed')
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M8 7l4 4 4-4M7 12l5 5 5-5M8 17l4 4 4-4"/>
                                     </svg>
                                 @elseif ($product->category->slug === 'commercial-fertilizers')
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 20V10m0 0C12 6 16 4 20 4c0 4-2 8-8 6zm0 0C12 6 8 4 4 4c0 4 2 8 8 6z"/>
                                     </svg>
                                 @elseif ($product->category->slug === 'palm-based-products')
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4 5-6 8.5-6 11.5a6 6 0 1 0 12 0C18 11.5 16 8 12 3z"/>
                                     </svg>
                                 @elseif ($product->category->slug === 'processed-beef')
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                                         <circle cx="12.5" cy="8.5" r="2.5"/>
                                         <path d="M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z"/>
                                         <path d="m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/>
                                     </svg>
                                 @else
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10"/>
                                     </svg>
                                 @endif
                             </span>
                             <span class="text-xs font-medium text-muted">{{ $product->category->name }}</span>
                         </div>
-
-                        <span class="px-2 py-0.5 rounded-full bg-canvas border border-hairline text-[11px] font-semibold text-ink tabular-nums whitespace-nowrap flex-shrink-0">
-                            {{ $product->sku }}
-                        </span>
-                    </div>
+                    @endif
+                    <span class="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full border text-xs font-semibold tracking-tight backdrop-blur-sm whitespace-nowrap {{ $mediaPillClass }}">
+                        {{ $mediaPill }}
+                    </span>
                 </div>
 
                 <div class="p-4 flex-1 flex flex-col justify-between gap-4">
                     <div class="space-y-2">
+                        <div class="flex items-center justify-between gap-2 text-xs">
+                            <span class="font-medium text-muted truncate">{{ $product->category->name }}</span>
+                            <span class="font-semibold text-muted tabular-nums whitespace-nowrap flex-shrink-0">{{ $product->sku }}</span>
+                        </div>
+
                         {{-- This one link covers the whole card; the order controls sit above it. --}}
                         <h2 class="text-base font-semibold text-ink leading-snug line-clamp-2 text-balance">
                             <a href="{{ route('catalog.show', $product->slug) }}" class="group-hover:text-primary dark:group-hover:text-emerald-400 transition-colors outline-none after:absolute after:inset-0">
@@ -203,16 +211,11 @@
                             </p>
                         @endif
 
-                        @if ($product->is_feed_item || $product->storage_type || $inCartQty > 0)
+                        @if ($product->is_feed_item || $inCartQty > 0)
                             <div class="flex flex-wrap items-center gap-1.5">
                                 @if ($product->is_feed_item)
                                     <span class="px-2 py-0.5 rounded-full bg-surface-strong text-[11px] font-semibold text-ink whitespace-nowrap">
                                         Estate Feed
-                                    </span>
-                                @endif
-                                @if (in_array($product->storage_type, ['chilled', 'frozen'], true))
-                                    <span class="px-2 py-0.5 rounded-full bg-surface-strong text-[11px] font-semibold text-body whitespace-nowrap">
-                                        {{ ucfirst($product->storage_type) }}
                                     </span>
                                 @endif
                                 @if ($inCartQty > 0)
@@ -227,9 +230,14 @@
                             <p class="text-xs text-muted">{{ $product->operatingUnit->name }}</p>
                         @endif
 
-                        <p class="text-xs font-medium tabular-nums {{ $product->available_stock < 1 ? 'text-error' : ($product->isLowStock() ? 'text-amber-700 dark:text-amber-400' : 'text-body') }}">
-                            {{ $product->stock_label }}
-                        </p>
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-xs font-medium tabular-nums {{ $product->available_stock < 1 ? 'text-error' : ($product->isLowStock() ? 'text-amber-700 dark:text-amber-400' : 'text-body') }}">
+                                {{ $product->stock_label }}
+                            </p>
+                            <span class="text-xs font-medium text-primary dark:text-emerald-400 group-hover:underline underline-offset-4 whitespace-nowrap flex-shrink-0" aria-hidden="true">
+                                View details &rarr;
+                            </span>
+                        </div>
                     </div>
 
                     <div class="space-y-3 pt-3 border-t border-hairline-soft">

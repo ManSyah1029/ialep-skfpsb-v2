@@ -6,6 +6,8 @@
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #222222; margin: 20px; }
         .header { border-bottom: 2px solid #222222; padding-bottom: 8px; margin-bottom: 12px; }
+        .header-table { width: 100%; border-collapse: collapse; margin-top: 0; }
+        .header-table td { border: none; padding: 0; vertical-align: middle; }
         .company { font-size: 14px; font-weight: bold; }
         .sub { font-size: 10px; color: #6a6a6a; }
         table { width: 100%; border-collapse: collapse; margin-top: 10px; }
@@ -15,8 +17,15 @@
 </head>
 <body>
     <div class="header">
-        <div class="company">{{ $companyName }}</div>
-        <div class="sub">Analytical Report: {{ $title }} ({{ $fromDate }} to {{ $toDate }})</div>
+        <table class="header-table">
+            <tr>
+                @include('pdfs.partials.logo-cell', ['height' => 36, 'width' => 68])
+                <td>
+                    <div class="company">{{ $companyName }}</div>
+                    <div class="sub">Analytical Report: {{ $title }} ({{ $fromDate }} to {{ $toDate }})</div>
+                </td>
+            </tr>
+        </table>
     </div>
 
     <table>

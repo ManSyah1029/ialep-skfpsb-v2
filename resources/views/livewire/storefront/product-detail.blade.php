@@ -14,8 +14,15 @@
     {{-- Phones read top to bottom: name, order panel, then details. Desktop keeps the panel beside both. --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-x-10 gap-y-5 sm:gap-y-8 items-start">
         <div class="lg:col-span-7 space-y-4 sm:space-y-6">
-            @if ($product->image_path)
-                <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" width="1200" height="800" class="w-full aspect-[2/1] sm:aspect-[3/2] object-cover rounded-card border border-hairline">
+            @if ($product->image_url)
+                <div class="aspect-[4/3] w-full overflow-hidden rounded-card border border-hairline bg-[#F5F4F0] dark:bg-slate-800/80">
+                    <img src="{{ $product->image_url }}"
+                         alt="{{ $product->name }}"
+                         width="800"
+                         height="600"
+                         fetchpriority="high"
+                         class="w-full h-full object-cover">
+                </div>
             @endif
 
             <div class="space-y-2 sm:space-y-3">
