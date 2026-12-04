@@ -174,7 +174,7 @@
                 </div>
                 <div class="flex items-baseline gap-4">
                     <dt class="w-20 flex-shrink-0 text-muted">Payment</dt>
-                    <dd class="text-body text-pretty">FPX online banking, card, or cash on delivery</dd>
+                    <dd class="text-body text-pretty">Card, Apple Pay, GrabPay, or cash on delivery</dd>
                 </div>
             </dl>
         </aside>

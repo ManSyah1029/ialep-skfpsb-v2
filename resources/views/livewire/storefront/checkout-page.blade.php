@@ -168,7 +168,7 @@
                            class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors">
                         <input type="radio" name="payment_method" x-model="method" value="stripe" class="mt-1 w-4 h-4 accent-[#047857] dark:accent-emerald-400">
                         <div>
-                            <p class="text-sm font-semibold text-ink">Online Banking (FPX) / Credit &amp; Debit Card (Stripe)</p>
+                            <p class="text-sm font-semibold text-ink">Credit / Debit Card, Apple Pay &amp; GrabPay (Stripe)</p>
                             <p class="text-xs text-muted mt-0.5">
                                 Stock is reserved for <strong>{{ $reserveMinutes }} {{ \Illuminate\Support\Str::plural('minute', $reserveMinutes) }}</strong> while you complete online payment.
                             </p>

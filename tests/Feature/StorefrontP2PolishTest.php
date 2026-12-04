@@ -375,7 +375,7 @@ class StorefrontP2PolishTest extends TestCase
 
         Livewire::actingAs($customer)
             ->test(MyOrders::class)
-            ->assertSee('FPX / Card')
+            ->assertSee('Card / Apple Pay / GrabPay')
             ->assertSee('Expired')
             ->assertDontSee('Payment: Unpaid')
             ->assertDontSee('Pending Payment')

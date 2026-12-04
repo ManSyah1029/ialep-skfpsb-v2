@@ -226,7 +226,6 @@ class OrderService
 
         $payload = [
             'mode' => 'payment',
-            'payment_method_types' => ['card', 'fpx'],
             'customer_email' => $user->email,
             'line_items' => $lineItems,
             'expires_at' => max(

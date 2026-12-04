@@ -6,7 +6,7 @@
                 SKFPSB Commercial Agro-Livestock Catalog
             </h1>
             <p class="text-xs sm:text-sm text-body leading-snug max-w-[70ch] text-pretty">
-                Direct Sabah supply for feed, fertilizers, palm byproducts, and estate beef &middot; Live warehouse stock &middot; FPX / Card / COD (MYR)
+                Direct Sabah supply for feed, fertilizers, palm byproducts, and estate beef &middot; Live warehouse stock &middot; Card / Apple Pay / GrabPay / COD (MYR)
             </p>
         </div>
 

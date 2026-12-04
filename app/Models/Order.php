@@ -71,9 +71,13 @@ class Order extends Model
         return $this->hasMany(Payment::class);
     }
 
-    public function canDownloadReceipt(): bool
+    public function canDownloadReceipt(?User $viewer = null): bool
     {
         if ($this->payment_status === 'paid') {
+            return true;
+        }
+
+        if ($this->payment_status === 'refunded' && $viewer !== null && ($viewer->isAdmin() || $viewer->isStaff())) {
             return true;
         }
 

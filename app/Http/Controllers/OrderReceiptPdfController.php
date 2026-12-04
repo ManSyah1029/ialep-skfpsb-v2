@@ -20,9 +20,9 @@ class OrderReceiptPdfController extends Controller
         );
 
         abort_unless(
-            $order->canDownloadReceipt(),
+            $order->canDownloadReceipt($user),
             403,
-            'A receipt is only available for paid or confirmed Cash on Delivery orders.'
+            'A receipt is only available for paid orders, confirmed Cash on Delivery orders, or refunded orders viewed by staff.'
         );
 
         $order->load(['user', 'items.product', 'coupon', 'payment']);

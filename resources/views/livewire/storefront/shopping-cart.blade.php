@@ -174,7 +174,7 @@
                     </a>
                 </div>
                 <p class="text-xs text-muted text-center">
-                    Online payments (FPX / Card) reserve stock for {{ $reserveMinutes }} {{ \Illuminate\Support\Str::plural('minute', $reserveMinutes) }}. Cash on Delivery (COD) confirms immediately.
+                    Online payments (Card, Apple Pay, or GrabPay) reserve stock for {{ $reserveMinutes }} {{ \Illuminate\Support\Str::plural('minute', $reserveMinutes) }}. Cash on Delivery (COD) confirms immediately.
                 </p>
                 <a href="{{ route('catalog.index') }}" class="min-h-[44px] sm:min-h-0 flex items-center justify-center text-xs font-semibold text-ink underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400">
                     Continue Shopping

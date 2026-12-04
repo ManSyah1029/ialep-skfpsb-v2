@@ -291,7 +291,7 @@
                     <p>&copy; {{ date('Y') }} Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB), Sabah, Malaysia.</p>
                 </div>
                 <div class="flex items-center gap-6">
-                    <span>FPX &middot; Card &middot; COD</span>
+                    <span>Card &middot; Apple Pay &middot; GrabPay &middot; COD</span>
                     <span>MYR (RM)</span>
                 </div>
             </div>

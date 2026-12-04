@@ -276,14 +276,14 @@
                             <li>
                                 <a href="{{ route('logistics.vouchers', ['typeTab' => 'SIV']) }}"
                                    @if (request()->routeIs('logistics.vouchers*') && request('typeTab') === 'SIV') aria-current="page" @endif
-                                   :title="sidebarCollapsed ? 'Stock Issue (SIV)' : ''"
-                                   :aria-label="sidebarCollapsed ? 'Stock Issue (SIV)' : null"
+                                   :title="sidebarCollapsed ? 'Sales Issue (SIV)' : ''"
+                                   :aria-label="sidebarCollapsed ? 'Sales Issue (SIV)' : null"
                                    class="flex items-center gap-3 px-3 py-2 rounded-lg transition-colors {{ request()->routeIs('logistics.vouchers*') && request('typeTab') === 'SIV' ? 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 font-semibold' : 'text-ink hover:bg-surface-soft' }}">
                                     <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Z"/>
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M14 2v6h6M9 15h6"/>
                                     </svg>
-                                    <span x-show="!sidebarCollapsed" class="truncate">Stock Issue (<abbr title="Stock Issue Voucher" class="no-underline">SIV</abbr>)</span>
+                                    <span x-show="!sidebarCollapsed" class="truncate">Sales Issue (<abbr title="Sales Issue Voucher" class="no-underline">SIV</abbr>)</span>
                                 </a>
                             </li>
                         </ul>

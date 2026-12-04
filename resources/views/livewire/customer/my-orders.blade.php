@@ -37,7 +37,7 @@
                     && ! in_array($order->order_status, ['cancelled', 'expired'], true);
 
                 $paymentMethodLabel = match ($order->payment_method) {
-                    'stripe' => 'FPX / Card',
+                    'stripe' => 'Card / Apple Pay / GrabPay',
                     'cod' => 'Cash on Delivery',
                     default => strtoupper($order->payment_method),
                 };

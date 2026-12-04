@@ -103,7 +103,7 @@
                         <label for="reservation-minutes" class="block text-sm font-medium text-ink mb-1.5">Stock reservation expiry (minutes)</label>
                         <input id="reservation-minutes" type="number" min="1" max="60" wire:model="stock_reservation_minutes"
                                class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                        <p class="mt-1 text-xs text-muted">Default: 5 minutes for pending Stripe FPX/Card checkouts.</p>
+                        <p class="mt-1 text-xs text-muted">Default: 5 minutes for pending Stripe (Card / Apple Pay / GrabPay) checkouts.</p>
                         @error('stock_reservation_minutes') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
                 </div>

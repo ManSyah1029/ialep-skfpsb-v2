@@ -25,10 +25,23 @@
         .totals-table { width: 100%; border-collapse: collapse; }
         .totals-table td { padding: 5px 8px; border-bottom: 1px solid #e5e7eb; font-size: 10.5px; }
         .totals-table .grand td { border-top: 2px solid #047857; border-bottom: 2px solid #047857; font-weight: bold; font-size: 12px; color: #111827; padding: 7px 8px; }
+        .refund-badge { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 999px; background: #fef2f2; color: #b91c1c; border: 1px solid #fca5a5; font-size: 9.5px; font-weight: bold; letter-spacing: 0.4px; }
+        .refund-banner { margin-bottom: 14px; padding: 9px 12px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; font-size: 10px; }
         .footer { margin-top: 28px; padding-top: 10px; border-top: 1px solid #e5e7eb; font-size: 9.5px; color: #6b7280; text-align: center; }
     </style>
 </head>
 <body>
+    @php
+        $isRefunded = $order->payment_status === 'refunded';
+        $addr = $order->shipping_address_snapshot ?? [];
+        $paymentMethodLabel = $order->payment_method === 'stripe'
+            ? 'Card / Apple Pay / GrabPay (Stripe)'
+            : 'Cash on Delivery (COD)';
+        $paymentRef = $order->payment_method === 'stripe'
+            ? ($order->payment?->stripe_payment_intent_id ?: ($order->payment?->stripe_session_id ?: 'Pending Stripe Checkout'))
+            : 'Cash on Delivery';
+    @endphp
+
     <div class="header">
         <table class="header-table">
             <tr>
@@ -42,21 +55,29 @@
                         </div>
                     @endif
                 </td>
-                <td style="vertical-align: top;">
+                <td style="vertical-align: top; text-align: right;">
                     <div class="doc-title">Official Order Receipt / Invoice</div>
                     <div class="doc-sub">Order No: <strong>{{ $order->order_no }}</strong></div>
                     <div class="doc-sub">Issued: {{ $order->created_at->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') }} MYT</div>
+                    @if ($isRefunded)
+                        <div><span class="refund-badge">REFUNDED</span></div>
+                    @endif
                 </td>
             </tr>
         </table>
     </div>
 
-    @php
-        $addr = $order->shipping_address_snapshot ?? [];
-        $paymentRef = $order->payment_method === 'stripe'
-            ? ($order->payment?->stripe_payment_intent_id ?: ($order->payment?->stripe_session_id ?: 'Pending Stripe Checkout'))
-            : 'Cash on Delivery';
-    @endphp
+    @if ($isRefunded)
+        <div class="refund-banner">
+            <strong>REFUNDED ORDER:</strong> Full payment of RM {{ number_format((float) $order->total_amount, 2) }} has been refunded. Retained for SKFPSB internal accounting and audit records.
+            @if (!empty($order->payment?->refund_id))
+                <span>Refund Ref: <strong>{{ $order->payment->refund_id }}</strong>.</span>
+            @endif
+            @if (!empty($order->payment?->refund_reason))
+                <span>Reason: {{ $order->payment->refund_reason }}</span>
+            @endif
+        </div>
+    @endif
 
     <table class="meta-grid">
         <tr>
@@ -76,11 +97,22 @@
             </td>
             <td>
                 <div class="section-label">Payment &amp; Fulfillment Summary</div>
-                <div>Method: <strong>{{ strtoupper($order->payment_method) }}</strong></div>
-                <div>Payment Status: <strong>{{ ucfirst($order->payment_status) }}</strong></div>
+                <div>Method: <strong>{{ $paymentMethodLabel }}</strong></div>
+                <div>
+                    Payment Status:
+                    <strong @if($isRefunded) style="color: #b91c1c;" @endif>
+                        {{ $isRefunded ? 'REFUNDED' : ucfirst($order->payment_status) }}
+                    </strong>
+                </div>
                 <div>Fulfillment Status: <strong>{{ ucwords(str_replace('_', ' ', $order->order_status)) }}</strong></div>
                 <div>Paid At: {{ $order->paid_at ? $order->paid_at->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') . ' MYT' : 'Pending / Unpaid' }}</div>
                 <div>Reference: {{ $paymentRef }}</div>
+                @if ($isRefunded && !empty($order->payment?->refund_id))
+                    <div>Refund Ref: <strong>{{ $order->payment->refund_id }}</strong></div>
+                @endif
+                @if ($isRefunded && !empty($order->payment?->refund_reason))
+                    <div>Refund Reason: {{ $order->payment->refund_reason }}</div>
+                @endif
             </td>
         </tr>
     </table>
@@ -132,6 +164,16 @@
                         <td>Total Amount</td>
                         <td class="num">RM {{ number_format((float) $order->total_amount, 2) }}</td>
                     </tr>
+                    @if ($isRefunded)
+                        <tr>
+                            <td style="color: #b91c1c; font-weight: bold;">Refunded Amount</td>
+                            <td class="num" style="color: #b91c1c; font-weight: bold;">- RM {{ number_format((float) $order->total_amount, 2) }}</td>
+                        </tr>
+                        <tr>
+                            <td style="font-weight: bold;">Net Settled</td>
+                            <td class="num" style="font-weight: bold;">RM 0.00</td>
+                        </tr>
+                    @endif
                 </table>
             </td>
         </tr>
