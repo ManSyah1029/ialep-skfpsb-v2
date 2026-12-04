@@ -5,7 +5,7 @@
                 <h2 class="text-lg font-semibold text-ink">Orders &amp; Fulfillment</h2>
                 <p class="text-sm text-muted">Manage commercial order fulfillment, COD collections, and Admin refunds.</p>
             </div>
-            <a href="{{ route('orders.unpaid') }}" class="h-10 px-4 rounded-lg border border-ink text-sm font-medium text-ink inline-flex items-center hover:bg-surface-soft transition-colors">
+            <a href="{{ route('orders.unpaid') }}" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-ink text-sm font-medium text-ink inline-flex items-center whitespace-nowrap shrink-0 hover:bg-surface-soft transition-colors">
                 Monitor Unpaid Payments
             </a>
         </div>
@@ -70,31 +70,31 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
-                        <th class="px-5 py-3.5">Order No</th>
-                        <th class="px-5 py-3.5">Customer</th>
-                        <th class="px-5 py-3.5">Total</th>
-                        <th class="px-5 py-3.5">Payment</th>
-                        <th class="px-5 py-3.5">Fulfillment</th>
-                        <th class="px-5 py-3.5 text-right">Actions</th>
+                        <th class="px-3.5 py-3">Order No</th>
+                        <th class="px-3.5 py-3">Customer</th>
+                        <th class="px-3.5 py-3">Total</th>
+                        <th class="px-3.5 py-3">Payment</th>
+                        <th class="px-3.5 py-3">Fulfillment</th>
+                        <th class="px-3.5 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($orders as $order)
                         <tr class="hover:bg-surface-soft/50 transition-colors">
-                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">
+                            <td class="px-3.5 py-3 font-semibold text-ink tabular-nums whitespace-nowrap">
                                 <button type="button"
                                         wire:click="openDetailDrawer({{ $order->id }})"
-                                        class="text-left font-semibold text-primary dark:text-emerald-400 hover:underline underline-offset-4">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center text-left font-semibold text-primary dark:text-emerald-400 hover:underline underline-offset-4">
                                     {{ $order->order_no }}
                                 </button>
                                 <p class="text-xs font-normal text-muted">{{ $order->created_at->timezone('Asia/Kuala_Lumpur')->format('d M Y H:i') }} MYT</p>
                             </td>
-                            <td class="px-5 py-3.5">
+                            <td class="px-3.5 py-3">
                                 <p class="font-medium text-ink">{{ $order->user->name }}</p>
                                 <p class="text-xs text-muted">{{ $order->user->email }}</p>
                             </td>
-                            <td class="px-5 py-3.5 font-bold text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $order->total_amount, 2) }}</td>
-                            <td class="px-5 py-3.5 text-xs">
+                            <td class="px-3.5 py-3 font-bold text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $order->total_amount, 2) }}</td>
+                            <td class="px-3.5 py-3 text-xs">
                                 @php
                                     $isCodPayOnDelivery = $order->payment_method === 'cod'
                                         && $order->payment_status === 'unpaid'
@@ -111,7 +111,7 @@
                                     {{ $isCodPayOnDelivery ? 'COD · Pay on delivery' : strtoupper($order->payment_method) . ' · ' . ucfirst($order->payment_status) }}
                                 </span>
                             </td>
-                            <td class="px-5 py-3.5">
+                            <td class="px-3.5 py-3">
                                 @php
                                     $statusTone = match ($order->order_status) {
                                         'confirmed', 'processing', 'dispatched', 'delivered' => 'emerald',
@@ -128,7 +128,7 @@
                                         <button type="button"
                                                 wire:click="promptFulfillmentStep({{ $order->id }}, '{{ $nextStep['status'] }}')"
                                                 wire:loading.attr="disabled"
-                                                class="px-2.5 py-1 rounded border border-primary/40 bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-primary dark:text-emerald-300 hover:border-primary transition-colors whitespace-nowrap">
+                                                class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1 rounded border border-primary/40 bg-emerald-50/70 dark:bg-emerald-950/40 text-xs font-semibold text-primary dark:text-emerald-300 hover:border-primary transition-colors whitespace-nowrap">
                                             {{ $nextStep['label'] }}
                                         </button>
                                     @endif
@@ -139,30 +139,25 @@
                                     @enderror
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
-                                <button type="button"
-                                        wire:click="openDetailDrawer({{ $order->id }})"
-                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-hairline hover:border-ink text-xs font-semibold text-ink hover:bg-surface-soft transition-colors">
-                                    Details
-                                </button>
+                            <td class="px-3.5 py-3 text-right space-x-1.5 whitespace-nowrap">
                                 @if ($order->canDownloadReceipt(auth()->user()))
-                                    <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                    <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                         Receipt PDF
                                     </a>
                                 @else
-                                    <span class="inline-block px-2.5 py-1 text-xs text-muted">No receipt</span>
+                                    <span class="inline-block px-2 py-1 text-xs text-muted">No receipt</span>
                                 @endif
                                 @if ($order->payment_method === 'cod' && $order->payment_status === 'unpaid' && ! in_array($order->order_status, ['expired', 'cancelled'], true))
                                     <button type="button"
                                             wire:click="markCodPaid({{ $order->id }})"
                                             wire:confirm="Confirm COD payment received for {{ $order->order_no }}?"
                                             wire:loading.attr="disabled"
-                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-emerald-700 dark:border-emerald-500 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1 rounded border border-emerald-700 dark:border-emerald-500 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">
                                         Mark COD Paid
                                     </button>
                                 @endif
                                 @if ($order->payment_status === 'paid' && auth()->user()?->isAdmin())
-                                    <button type="button" wire:click="openRefundModal({{ $order->id }})" class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-error text-error text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                                    <button type="button" wire:click="openRefundModal({{ $order->id }})" class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1 rounded border border-error text-error text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
                                         Refund
                                     </button>
                                 @endif
@@ -194,7 +189,7 @@
                 ? $detailOrder->order_status
                 : 'confirmed';
         @endphp
-        <div class="fixed inset-0 z-40 flex justify-end bg-slate-950/45 backdrop-blur-[2px]"
+        <div class="fixed inset-0 z-50 flex justify-end bg-slate-950/45 backdrop-blur-[2px]"
              role="dialog" aria-modal="true" aria-labelledby="order-detail-title"
              x-data
              x-trap.noscroll="true"
@@ -406,7 +401,7 @@
     @endif
 
     @if ($confirmOrder)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
+        <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
              role="dialog" aria-modal="true" aria-labelledby="confirm-fulfillment-title"
              x-data
              x-trap.noscroll="true"
@@ -418,7 +413,7 @@
                         <h3 id="confirm-fulfillment-title" class="text-lg font-semibold text-ink">Confirm Fulfillment Update</h3>
                         <p class="text-xs text-muted mt-0.5 tabular-nums">{{ $confirmOrder->order_no }} &middot; {{ $confirmOrder->user->name }}</p>
                     </div>
-                    <button type="button" wire:click="cancelFulfillmentPrompt" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close confirmation modal">
+                    <button type="button" wire:click="cancelFulfillmentPrompt" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close confirmation modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -452,7 +447,7 @@
     @endif
 
     @if ($showRefundModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
+        <div class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
              role="dialog" aria-modal="true" aria-labelledby="refund-modal-title"
              x-data="{ modalVisible: false }"
              x-init="$nextTick(() => modalVisible = true)"
@@ -491,7 +486,7 @@
                             </div>
                         @endif
                     </div>
-                    <button type="button" wire:click="$set('showRefundModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                    <button type="button" wire:click="$set('showRefundModal', false)" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>

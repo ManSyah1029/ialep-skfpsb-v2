@@ -87,6 +87,11 @@ class AuditLogViewer extends Component
         $this->expandedLogId = $this->expandedLogId === $logId ? null : $logId;
     }
 
+    public function closeDetailModal(): void
+    {
+        $this->expandedLogId = null;
+    }
+
     /**
      * Build a structured, human-readable side-by-side diff for old_values and new_values.
      *
@@ -106,8 +111,8 @@ class AuditLogViewer extends Component
             $hasOld = array_key_exists($key, $old);
             $hasNew = array_key_exists($key, $new);
 
-            $oldFormatted = $hasOld ? $this->stringifyValue($old[$key]) : '—';
-            $newFormatted = $hasNew ? $this->stringifyValue($new[$key]) : '—';
+            $oldFormatted = $hasOld ? $this->stringifyValue($old[$key]) : '';
+            $newFormatted = $hasNew ? $this->stringifyValue($new[$key]) : '';
 
             if (! $hasOld && $hasNew) {
                 $state = 'added';
@@ -213,11 +218,16 @@ class AuditLogViewer extends Component
             ->mapWithKeys(fn (string $class) => [$class => class_basename($class)])
             ->sort();
 
+        $inspectedLog = $this->expandedLogId
+            ? AuditLog::query()->with('user:id,name,email,role')->find($this->expandedLogId)
+            : null;
+
         return view('livewire.admin.audit-log-viewer', [
             'logs' => $logs,
             'actions' => $actions,
             'models' => $models,
             'dateRangeInvalid' => $dateRangeInvalid,
+            'inspectedLog' => $inspectedLog,
         ]);
     }
 }

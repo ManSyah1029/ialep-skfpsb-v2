@@ -5,13 +5,13 @@
                 <h2 class="text-lg font-semibold text-ink">Products &amp; Warehouse Stock</h2>
                 <p class="text-sm text-muted">Manage commercial SKUs, farm feed items, low-stock thresholds, and stock movements.</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="flex flex-wrap gap-2 flex-shrink-0">
                 <button type="button" wire:click="$set('showCategoryModal', true)"
-                        class="h-10 px-4 rounded-lg border border-hairline hover:border-ink text-sm font-medium text-ink">
+                        class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline hover:border-ink text-sm font-medium text-ink whitespace-nowrap shrink-0">
                     + Category
                 </button>
                 <button type="button" wire:click="openCreateProduct"
-                        class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
+                        class="min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium whitespace-nowrap shrink-0">
                     + Add Product
                 </button>
             </div>
@@ -62,50 +62,53 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
-                        <th class="px-5 py-3.5">SKU / Product</th>
-                        <th class="px-5 py-3.5">Category</th>
-                        <th class="px-5 py-3.5">Price</th>
-                        <th class="px-5 py-3.5">On Hand / Reserved / Available</th>
-                        <th class="px-5 py-3.5">Status</th>
-                        <th class="px-5 py-3.5 text-right">Actions</th>
+                        <th class="px-3 py-3">SKU / Product</th>
+                        <th class="px-3 py-3">Category</th>
+                        <th class="px-3 py-3">Price</th>
+                        <th class="px-3 py-3">Stock (On Hand / Res / Avail)</th>
+                        <th class="px-3 py-3">Status</th>
+                        <th class="px-3 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($products as $p)
                         <tr class="hover:bg-surface-soft/50">
-                            <td class="px-5 py-3.5">
-                                <div class="flex items-center gap-3">
+                            <td class="px-3 py-3">
+                                <div class="flex items-center gap-2.5">
                                     @if ($p->image_url)
                                         <img src="{{ $p->image_url }}" alt="{{ $p->name }}" width="48" height="36" class="w-12 h-9 aspect-[4/3] rounded-md object-cover bg-[#F5F4F0] dark:bg-slate-800 border border-hairline flex-shrink-0">
                                     @endif
-                                    <div class="min-w-[180px]">
+                                    <div class="min-w-0">
                                         <p class="font-semibold text-ink">{{ $p->name }}</p>
                                         <p class="text-xs text-muted tabular-nums whitespace-nowrap">{{ $p->sku }} @if($p->is_feed_item) &middot; <span class="font-semibold text-ink">Feed Item</span> @endif</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-5 py-3.5 text-body whitespace-nowrap">{{ $p->category->name }}</td>
-                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap font-medium text-ink">RM {{ number_format((float) $p->price, 2) }} / {{ $p->unit_of_measure }}</td>
-                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap text-xs">
+                            <td class="px-3 py-3 text-xs text-body">{{ $p->category->name }}</td>
+                            <td class="px-3 py-3 tabular-nums whitespace-nowrap">
+                                <p class="font-medium text-ink">RM {{ number_format((float) $p->price, 2) }}</p>
+                                <p class="text-xs text-muted">per {{ $p->unit_of_measure }}</p>
+                            </td>
+                            <td class="px-3 py-3 tabular-nums whitespace-nowrap text-xs">
                                 <span class="font-semibold text-ink">{{ number_format((float) $p->stock_quantity, 1) }}</span> /
                                 <span class="text-muted">{{ number_format((float) $p->reserved_quantity, 1) }}</span> /
                                 <span class="font-bold {{ $p->available_stock < 1 ? 'text-error' : ($p->isLowStock() ? 'text-danger dark:text-rose-400' : 'text-ink') }}">{{ number_format($p->available_stock, 1) }}</span>
                                 <p class="text-xs text-muted">Threshold: {{ number_format((float) $p->low_stock_threshold, 0) }}</p>
                             </td>
-                            <td class="px-5 py-3.5">
+                            <td class="px-3 py-3">
                                 @if ($p->isLowStock())
                                     <x-status-badge tone="crimson" class="py-1">{{ $p->available_stock < 1 ? 'Out of Stock' : 'Low Stock' }}</x-status-badge>
                                 @else
                                     <x-status-badge tone="emerald" class="py-1">Healthy</x-status-badge>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                            <td class="px-3 py-3 text-right space-x-1.5 whitespace-nowrap">
                                 <button type="button" wire:click="openStockModal({{ $p->id }})"
-                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink hover:bg-surface-soft transition-colors">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink hover:bg-surface-soft transition-colors">
                                     Restock / Adjust
                                 </button>
                                 <button type="button" wire:click="openEditProduct({{ $p->id }})"
-                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Edit
                                 </button>
                             </td>
@@ -128,20 +131,22 @@
         <div x-data
              x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showProductModal', false)"
-             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             @click.self="$wire.set('showProductModal', false)"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
              role="dialog"
              aria-modal="true"
              aria-labelledby="product-modal-title">
-            <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
-                <div class="flex items-center justify-between">
+            <div class="w-full max-w-2xl max-h-[90vh] bg-canvas border border-hairline rounded-[14px] shadow-xl flex flex-col overflow-hidden">
+                <div class="px-6 py-4 border-b border-hairline flex items-center justify-between gap-3 flex-shrink-0">
                     <h3 id="product-modal-title" class="text-lg font-semibold text-ink">{{ $editingProductId ? 'Edit Product' : 'Create Product' }}</h3>
-                    <button type="button" wire:click="$set('showProductModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                    <button type="button" wire:click="$set('showProductModal', false)" class="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
-                <form wire:submit="saveProduct" class="space-y-4">
+                <form wire:submit="saveProduct" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="prod-sku" class="block text-xs font-semibold text-ink mb-1">SKU</label>
@@ -264,9 +269,10 @@
                             <span>Active in Storefront</span>
                         </label>
                     </div>
-                    <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" wire:click="$set('showProductModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="saveProduct,image" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                    </div>
+                    <div class="px-6 py-4 border-t border-hairline bg-surface-soft flex items-center justify-end gap-2 flex-shrink-0">
+                        <button type="button" wire:click="$set('showProductModal', false)" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline bg-canvas text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveProduct,image" class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
                             <span wire:loading.remove wire:target="saveProduct">Save Product</span>
                             <span wire:loading wire:target="saveProduct">Saving...</span>
                         </button>
@@ -281,40 +287,43 @@
         <div x-data
              x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showStockModal', false)"
-             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             @click.self="$wire.set('showStockModal', false)"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
              role="dialog"
              aria-modal="true"
              aria-labelledby="stock-modal-title">
-            <div class="w-full max-w-md max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
-                <div class="flex items-center justify-between">
+            <div class="w-full max-w-md max-h-[90vh] bg-canvas border border-hairline rounded-[14px] shadow-xl flex flex-col overflow-hidden">
+                <div class="px-6 py-4 border-b border-hairline flex items-center justify-between gap-3 flex-shrink-0">
                     <h3 id="stock-modal-title" class="text-lg font-semibold text-ink">Stock Mutation: {{ $stockProductName }}</h3>
-                    <button type="button" wire:click="$set('showStockModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                    <button type="button" wire:click="$set('showStockModal', false)" class="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
-                <form wire:submit="applyStockChange" class="space-y-4">
-                    <div>
-                        <label for="stock-action" class="block text-xs font-semibold text-ink mb-1">Action</label>
-                        <select id="stock-action" wire:model="stockAction" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                            <option value="add">Stock In (+)</option>
-                            <option value="adjust">Manual Adjustment (+/-)</option>
-                        </select>
+                <form wire:submit="applyStockChange" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+                        <div>
+                            <label for="stock-action" class="block text-xs font-semibold text-ink mb-1">Action</label>
+                            <select id="stock-action" wire:model="stockAction" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                                <option value="add">Stock In (+)</option>
+                                <option value="adjust">Manual Adjustment (+/-)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="stock-delta" class="block text-xs font-semibold text-ink mb-1">Quantity</label>
+                            <input id="stock-delta" type="number" step="0.01" wire:model="stockDelta" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                            @error('stockDelta') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="stock-notes" class="block text-xs font-semibold text-ink mb-1">Notes</label>
+                            <input id="stock-notes" type="text" wire:model="stockNotes" placeholder="Reason or GRN reference..." class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                            @error('stockNotes') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        </div>
                     </div>
-                    <div>
-                        <label for="stock-delta" class="block text-xs font-semibold text-ink mb-1">Quantity</label>
-                        <input id="stock-delta" type="number" step="0.01" wire:model="stockDelta" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
-                        @error('stockDelta') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
-                    </div>
-                    <div>
-                        <label for="stock-notes" class="block text-xs font-semibold text-ink mb-1">Notes</label>
-                        <input id="stock-notes" type="text" wire:model="stockNotes" placeholder="Reason or GRN reference..." class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                        @error('stockNotes') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
-                    </div>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" wire:click="$set('showStockModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="applyStockChange" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                    <div class="px-6 py-4 border-t border-hairline bg-surface-soft flex items-center justify-end gap-2 flex-shrink-0">
+                        <button type="button" wire:click="$set('showStockModal', false)" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline bg-canvas text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="applyStockChange" class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
                             <span wire:loading.remove wire:target="applyStockChange">Apply Stock</span>
                             <span wire:loading wire:target="applyStockChange">Applying...</span>
                         </button>
@@ -329,32 +338,35 @@
         <div x-data
              x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showCategoryModal', false)"
-             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             @click.self="$wire.set('showCategoryModal', false)"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
              role="dialog"
              aria-modal="true"
              aria-labelledby="category-modal-title">
-            <div class="w-full max-w-md max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
-                <div class="flex items-center justify-between">
+            <div class="w-full max-w-md max-h-[90vh] bg-canvas border border-hairline rounded-[14px] shadow-xl flex flex-col overflow-hidden">
+                <div class="px-6 py-4 border-b border-hairline flex items-center justify-between gap-3 flex-shrink-0">
                     <h3 id="category-modal-title" class="text-lg font-semibold text-ink">New Product Category</h3>
-                    <button type="button" wire:click="$set('showCategoryModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                    <button type="button" wire:click="$set('showCategoryModal', false)" class="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
-                <form wire:submit="saveCategory" class="space-y-4">
-                    <div>
-                        <label for="cat-name" class="block text-xs font-semibold text-ink mb-1">Category Name</label>
-                        <input id="cat-name" type="text" wire:model="catName" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                        @error('catName') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                <form wire:submit="saveCategory" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+                        <div>
+                            <label for="cat-name" class="block text-xs font-semibold text-ink mb-1">Category Name</label>
+                            <input id="cat-name" type="text" wire:model="catName" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                            @error('catName') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="cat-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
+                            <input id="cat-desc" type="text" wire:model="catDescription" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                        </div>
                     </div>
-                    <div>
-                        <label for="cat-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
-                        <input id="cat-desc" type="text" wire:model="catDescription" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                    </div>
-                    <div class="flex justify-end gap-2">
-                        <button type="button" wire:click="$set('showCategoryModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="saveCategory" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                    <div class="px-6 py-4 border-t border-hairline bg-surface-soft flex items-center justify-end gap-2 flex-shrink-0">
+                        <button type="button" wire:click="$set('showCategoryModal', false)" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline bg-canvas text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveCategory" class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
                             <span wire:loading.remove wire:target="saveCategory">Create</span>
                             <span wire:loading wire:target="saveCategory">Creating...</span>
                         </button>

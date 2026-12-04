@@ -7,7 +7,7 @@
                 <p class="text-sm text-muted">Manage CTV, Cattle Receival Forms, and SIV with 4-tier digital endorsement and record locking.</p>
             </div>
             <button type="button" wire:click="openCreateModal"
-                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98]">
+                    class="inline-flex items-center justify-center gap-2 min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium whitespace-nowrap shrink-0 motion-safe:transition-all duration-150 active:scale-[0.98]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
                 </svg>
@@ -39,7 +39,9 @@
                     'SIV' => 'SIV (Sales Issue)',
                 ] as $tabKey => $tabLabel)
                     <button type="button"
+                            id="voucher-tab-{{ $tabKey === '' ? 'all' : strtolower($tabKey) }}"
                             role="tab"
+                            aria-controls="vouchers-tabpanel"
                             aria-selected="{{ $typeTab === $tabKey ? 'true' : 'false' }}"
                             wire:click="$set('typeTab', '{{ $tabKey }}')"
                             class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ $typeTab === $tabKey ? 'bg-canvas text-ink border border-hairline' : 'text-muted hover:text-ink' }}">
@@ -75,7 +77,10 @@
     </div>
 
     <!-- Vouchers Table -->
-    <div wire:loading.class="opacity-60 pointer-events-none"
+    <div id="vouchers-tabpanel"
+         role="tabpanel"
+         aria-labelledby="voucher-tab-{{ $typeTab === '' ? 'all' : strtolower($typeTab) }}"
+         wire:loading.class="opacity-60 pointer-events-none"
          wire:target="typeTab,search,statusFilter,clearFilters,gotoPage,previousPage,nextPage"
          class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
@@ -158,8 +163,8 @@
 
     <!-- Create Voucher Modal -->
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="voucher-modal-title"
-             x-data="{ step: $wire.entangle('step'), modalVisible: false }"
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true" aria-labelledby="voucher-modal-title"
+             x-data="{ step: $wire.entangle('step').live, modalVisible: false }"
              x-init="$nextTick(() => modalVisible = true)"
              x-show="modalVisible"
              x-transition:enter="transition ease-out duration-150"
@@ -169,7 +174,8 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              x-trap.noscroll="true"
-             @keydown.escape.window="$wire.set('showModal', false)">
+             @keydown.escape.window="$wire.set('showModal', false)"
+             @click.self="$wire.set('showModal', false)">
             <div x-show="modalVisible"
                  x-transition:enter="transition ease-out duration-150"
                  x-transition:enter-start="opacity-0 scale-95 translate-y-1"
@@ -177,14 +183,14 @@
                  x-transition:leave="transition ease-in duration-100"
                  x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                  x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                 class="w-full max-w-3xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-8">
+                 class="w-full max-w-3xl max-h-[90vh] bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 overflow-y-auto">
                 <div class="flex items-center justify-between">
                     <div>
                         <h3 id="voucher-modal-title" class="text-lg font-semibold text-ink">Issue Digital Voucher</h3>
                         <p class="text-xs text-muted mt-0.5">Step <span x-text="step"></span> of 2 &middot; <span x-text="step === 1 ? 'Route & Transport' : 'Cattle Manifest & Weights'"></span></p>
                     </div>
-                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button type="button" wire:click="$set('showModal', false)" class="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
@@ -211,8 +217,13 @@
                 @endif
 
                 @if ($errors->any())
+                    @php
+                        $hasStep1Error = $errors->hasAny(['voucher_type', 'source_unit_id', 'destination_unit_id', 'external_party_name', 'external_party_contact', 'dispatch_at', 'vehicle_plate', 'driver_name', 'driver_phone']);
+                    @endphp
                     <div role="alert" class="px-3.5 py-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs font-medium text-red-700 dark:text-red-300">
-                        Please review the highlighted fields across Step 1 and Step 2 before issuing the voucher.
+                        {{ $hasStep1Error
+                            ? 'Please review the highlighted Step 1 Route & Transport fields before continuing.'
+                            : 'Please review the highlighted Step 2 Cattle Manifest fields before issuing the voucher.' }}
                     </div>
                 @endif
 

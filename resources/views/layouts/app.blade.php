@@ -43,9 +43,9 @@
                @keydown.escape.window="sidebarOpen = false"
                :class="[
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
-                    sidebarCollapsed ? 'lg:w-20' : 'lg:w-68'
+                    sidebarCollapsed ? 'lg:w-20' : 'lg:w-60'
                 ]"
-               class="fixed inset-y-0 left-0 z-50 w-68 bg-canvas border-r border-hairline flex flex-col transition-all duration-200 ease-in-out lg:static">
+               class="fixed inset-y-0 left-0 z-50 lg:z-20 w-64 bg-canvas border-r border-hairline flex flex-col transition-all duration-200 ease-in-out lg:static">
 
             <!-- Brand Header -->
             <div :class="sidebarCollapsed ? 'lg:px-2 lg:justify-center' : 'px-4 justify-between'"

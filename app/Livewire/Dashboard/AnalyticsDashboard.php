@@ -47,19 +47,20 @@ class AnalyticsDashboard extends Component
             ->values();
 
         // Chart 2: Monthly Revenue vs Order Count (last 6 months)
-        $sixMonthsStart = now()->subMonths(5)->startOfMonth();
+        $sixMonthsStart = now()->startOfMonth()->subMonths(5);
+        $effectiveDateExpr = 'COALESCE(paid_at, created_at)';
         $monthExpr = DB::getDriverName() === 'sqlite'
-            ? "strftime('%Y-%m', created_at)"
-            : "DATE_FORMAT(created_at, '%Y-%m')";
+            ? "strftime('%Y-%m', {$effectiveDateExpr})"
+            : "DATE_FORMAT({$effectiveDateExpr}, '%Y-%m')";
         $monthlyAgg = Order::query()
             ->selectRaw("{$monthExpr} as ym, COUNT(*) as orders_count, SUM(CASE WHEN payment_status = 'paid' THEN total_amount ELSE 0 END) as paid_revenue")
-            ->where('created_at', '>=', $sixMonthsStart)
+            ->whereRaw("{$effectiveDateExpr} >= ?", [$sixMonthsStart->format('Y-m-d H:i:s')])
             ->groupByRaw($monthExpr)
             ->get()
             ->keyBy('ym');
 
         $monthlySeries = collect(range(5, 0))->map(function (int $monthsAgo) use ($monthlyAgg) {
-            $date = now()->subMonths($monthsAgo);
+            $date = now()->startOfMonth()->subMonths($monthsAgo);
             $row = $monthlyAgg->get($date->format('Y-m'));
 
             return [

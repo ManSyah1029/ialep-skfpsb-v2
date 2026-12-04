@@ -9,14 +9,14 @@
             </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('inventory.feeding') }}" class="min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium inline-flex items-center motion-safe:transition-all duration-150 active:scale-[0.98]">
+        <div class="flex flex-wrap items-center gap-2 flex-shrink-0">
+            <a href="{{ route('inventory.feeding') }}" class="min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium inline-flex items-center whitespace-nowrap shrink-0 motion-safe:transition-all duration-150 active:scale-[0.98]">
                 + Log Daily Feed
             </a>
-            <a href="{{ route('logistics.vouchers') }}" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline hover:border-ink text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft motion-safe:transition-all duration-150 active:scale-[0.98]">
+            <a href="{{ route('logistics.vouchers') }}" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline hover:border-ink text-ink text-sm font-medium inline-flex items-center whitespace-nowrap shrink-0 hover:bg-surface-soft motion-safe:transition-all duration-150 active:scale-[0.98]">
                 CTV / SIV Hub
             </a>
-            <a href="{{ route('reports.index') }}" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline hover:border-ink text-ink text-sm font-medium inline-flex items-center hover:bg-surface-soft motion-safe:transition-all duration-150 active:scale-[0.98]">
+            <a href="{{ route('reports.index') }}" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline hover:border-ink text-ink text-sm font-medium inline-flex items-center whitespace-nowrap shrink-0 hover:bg-surface-soft motion-safe:transition-all duration-150 active:scale-[0.98]">
                 Export Reports
             </a>
         </div>
@@ -28,52 +28,52 @@
             <h3 id="kpi-attention-heading" class="text-xs font-bold uppercase tracking-wider text-muted">Requires Attention</h3>
             <span class="text-xs text-muted">Live triage queues</span>
         </div>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <a href="{{ route('inventory.products') }}"
-               class="block bg-canvas border {{ $lowStockCount > 0 ? 'border-red-300 dark:border-red-800/70' : 'border-hairline' }} rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border {{ $lowStockCount > 0 ? 'border-red-300 dark:border-red-800/70' : 'border-hairline' }} rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs font-semibold text-ink">Low-Stock Alerts</p>
                     <x-status-badge :tone="$lowStockCount > 0 ? 'crimson' : 'neutral'">
                         {{ $lowStockCount > 0 ? 'Alert' : 'OK' }}
                     </x-status-badge>
                 </div>
-                <p class="mt-1.5 text-2xl font-bold {{ $lowStockCount > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($lowStockCount) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold {{ $lowStockCount > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($lowStockCount) }}</p>
                 <p class="mt-1 text-xs font-medium text-primary dark:text-emerald-400 underline">Check stock</p>
             </a>
 
             <a href="{{ route('orders.unpaid') }}"
-               class="block bg-canvas border {{ $unpaidOrdersCount > 0 ? 'border-amber-300 dark:border-amber-700/70' : 'border-hairline' }} rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border {{ $unpaidOrdersCount > 0 ? 'border-amber-300 dark:border-amber-700/70' : 'border-hairline' }} rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs font-semibold text-ink">Unpaid Orders</p>
                     <x-status-badge :tone="$unpaidOrdersCount > 0 ? 'amber' : 'neutral'">
                         {{ $unpaidOrdersCount > 0 ? 'Queue' : 'Clear' }}
                     </x-status-badge>
                 </div>
-                <p class="mt-1.5 text-2xl font-bold {{ $unpaidOrdersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($unpaidOrdersCount) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold {{ $unpaidOrdersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($unpaidOrdersCount) }}</p>
                 <p class="mt-1 text-xs font-medium text-primary dark:text-emerald-400 underline">Monitor unpaid</p>
             </a>
 
             <a href="{{ route('logistics.vouchers') }}"
-               class="block bg-canvas border {{ $pendingVouchersCount > 0 ? 'border-amber-300 dark:border-amber-700/70' : 'border-hairline' }} rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border {{ $pendingVouchersCount > 0 ? 'border-amber-300 dark:border-amber-700/70' : 'border-hairline' }} rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs font-semibold text-ink">Pending Vouchers</p>
                     <x-status-badge :tone="$pendingVouchersCount > 0 ? 'amber' : 'neutral'">
                         {{ $pendingVouchersCount > 0 ? 'Workflow' : 'Locked' }}
                     </x-status-badge>
                 </div>
-                <p class="mt-1.5 text-2xl font-bold {{ $pendingVouchersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($pendingVouchersCount) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold {{ $pendingVouchersCount > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($pendingVouchersCount) }}</p>
                 <p class="mt-1 text-xs font-medium text-primary dark:text-emerald-400 underline">Review queue</p>
             </a>
 
             <a href="{{ route('livestock.mortality') }}"
-               class="block bg-canvas border {{ $mortalitiesThisMonth > 0 ? 'border-red-300 dark:border-red-800/70' : 'border-hairline' }} rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border {{ $mortalitiesThisMonth > 0 ? 'border-red-300 dark:border-red-800/70' : 'border-hairline' }} rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <div class="flex items-center justify-between gap-2">
                     <p class="text-xs font-semibold text-ink">Mortalities (Month)</p>
                     <x-status-badge :tone="$mortalitiesThisMonth > 0 ? 'crimson' : 'neutral'">
                         {{ $mortalitiesThisMonth > 0 ? 'LMC' : 'None' }}
                     </x-status-badge>
                 </div>
-                <p class="mt-1.5 text-2xl font-bold {{ $mortalitiesThisMonth > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($mortalitiesThisMonth) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold {{ $mortalitiesThisMonth > 0 ? 'text-danger dark:text-rose-400' : 'text-ink' }} tabular-nums whitespace-nowrap">{{ number_format($mortalitiesThisMonth) }}</p>
                 <p class="mt-1 text-xs font-medium text-primary dark:text-emerald-400 underline">Inspect LMC</p>
             </a>
         </div>
@@ -82,29 +82,29 @@
     <!-- Passive Operations Overview -->
     <section aria-labelledby="kpi-overview-heading" class="space-y-3">
         <h3 id="kpi-overview-heading" class="px-1 text-xs font-bold uppercase tracking-wider text-muted">Operations Overview</h3>
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <a href="{{ route('livestock.cattle') }}"
-               class="block bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border border-hairline rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <p class="text-xs font-medium text-muted">Active Cattle</p>
-                <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums whitespace-nowrap">{{ number_format($activeCattleCount) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap">{{ number_format($activeCattleCount) }}</p>
                 <p class="mt-1 text-xs text-muted">Across all operating units</p>
             </a>
             <a href="{{ route('orders.index') }}"
-               class="block bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border border-hairline rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <p class="text-xs font-medium text-muted">Paid Revenue</p>
-                <p class="mt-1.5 text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">RM {{ number_format($paidRevenue, 2) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold text-emerald-700 dark:text-emerald-400 tabular-nums whitespace-nowrap">RM {{ number_format($paidRevenue, 2) }}</p>
                 <p class="mt-1 text-xs text-muted">Settled Stripe &amp; COD orders</p>
             </a>
             <a href="{{ route('livestock.calving') }}"
-               class="block bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border border-hairline rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <p class="text-xs font-medium text-muted">Calvings (Month)</p>
-                <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums whitespace-nowrap">{{ number_format($calvingsThisMonth) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap">{{ number_format($calvingsThisMonth) }}</p>
                 <p class="mt-1 text-xs text-muted">LCC registered this month</p>
             </a>
             <a href="{{ route('inventory.feeding') }}"
-               class="block bg-canvas border border-hairline rounded-[14px] px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
+               class="block bg-canvas border border-hairline rounded-[14px] px-3.5 sm:px-5 py-4 motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
                 <p class="text-xs font-medium text-muted">Farm Feed Consumed</p>
-                <p class="mt-1.5 text-2xl font-bold text-ink tabular-nums whitespace-nowrap">{{ number_format($feedConsumedThisMonth, 1) }}</p>
+                <p class="mt-1.5 text-lg sm:text-2xl font-bold text-ink tabular-nums whitespace-nowrap">{{ number_format($feedConsumedThisMonth, 1) }}</p>
                 <p class="mt-1 text-xs text-muted">Units fed this month</p>
             </a>
         </div>

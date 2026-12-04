@@ -20,6 +20,7 @@ use App\Models\User;
 use App\Services\InventoryService;
 use App\Services\OrderService;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\DB;
 
 class DatabaseSeeder extends Seeder
 {
@@ -342,60 +343,84 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // 12. 12 Sample Orders across the past 6 months for Dashboard Charts
-        $orderService = app(OrderService::class);
-        $placeHistoricalPaidStripe = function (array $cartRows, int $monthsAgo, string $pi) use ($customer, $customerAddr, $orderService) {
-            foreach ($cartRows as [$prod, $qty]) {
-                CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $prod->id, 'quantity' => $qty]);
-            }
-            $order = $orderService->placeStripeOrder($customer, $customerAddr)['order'];
-            $orderService->completeStripeOrder($order, $pi);
-            $ts = now()->subMonths($monthsAgo)->startOfMonth()->addDays(10);
-            $order->timestamps = false;
-            $order->update(['created_at' => $ts, 'updated_at' => $ts, 'paid_at' => $ts, 'order_status' => 'delivered']);
-            return $order;
-        };
+        $previousStripeSecret = config('services.stripe.secret');
+        config(['services.stripe.secret' => null]);
 
-        $placeHistoricalPaidStripe([[$fert1, 10], [$pkc, 5]], 5, 'pi_demo_m5');
-        $placeHistoricalPaidStripe([[$palm1, 6], [$beef1, 8]], 4, 'pi_demo_m4');
-        $placeHistoricalPaidStripe([[$silage, 12], [$fert2, 6]], 3, 'pi_demo_m3');
-        $placeHistoricalPaidStripe([[$pkc, 15], [$beef3, 10]], 2, 'pi_demo_m2');
-        $placeHistoricalPaidStripe([[$fert3, 14], [$palm2, 10]], 1, 'pi_demo_m1');
-        $placeHistoricalPaidStripe([[$pkc, 8], [$beef1, 6]], 0, 'pi_demo_m0');
+        try {
+            $orderService = app(OrderService::class);
+            $placeHistoricalPaidStripe = function (array $cartRows, int $monthsAgo, string $pi) use ($customer, $customerAddr, $orderService) {
+                foreach ($cartRows as [$prod, $qty]) {
+                    CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $prod->id, 'quantity' => $qty]);
+                }
+                $order = $orderService->placeStripeOrder($customer, $customerAddr)['order'];
+                $orderService->completeStripeOrder($order, $pi);
+                $ts = $monthsAgo === 0
+                    ? now()->subDays(2)
+                    : now()->startOfMonth()->subMonths($monthsAgo)->addDays(10);
+                $formattedTs = $ts->format('Y-m-d H:i:s');
+                DB::table('orders')->where('id', $order->id)->update([
+                    'order_status' => 'delivered',
+                    'paid_at' => $formattedTs,
+                    'created_at' => $formattedTs,
+                    'updated_at' => $formattedTs,
+                ]);
+                return $order->fresh();
+            };
 
-        // 2 Delivered & Paid COD orders (months -2 and -1)
-        foreach ([2 => [[$silage, 6]], 1 => [[$fert1, 8], [$beef3, 4]]] as $mAgo => $rows) {
-            foreach ($rows as [$prod, $qty]) {
-                CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $prod->id, 'quantity' => $qty]);
+            $placeHistoricalPaidStripe([[$fert1, 10], [$pkc, 5]], 5, 'pi_demo_m5');
+            $placeHistoricalPaidStripe([[$palm1, 6], [$beef1, 8]], 4, 'pi_demo_m4');
+            $placeHistoricalPaidStripe([[$silage, 12], [$fert2, 6]], 3, 'pi_demo_m3');
+            $placeHistoricalPaidStripe([[$pkc, 15], [$beef3, 10]], 2, 'pi_demo_m2');
+            $placeHistoricalPaidStripe([[$fert3, 14], [$palm2, 10]], 1, 'pi_demo_m1');
+            $placeHistoricalPaidStripe([[$pkc, 8], [$beef1, 6]], 0, 'pi_demo_m0');
+
+            // 2 Delivered & Paid COD orders (months -2 and -1)
+            foreach ([2 => [[$silage, 6]], 1 => [[$fert1, 8], [$beef3, 4]]] as $mAgo => $rows) {
+                foreach ($rows as [$prod, $qty]) {
+                    CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $prod->id, 'quantity' => $qty]);
+                }
+                $cod = $orderService->placeCodOrder($customer, $customerAddr);
+                $ts = now()->startOfMonth()->subMonths($mAgo)->addDays(18);
+                $formattedTs = $ts->format('Y-m-d H:i:s');
+                DB::table('orders')->where('id', $cod->id)->update([
+                    'order_status' => 'delivered',
+                    'payment_status' => 'paid',
+                    'paid_at' => $formattedTs,
+                    'created_at' => $formattedTs,
+                    'updated_at' => $formattedTs,
+                ]);
+                $cod->payment?->update(['status' => 'succeeded']);
             }
-            $cod = $orderService->placeCodOrder($customer, $customerAddr);
-            $ts = now()->subMonths($mAgo)->startOfMonth()->addDays(18);
-            $cod->timestamps = false;
-            $cod->update(['order_status' => 'delivered', 'payment_status' => 'paid', 'paid_at' => $ts, 'created_at' => $ts, 'updated_at' => $ts]);
-            $cod->payment?->update(['status' => 'succeeded']);
+
+            // 1 Refunded Stripe Order (month -1)
+            CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $palm1->id, 'quantity' => 3]);
+            $refunded = $orderService->placeStripeOrder($customer, $customerAddr)['order'];
+            $orderService->completeStripeOrder($refunded, 'pi_demo_refund');
+            $orderService->refundOrder($refunded, $admin, 'Customer requested cancellation before dispatch');
+            $tsRef = now()->startOfMonth()->subMonth()->addDays(22);
+            $formattedRefTs = $tsRef->format('Y-m-d H:i:s');
+            DB::table('orders')->where('id', $refunded->id)->update([
+                'paid_at' => $formattedRefTs,
+                'created_at' => $formattedRefTs,
+                'updated_at' => $formattedRefTs,
+            ]);
+
+            // 1 Confirmed COD Order (current month, unpaid)
+            CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $beef1->id, 'quantity' => 4]);
+            $orderService->placeCodOrder($customer, $customerAddr, null, 'Call before arrival.');
+
+            // 2 Unpaid Stripe Orders (near expiry)
+            CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $fert1->id, 'quantity' => 5]);
+            $u1 = $orderService->placeStripeOrder($customer, $customerAddr)['order'];
+            $u1->update(['reservation_expires_at' => now()->addMinutes(3)]);
+            CartItem::query()->where('user_id', $customer->id)->delete();
+
+            CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $pkc->id, 'quantity' => 4]);
+            $u2 = $orderService->placeStripeOrder($customer, $customerAddr, $sawit10)['order'];
+            $u2->update(['reservation_expires_at' => now()->addMinutes(4)]);
+            CartItem::query()->where('user_id', $customer->id)->delete();
+        } finally {
+            config(['services.stripe.secret' => $previousStripeSecret]);
         }
-
-        // 1 Refunded Stripe Order (month -1)
-        CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $palm1->id, 'quantity' => 3]);
-        $refunded = $orderService->placeStripeOrder($customer, $customerAddr)['order'];
-        $orderService->completeStripeOrder($refunded, 'pi_demo_refund');
-        $orderService->refundOrder($refunded, $admin, 'Customer requested cancellation before dispatch');
-        $tsRef = now()->subMonth()->startOfMonth()->addDays(22);
-        $refunded->timestamps = false;
-        $refunded->update(['created_at' => $tsRef, 'updated_at' => $tsRef]);
-
-        // 1 Confirmed COD Order (current month, unpaid)
-        CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $beef1->id, 'quantity' => 4]);
-        $orderService->placeCodOrder($customer, $customerAddr, null, 'Call before arrival.');
-
-        // 2 Unpaid Stripe Orders (near expiry)
-        CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $fert1->id, 'quantity' => 5]);
-        $u1 = $orderService->placeStripeOrder($customer, $customerAddr)['order'];
-        $u1->update(['reservation_expires_at' => now()->addMinutes(3)]);
-        CartItem::query()->where('user_id', $customer->id)->delete();
-
-        CartItem::query()->create(['user_id' => $customer->id, 'product_id' => $pkc->id, 'quantity' => 4]);
-        $u2 = $orderService->placeStripeOrder($customer, $customerAddr, $sawit10)['order'];
-        $u2->update(['reservation_expires_at' => now()->addMinutes(4)]);
-        CartItem::query()->where('user_id', $customer->id)->delete();
     }
 }

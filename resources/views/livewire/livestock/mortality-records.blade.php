@@ -6,7 +6,7 @@
                 <p class="text-sm text-muted">Recording mortality atomically marks the animal deceased and captures post-mortem organ inspection logs.</p>
             </div>
             <button type="button" wire:click="openCreateModal"
-                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98]">
+                    class="inline-flex items-center justify-center gap-2 min-h-[44px] sm:h-10 px-4 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium whitespace-nowrap shrink-0 motion-safe:transition-all duration-150 active:scale-[0.98]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
                 </svg>
@@ -126,7 +126,7 @@
     </div>
 
     @if ($showModal)
-        <div class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title"
+        <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]" role="dialog" aria-modal="true" aria-labelledby="lmc-modal-title"
              x-data="{ modalVisible: false }"
              x-init="$nextTick(() => modalVisible = true)"
              x-show="modalVisible"
@@ -137,7 +137,8 @@
              x-transition:leave-start="opacity-100"
              x-transition:leave-end="opacity-0"
              x-trap.noscroll="true"
-             @keydown.escape.window="$wire.set('showModal', false)">
+             @keydown.escape.window="$wire.set('showModal', false)"
+             @click.self="$wire.set('showModal', false)">
             <div x-show="modalVisible"
                  x-transition:enter="transition ease-out duration-150"
                  x-transition:enter-start="opacity-0 scale-95 translate-y-1"
@@ -145,17 +146,18 @@
                  x-transition:leave="transition ease-in duration-100"
                  x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                  x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                 class="w-full max-w-2xl bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5 my-auto max-h-[90vh] overflow-y-auto">
-                <div class="flex items-center justify-between">
+                 class="w-full max-w-2xl max-h-[90vh] bg-canvas border border-hairline rounded-[14px] shadow-xl flex flex-col overflow-hidden">
+                <div class="px-6 py-4 border-b border-hairline flex items-center justify-between gap-3 flex-shrink-0">
                     <h3 id="lmc-modal-title" class="text-lg font-semibold text-ink">Record Mortality &amp; Post-Mortem (LMC)</h3>
-                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <button type="button" wire:click="$set('showModal', false)" class="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
 
-                <form wire:submit="saveMortality" class="space-y-4">
+                <form wire:submit="saveMortality" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
                             <label for="lmc-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
@@ -268,20 +270,21 @@
                         </div>
                     @endif
 
-                    <div class="flex items-center justify-end gap-2 pt-2">
-                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                    </div>
+                    <div class="px-6 py-4 border-t border-hairline bg-surface-soft flex items-center justify-end gap-2 flex-shrink-0">
+                        <button type="button" wire:click="$set('showModal', false)" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline bg-canvas text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
                         @if (!$confirmMortality)
                             <button type="button" wire:click="prepareConfirmation" wire:loading.attr="disabled" wire:target="prepareConfirmation"
-                                    class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium transition-colors disabled:opacity-60">
+                                    class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-medium transition-colors disabled:opacity-60">
                                 <span wire:loading.remove wire:target="prepareConfirmation">Save LMC</span>
                                 <span wire:loading wire:target="prepareConfirmation">Validating...</span>
                             </button>
                         @else
-                            <button type="button" wire:click="$set('confirmMortality', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
+                            <button type="button" wire:click="$set('confirmMortality', false)" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline bg-canvas text-sm font-medium text-ink hover:bg-surface-soft">
                                 Back to Edit
                             </button>
                             <button type="submit" wire:loading.attr="disabled" wire:target="saveMortality"
-                                    class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-semibold transition-colors disabled:opacity-60">
+                                    class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-semibold transition-colors disabled:opacity-60">
                                 <span wire:loading.remove wire:target="saveMortality">Confirm &amp; Save LMC</span>
                                 <span wire:loading wire:target="saveMortality">Recording...</span>
                             </button>

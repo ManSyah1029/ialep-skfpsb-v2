@@ -36,8 +36,11 @@
                     get exceedsStock() {
                         return this.current !== null && this.qty > this.current.avail;
                     },
+                    get isAlreadyLowStock() {
+                        return this.current !== null && this.qty === 0 && this.current.avail <= this.current.threshold;
+                    },
                     get triggersLowStock() {
-                        return this.current !== null && !this.exceedsStock && this.remaining <= this.current.threshold;
+                        return this.current !== null && this.qty > 0 && !this.exceedsStock && this.remaining <= this.current.threshold;
                     }
                  }">
             <h2 class="text-lg font-semibold text-ink">Log Daily Herd Feed</h2>
@@ -99,7 +102,7 @@
                     <div class="flex justify-between gap-2 pt-1.5 border-t border-hairline-soft">
                         <span class="font-semibold text-ink">Projected Remaining</span>
                         <span class="font-bold tabular-nums"
-                              :class="exceedsStock ? 'text-red-700 dark:text-red-400' : (triggersLowStock ? 'text-amber-800 dark:text-amber-300' : 'text-emerald-700 dark:text-emerald-400')"
+                              :class="exceedsStock ? 'text-red-700 dark:text-red-400' : (triggersLowStock ? 'text-amber-800 dark:text-amber-300' : (isAlreadyLowStock ? 'text-amber-700 dark:text-amber-400' : 'text-emerald-700 dark:text-emerald-400'))"
                               x-text="current ? remaining.toFixed(1) + ' ' + current.uom : ''"></span>
                     </div>
                     <p x-show="exceedsStock" class="text-red-700 dark:text-red-400 font-medium pt-0.5">
@@ -108,6 +111,8 @@
                     <p x-show="triggersLowStock" class="text-amber-800 dark:text-amber-300 font-medium pt-0.5">
                         This deduction will trigger a low-stock alert.
                     </p>
+                    <p x-show="isAlreadyLowStock" class="text-muted pt-0.5"
+                       x-text="current ? 'Currently below threshold (' + current.avail.toFixed(1) + ' / ' + current.threshold.toFixed(1) + ' ' + current.uom + ').' : ''"></p>
                 </div>
 
                 <div class="grid grid-cols-2 gap-3">

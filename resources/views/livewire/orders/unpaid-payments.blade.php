@@ -8,7 +8,7 @@
         <button type="button" wire:click="runExpiryCleanup"
                 wire:loading.attr="disabled"
                 wire:target="runExpiryCleanup"
-                class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                class="min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium whitespace-nowrap shrink-0 disabled:opacity-60">
             <span wire:loading.remove wire:target="runExpiryCleanup">Run Expiry Cleanup / Release Stock</span>
             <span wire:loading wire:target="runExpiryCleanup">Releasing...</span>
         </button>
@@ -31,23 +31,23 @@
             <table class="w-full text-left border-collapse">
                 <thead>
                     <tr class="border-b border-hairline bg-surface-soft text-xs font-semibold text-muted uppercase tracking-wider">
-                        <th class="px-5 py-3.5">Order No</th>
-                        <th class="px-5 py-3.5">Customer</th>
-                        <th class="px-5 py-3.5">Method</th>
-                        <th class="px-5 py-3.5">Amount</th>
-                        <th class="px-5 py-3.5">Reservation Expiry</th>
-                        <th class="px-5 py-3.5">Status</th>
-                        <th class="px-5 py-3.5 text-right">Actions</th>
+                        <th class="px-3.5 py-3">Order No</th>
+                        <th class="px-3.5 py-3">Customer</th>
+                        <th class="px-3.5 py-3">Method</th>
+                        <th class="px-3.5 py-3">Amount</th>
+                        <th class="px-3.5 py-3">Reservation Expiry</th>
+                        <th class="px-3.5 py-3">Status</th>
+                        <th class="px-3.5 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($unpaidOrders as $order)
                         <tr class="hover:bg-surface-soft/50 transition-colors">
-                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">{{ $order->order_no }}</td>
-                            <td class="px-5 py-3.5 text-body">{{ $order->user->name }}</td>
-                            <td class="px-5 py-3.5 uppercase text-xs font-semibold text-ink">{{ $order->payment_method }}</td>
-                            <td class="px-5 py-3.5 font-bold text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $order->total_amount, 2) }}</td>
-                            <td class="px-5 py-3.5 text-xs tabular-nums">
+                            <td class="px-3.5 py-3 font-semibold text-ink tabular-nums whitespace-nowrap">{{ $order->order_no }}</td>
+                            <td class="px-3.5 py-3 text-body">{{ $order->user->name }}</td>
+                            <td class="px-3.5 py-3 uppercase text-xs font-semibold text-ink">{{ $order->payment_method }}</td>
+                            <td class="px-3.5 py-3 font-bold text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $order->total_amount, 2) }}</td>
+                            <td class="px-3.5 py-3 text-xs tabular-nums">
                                 @if ($order->payment_method === 'stripe' && $order->reservation_expires_at)
                                     <div x-data="{
                                             expiresAt: {{ $order->reservation_expires_at->timestamp }},
@@ -79,26 +79,26 @@
                                     <span class="text-muted">COD on delivery</span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5">
+                            <td class="px-3.5 py-3">
                                 <x-status-badge :tone="in_array($order->order_status, ['expired', 'cancelled'], true) ? 'crimson' : ($order->payment_method === 'cod' ? 'neutral' : 'amber')">
                                     {{ $order->payment_method === 'cod' ? 'Pay on Delivery' : ucwords(str_replace('_', ' ', $order->order_status)) }}
                                 </x-status-badge>
                             </td>
-                            <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
+                            <td class="px-3.5 py-3 text-right space-x-1.5 whitespace-nowrap">
                                 <a href="{{ route('orders.index', ['order' => $order->id]) }}"
-                                   class="inline-block px-3 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                   class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     View Order
                                 </a>
                                 @if ($order->payment_method === 'cod' && ! in_array($order->order_status, ['cancelled', 'expired'], true))
                                     <button type="button"
                                             wire:click="promptAction({{ $order->id }}, 'cod_paid')"
-                                            class="px-3 py-1 rounded border border-emerald-700 dark:border-emerald-500 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1 rounded border border-emerald-700 dark:border-emerald-500 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">
                                         Mark COD Paid
                                     </button>
                                 @elseif ($order->payment_method === 'stripe' && $order->reservation_expires_at && $order->reservation_expires_at->isPast())
                                     <button type="button"
                                             wire:click="promptAction({{ $order->id }}, 'release_hold')"
-                                            class="px-3 py-1 rounded border border-error text-error text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-2.5 py-1 rounded border border-error text-error text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
                                         Release Hold
                                     </button>
                                 @endif
@@ -135,7 +135,7 @@
                         </h3>
                         <p class="text-xs text-muted mt-0.5 tabular-nums">{{ $confirmActionOrder->order_no }} &middot; RM {{ number_format((float) $confirmActionOrder->total_amount, 2) }}</p>
                     </div>
-                    <button type="button" wire:click="cancelActionPrompt" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close confirmation modal">
+                    <button type="button" wire:click="cancelActionPrompt" class="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close confirmation modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>

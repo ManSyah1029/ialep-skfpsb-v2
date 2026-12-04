@@ -7,7 +7,7 @@
                 <p class="text-sm text-muted">Manage System Administrators, Farm Staff, and Commercial Customers.</p>
             </div>
             <button type="button" wire:click="openCreateModal"
-                    class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors">
+                    class="inline-flex items-center justify-center gap-2 min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium whitespace-nowrap shrink-0 transition-colors">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
                 </svg>
@@ -137,23 +137,25 @@
         <div x-data
              x-trap.noscroll="true"
              @keydown.escape.window="$wire.set('showModal', false)"
-             class="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             @click.self="$wire.set('showModal', false)"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px]"
              role="dialog"
              aria-modal="true"
              aria-labelledby="user-modal-title">
-            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-5">
-                <div class="flex items-center justify-between">
+            <div class="w-full max-w-lg max-h-[90vh] bg-canvas border border-hairline rounded-[14px] shadow-xl flex flex-col overflow-hidden">
+                <div class="px-6 py-4 border-b border-hairline flex items-center justify-between gap-3 flex-shrink-0">
                     <h3 id="user-modal-title" class="text-lg font-semibold text-ink">
                         {{ $editingUserId ? 'Edit User' : 'Create User' }}
                     </h3>
-                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                    <button type="button" wire:click="$set('showModal', false)" class="min-h-[44px] min-w-[44px] -mr-2 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
                     </button>
                 </div>
 
-                <form wire:submit="saveUser" class="space-y-4">
+                <form wire:submit="saveUser" class="flex flex-col flex-1 min-h-0 overflow-hidden">
+                    <div class="flex-1 overflow-y-auto px-6 py-5 space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="user-name" class="block text-xs font-semibold text-ink mb-1">Full name</label>
@@ -226,13 +228,14 @@
                     </label>
                     @error('is_active') <p role="alert" class="text-xs text-error">{{ $message }}</p> @enderror
 
-                    <div class="flex items-center justify-end gap-2 pt-2">
+                    </div>
+                    <div class="px-6 py-4 border-t border-hairline bg-surface-soft flex items-center justify-end gap-2 flex-shrink-0">
                         <button type="button" wire:click="$set('showModal', false)"
-                                class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
+                                class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline bg-canvas text-sm font-medium text-ink hover:bg-surface-soft">
                             Cancel
                         </button>
                         <button type="submit" wire:loading.attr="disabled" wire:target="saveUser"
-                                class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                                class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
                             <span wire:loading.remove wire:target="saveUser">{{ $editingUserId ? 'Update User' : 'Create User' }}</span>
                             <span wire:loading wire:target="saveUser">Saving...</span>
                         </button>
