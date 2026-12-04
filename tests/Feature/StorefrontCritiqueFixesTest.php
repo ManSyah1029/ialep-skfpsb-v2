@@ -114,7 +114,7 @@ class StorefrontCritiqueFixesTest extends TestCase
 
         $this->get(route('register', ['intended' => 'checkout']))
             ->assertOk()
-            ->assertSee('Create an account to complete checkout. Your shopping cart items are saved.');
+            ->assertSee('Create an account to continue to checkout.');
 
         $response = $this->post(route('register.store'), [
             'name' => 'Sabah Buyer',

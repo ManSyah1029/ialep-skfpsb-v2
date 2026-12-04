@@ -1,5 +1,5 @@
 <a href="{{ route('cart.index') }}"
-   class="relative p-2.5 rounded-full hover:bg-surface-soft dark:hover:bg-slate-800 transition-colors"
+   class="relative w-11 h-11 sm:w-10 sm:h-10 inline-flex items-center justify-center rounded-full hover:bg-surface-soft dark:hover:bg-slate-800 transition-colors"
    aria-label="Shopping cart">
     <svg class="w-5 h-5 text-ink dark:text-slate-100" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
         <circle cx="9" cy="21" r="1"/>

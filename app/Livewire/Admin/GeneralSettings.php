@@ -13,6 +13,8 @@ class GeneralSettings extends Component
     public string $company_name = '';
     public string $company_address = '';
     public string $company_phone = '';
+    public string $company_email = '';
+    public string $delivery_note = '';
     public int $default_low_stock_threshold = 50;
     public int $stock_reservation_minutes = 5;
 
@@ -20,7 +22,9 @@ class GeneralSettings extends Component
     {
         $this->company_name = (string) GeneralSetting::getValue('company_name', 'Sawit Kinabalu Farm Products Sdn. Bhd.');
         $this->company_address = (string) GeneralSetting::getValue('company_address', 'Kota Kinabalu, Sabah, Malaysia');
-        $this->company_phone = (string) GeneralSetting::getValue('company_phone', '+60 88-000 000');
+        $this->company_phone = GeneralSetting::supportPhone();
+        $this->company_email = GeneralSetting::supportEmail();
+        $this->delivery_note = (string) GeneralSetting::getValue('delivery_note', '');
         $this->default_low_stock_threshold = (int) GeneralSetting::getValue('default_low_stock_threshold', 50);
         $this->stock_reservation_minutes = (int) GeneralSetting::getValue('stock_reservation_minutes', 5);
     }
@@ -30,7 +34,9 @@ class GeneralSettings extends Component
         $validated = $this->validate([
             'company_name' => ['required', 'string', 'max:255'],
             'company_address' => ['required', 'string', 'max:500'],
-            'company_phone' => ['required', 'string', 'max:50'],
+            'company_phone' => ['nullable', 'string', 'max:50'],
+            'company_email' => ['nullable', 'email', 'max:255'],
+            'delivery_note' => ['nullable', 'string', 'max:200'],
             'default_low_stock_threshold' => ['required', 'integer', 'min:1', 'max:100000'],
             'stock_reservation_minutes' => ['required', 'integer', 'min:1', 'max:60'],
         ]);
@@ -38,7 +44,9 @@ class GeneralSettings extends Component
         $entries = [
             'company_name' => [$validated['company_name'], 'company', 'Registered company name'],
             'company_address' => [$validated['company_address'], 'company', 'Official company address'],
-            'company_phone' => [$validated['company_phone'], 'company', 'Primary contact phone'],
+            'company_phone' => [trim($validated['company_phone']), 'company', 'Primary contact phone'],
+            'company_email' => [trim($validated['company_email']), 'company', 'Customer support email'],
+            'delivery_note' => [trim($validated['delivery_note']), 'storefront', 'Delivery terms shown on product, cart, and checkout pages'],
             'default_low_stock_threshold' => [$validated['default_low_stock_threshold'], 'inventory', 'Default minimum stock threshold for low-stock alerts'],
             'stock_reservation_minutes' => [$validated['stock_reservation_minutes'], 'payment', 'Checkout stock reservation hold window in minutes'],
         ];

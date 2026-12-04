@@ -6,6 +6,7 @@ use App\Models\CartItem;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Url;
 use Livewire\Component;
@@ -15,6 +16,24 @@ use Livewire\WithPagination;
 class ProductCatalog extends Component
 {
     use WithPagination;
+
+    private const SEARCH_SYNONYMS = [
+        'baja' => ['fertilizer', 'fertilizers', 'compost', 'mulch', 'booster'],
+        'kompos' => ['compost', 'organic', 'fertilizer'],
+        'lembu' => ['beef', 'cattle', 'brisket', 'tenderloin', 'ribeye', 'steak'],
+        'daging' => ['beef', 'brisket', 'tenderloin', 'ribeye', 'steak'],
+        'makanan' => ['feed', 'forage', 'silage', 'pellet', 'pellets'],
+        'dedak' => ['feed', 'pellet', 'pellets', 'kernel'],
+        'rumput' => ['grass', 'napier', 'silage', 'forage'],
+        'sawit' => ['palm', 'kernel', 'efb', 'skfpsb'],
+        'garam' => ['salt', 'mineral', 'lick'],
+        'minyak' => ['oil', 'palm'],
+        'fertilizer' => ['fertilizer', 'fertilizers', 'compost', 'mulch'],
+        'fertilizers' => ['fertilizer', 'fertilizers', 'compost', 'mulch'],
+        'feed' => ['feed', 'silage', 'napier', 'pellet', 'pellets', 'forage'],
+        'pellet' => ['pellet', 'pellets'],
+        'pellets' => ['pellet', 'pellets'],
+    ];
 
     #[Url]
     public string $search = '';
@@ -62,27 +81,25 @@ class ProductCatalog extends Component
         $this->resetPage();
     }
 
+    public function selectCategoryShortcut(string $slug): void
+    {
+        $this->category = $slug;
+        $this->search = '';
+        $this->inStockOnly = false;
+        $this->resetPage();
+    }
+
     public function addToCart(int $productId, ?int $qty = null): void
     {
         $product = Product::query()->where('is_active', true)->findOrFail($productId);
         $requestedQty = max(1, (int) ($qty ?? ($this->quantities[$productId] ?? 1)));
 
-        if ($product->available_stock < 1) {
-            $message = "{$product->name} is currently out of stock.";
-            session()->flash('error', $message);
-            $this->dispatch('catalog-toast', type: 'error', message: $message);
-            return;
-        }
+        $existing = CartItem::forCurrentActor()->where('product_id', $product->id)->first();
+        $inCart = (int) ($existing?->quantity ?? 0);
+        $newQty = $inCart + $requestedQty;
 
-        $query = CartItem::forCurrentActor()->where('product_id', $product->id);
-        $existing = $query->first();
-
-        $newQty = ($existing?->quantity ?? 0) + $requestedQty;
         if ($newQty > $product->available_stock) {
-            $available = number_format($product->available_stock, 0);
-            $message = "Only {$available} x {$product->unit_of_measure} available for {$product->name}.";
-            session()->flash('error', $message);
-            $this->dispatch('catalog-toast', type: 'error', message: $message);
+            $this->dispatch('catalog-toast', type: 'error', message: $product->stockLimitMessage($inCart));
             return;
         }
 
@@ -98,16 +115,52 @@ class ProductCatalog extends Component
         }
 
         $this->quantities[$productId] = 1;
-        $statusMessage = "Added {$requestedQty} x {$product->name} to your cart.";
         $this->dispatch('cart-updated');
-        $this->dispatch('catalog-toast', type: 'success', message: $statusMessage);
-        session()->flash('status', $statusMessage);
+        $this->dispatch('catalog-toast', type: 'success', message: "Added {$requestedQty} x {$product->name} to your cart.");
+    }
+
+    /**
+     * Build per-token alternative term groups with unit spacing normalization and Malay synonyms.
+     *
+     * @return array<int, array<int, string>>
+     */
+    private function extractSearchTokenGroups(string $raw): array
+    {
+        $normalized = Str::lower(trim($raw));
+        if ($normalized === '') {
+            return [];
+        }
+
+        // Normalize spaces between numbers and weight/volume units ("50 kg" -> "50kg")
+        $normalized = preg_replace('/(\d+(?:\.\d+)?)\s+(kg|g|l|ml|mt|t)\b/i', '$1$2', $normalized) ?? $normalized;
+        $tokens = preg_split('/\s+/u', $normalized, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+        $groups = [];
+        foreach ($tokens as $token) {
+            $variants = [$token];
+
+            if (preg_match('/^(\d+(?:\.\d+)?)(kg|g|l|ml|mt|t)$/i', $token, $matches)) {
+                $variants[] = $matches[1] . $matches[2];
+                $variants[] = $matches[1] . ' ' . $matches[2];
+            }
+
+            if (isset(self::SEARCH_SYNONYMS[$token])) {
+                foreach (self::SEARCH_SYNONYMS[$token] as $syn) {
+                    $variants[] = $syn;
+                }
+            }
+
+            $groups[] = array_values(array_unique($variants));
+        }
+
+        return $groups;
     }
 
     public function render()
     {
         $categories = ProductCategory::query()->where('is_active', true)->orderBy('name')->get();
         $cartQuantities = CartItem::forCurrentActor()->pluck('quantity', 'product_id')->all();
+        $tokenGroups = $this->extractSearchTokenGroups($this->search);
 
         $products = Product::query()
             ->with(['category', 'operatingUnit'])
@@ -115,19 +168,31 @@ class ProductCatalog extends Component
             ->when($this->category !== '', function ($q) {
                 $q->whereHas('category', fn ($c) => $c->where('slug', $this->category));
             })
-            ->when($this->search !== '', function ($q) {
-                $term = '%' . $this->search . '%';
-                $q->where(function ($sub) use ($term) {
-                    $sub->where('name', 'like', $term)
-                        ->orWhere('sku', 'like', $term)
-                        ->orWhere('description', 'like', $term);
-                });
+            ->when($tokenGroups !== [], function ($q) use ($tokenGroups) {
+                foreach ($tokenGroups as $variants) {
+                    $q->where(function ($tokenQuery) use ($variants) {
+                        foreach ($variants as $variant) {
+                            $like = '%' . $variant . '%';
+                            $tokenQuery
+                                ->orWhere('name', 'like', $like)
+                                ->orWhere('sku', 'like', $like)
+                                ->orWhere('description', 'like', $like)
+                                ->orWhere('unit_of_measure', 'like', $like)
+                                ->orWhereHas('category', fn ($catQ) => $catQ->where('name', 'like', $like));
+                        }
+                    });
+                }
             })
             ->when($this->inStockOnly, fn ($q) => $q->whereRaw('(stock_quantity - reserved_quantity) > 0'))
             ->when($this->sort === 'price_asc', fn ($q) => $q->orderBy('price')->orderBy('name'))
             ->when($this->sort === 'price_desc', fn ($q) => $q->orderByDesc('price')->orderBy('name'))
+            // Products without a known weight go last. "* 1.0" stops SQLite from dividing whole numbers.
+            ->when($this->sort === 'per_kg_asc', fn ($q) => $q
+                ->orderByRaw('CASE WHEN net_weight_kg > 0 THEN 0 ELSE 1 END')
+                ->orderByRaw('price * 1.0 / NULLIF(net_weight_kg, 0)')
+                ->orderBy('name'))
             ->when($this->sort === 'newest', fn ($q) => $q->orderByDesc('id'))
-            ->when(! in_array($this->sort, ['price_asc', 'price_desc', 'newest'], true), fn ($q) => $q->orderBy('name'))
+            ->when(! in_array($this->sort, ['price_asc', 'price_desc', 'per_kg_asc', 'newest'], true), fn ($q) => $q->orderBy('name'))
             ->paginate(12);
 
         return view('livewire.storefront.product-catalog', [

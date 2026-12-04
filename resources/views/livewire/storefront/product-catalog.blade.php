@@ -1,14 +1,14 @@
-<section class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-6">
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-5 sm:space-y-6">
     <!-- Hero & Pill Search -->
-    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
-        <div class="max-w-2xl space-y-3">
-            <h1 class="text-[28px] sm:text-[32px] font-bold tracking-tight text-ink leading-tight">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6">
+        <div class="max-w-2xl space-y-2 sm:space-y-3">
+            <h1 data-intro class="text-2xl sm:text-[32px] font-bold tracking-tight text-ink leading-tight text-balance">
                 SKFPSB Commercial Agro-Livestock Catalog
             </h1>
-            <p class="text-base text-body leading-relaxed max-w-[65ch]">
-                Direct estate distribution for animal feed, organic fertilizers, palm-based products, and halal-certified processed beef across Sabah.
+            <p data-intro class="text-sm sm:text-base text-body leading-relaxed max-w-[65ch]">
+                Direct estate distribution for animal feed, commercial fertilizers, palm-based products, and halal-certified processed beef across Sabah.
             </p>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-muted">
+            <div data-intro class="hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-muted">
                 <span class="inline-flex items-center gap-1.5 text-ink">
                     <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
                     Live Sabah Warehouse Stock
@@ -18,13 +18,13 @@
             </div>
         </div>
 
-        <div class="w-full lg:w-[420px] relative">
+        <div data-intro class="w-full lg:w-[420px] relative">
             <input type="search"
                    wire:model.live.debounce.300ms="search"
                    placeholder="Search feed, fertilizer, beef, or SKU..."
                    aria-label="Search commercial products"
-                   class="w-full h-14 pl-6 pr-14 rounded-full border border-hairline bg-surface-card text-sm text-ink placeholder:text-muted shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-            <span class="absolute right-2 top-2 w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center pointer-events-none" aria-hidden="true">
+                   class="w-full h-12 sm:h-14 pl-5 sm:pl-6 pr-14 rounded-full border border-hairline bg-surface-card text-sm text-ink placeholder:text-muted shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+            <span class="absolute right-1 sm:right-2 top-1 sm:top-2 w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center pointer-events-none" aria-hidden="true">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
                     <circle cx="11" cy="11" r="7"/>
                     <path stroke-linecap="round" d="m20 20-3.5-3.5"/>
@@ -33,15 +33,15 @@
         </div>
     </div>
 
-    <!-- Category Strip -->
-    <div class="flex flex-wrap items-center gap-2 border-b border-hairline pb-4" role="group" aria-label="Filter by product category">
+    <!-- Category Strip: one swipeable row on phones, so prices show without scrolling far -->
+    <div class="-mx-4 px-4 py-1 sm:mx-0 sm:px-0 sm:pt-0 sm:pb-4 flex sm:flex-wrap items-center gap-2 overflow-x-auto sm:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:border-b border-hairline" role="group" aria-label="Filter by product category">
         <button type="button" aria-pressed="{{ $category === '' ? 'true' : 'false' }}" wire:click="$set('category', '')"
-                class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-full text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98] {{ $category === '' ? 'bg-ink text-on-dark' : 'bg-surface-soft text-ink hover:bg-surface-strong border border-hairline' }}">
+                class="flex-shrink-0 min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-full text-sm font-medium motion-safe:transition duration-150 active:scale-[0.98] {{ $category === '' ? 'bg-ink text-on-dark' : 'bg-surface-soft text-ink hover:bg-surface-strong border border-hairline' }}">
             All Products
         </button>
         @foreach ($categories as $cat)
             <button type="button" aria-pressed="{{ $category === $cat->slug ? 'true' : 'false' }}" wire:click="$set('category', '{{ $cat->slug }}')"
-                    class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-full text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98] {{ $category === $cat->slug ? 'bg-ink text-on-dark' : 'bg-surface-soft text-ink hover:bg-surface-strong border border-hairline' }}">
+                    class="flex-shrink-0 min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-full text-sm font-medium motion-safe:transition duration-150 active:scale-[0.98] {{ $category === $cat->slug ? 'bg-ink text-on-dark' : 'bg-surface-soft text-ink hover:bg-surface-strong border border-hairline' }}">
                 {{ $cat->name }}
             </button>
         @endforeach
@@ -51,10 +51,10 @@
     @php
         $hasActiveFilters = $search !== '' || $category !== '' || $inStockOnly || $sort !== 'name_asc';
     @endphp
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div class="flex flex-wrap items-center gap-3">
-            <p class="text-sm text-muted tabular-nums">
-                Showing <span class="font-semibold text-ink">{{ $products->total() }}</span> {{ \Illuminate\Support\Str::plural('product', $products->total()) }}
+            <p class="text-sm text-muted tabular-nums" role="status">
+                <span class="font-semibold text-ink">{{ $products->total() }}</span> {{ \Illuminate\Support\Str::plural('product', $products->total()) }}
             </p>
             @if ($hasActiveFilters)
                 <button type="button" wire:click="clearFilters"
@@ -65,74 +65,67 @@
             @endif
         </div>
 
-        <div class="flex flex-wrap items-center gap-4">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             <label for="catalog-in-stock" class="min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 text-sm font-medium text-ink">
-                <input id="catalog-in-stock" type="checkbox" wire:model.live="inStockOnly" class="rounded border-hairline text-primary">
+                <input id="catalog-in-stock" type="checkbox" wire:model.live="inStockOnly" class="w-4 h-4 rounded border-hairline text-primary">
                 <span>In stock only</span>
             </label>
 
-            <div class="flex items-center gap-2">
-                <label for="catalog-sort" class="text-xs font-semibold text-muted uppercase tracking-wider">Sort</label>
-                <div class="relative">
-                    <select id="catalog-sort" wire:model.live="sort" aria-label="Sort products"
-                            class="select-clean appearance-none pl-3 pr-9 py-2 leading-5 rounded-lg border border-hairline bg-surface-card text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                        <option value="name_asc">Name (A-Z)</option>
-                        <option value="price_asc">Price: Low to High</option>
-                        <option value="price_desc">Price: High to Low</option>
-                        <option value="newest">Newest Arrivals</option>
-                    </select>
-                    <svg class="w-4 h-4 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
-                    </svg>
-                </div>
+            <div class="relative">
+                <select id="catalog-sort" wire:model.live="sort" aria-label="Sort products"
+                        class="select-clean appearance-none h-11 sm:h-10 pl-3 pr-9 leading-5 rounded-lg border border-hairline bg-surface-card text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                    <option value="name_asc">Name (A-Z)</option>
+                    <option value="price_asc">Price: Low to High</option>
+                    <option value="price_desc">Price: High to Low</option>
+                    <option value="per_kg_asc">Price per kg: Low to High</option>
+                    <option value="newest">Newest Arrivals</option>
+                </select>
+                <svg class="w-4 h-4 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                </svg>
             </div>
         </div>
     </div>
 
-    @if (session('status'))
-        <div role="status" aria-live="polite"
-             x-data="{ show: true }" x-show="show"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-1"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             class="px-4 py-3 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
-            <span class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                </svg>
-                <span>{{ session('status') }}</span>
-            </span>
-            <a href="{{ route('cart.index') }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4 flex-shrink-0">View Cart</a>
-        </div>
-    @endif
-
-    @if (session('error'))
-        <div role="alert"
-             x-data="{ show: true }" x-show="show"
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 -translate-y-1"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             class="px-4 py-3 rounded-[10px] bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
-            {{ session('error') }}
-        </div>
-    @endif
-
     <!-- Product Grid -->
-    <div x-auto-animate
-         wire:loading.class="opacity-60 pointer-events-none"
+    @php
+        $hasPhotos = $products->contains(fn ($product) => filled($product->image_path));
+    @endphp
+    <div wire:loading.class="opacity-60 pointer-events-none"
          wire:target="search,category,sort,inStockOnly,clearFilters,gotoPage,previousPage,nextPage"
          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 transition-opacity duration-150">
         @forelse ($products as $product)
             @php
                 $inCartQty = (int) ($cartQuantities[$product->id] ?? 0);
-                $maxAddable = max(1, (int) $product->available_stock);
+                $maxAddable = max(1, (int) floor($product->available_stock));
+                $cardUnit = trim((string) $product->unit_of_measure);
+                $cardUnitPlural = strtolower($cardUnit) === 'kg' ? 'kg' : ($cardUnit !== '' ? \Illuminate\Support\Str::plural($cardUnit, $maxAddable) : 'units');
             @endphp
             <article wire:key="product-{{ $product->id }}"
-                     x-data="{ qty: 1, maxStock: {{ $maxAddable }} }"
-                     class="group bg-surface-card border border-hairline rounded-[14px] overflow-hidden flex flex-col motion-safe:transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md hover:border-primary/40">
-                <a href="{{ route('catalog.show', $product->slug) }}" class="block border-b border-hairline-soft">
+                     x-data="{
+                         qty: 1,
+                         maxStock: {{ $maxAddable }},
+                         clampMsg: '',
+                         setCardQty(n, el = null) {
+                             const raw = Math.floor(Number(n) || 1);
+                             const clamped = Math.min(this.maxStock, Math.max(1, raw));
+                             this.clampMsg = raw > this.maxStock
+                                 ? 'Adjusted to ' + this.maxStock + ' {{ $cardUnitPlural }} (maximum stock available).'
+                                 : '';
+                             this.qty = clamped;
+                             if (el) el.value = clamped;
+                         }
+                     }"
+                     data-reveal
+                     class="group">
+                {{-- The article stays still so the hover area does not move out from under the cursor. --}}
+                <div class="relative h-full bg-surface-card border border-hairline rounded-card overflow-hidden flex flex-col motion-safe:transition-[translate,box-shadow,border-color] duration-200 ease-out motion-safe:group-hover:-translate-y-1 group-hover:shadow-md group-hover:border-primary/40 has-[h2_a:focus-visible]:outline-2 has-[h2_a:focus-visible]:outline-offset-2 has-[h2_a:focus-visible]:outline-ink">
+                <div class="border-b border-hairline-soft">
                     @if ($product->image_path)
-                        <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" width="640" height="480" loading="lazy" class="w-full aspect-[4/3] object-cover">
+                        <img src="{{ asset('storage/' . $product->image_path) }}" alt="" width="640" height="480" loading="lazy" class="w-full aspect-[4/3] object-cover">
+                    @elseif ($hasPhotos)
+                        {{-- Lines this card up with cards in the same row that have a photo. --}}
+                        <div class="hidden sm:flex w-full aspect-[4/3] items-center justify-center bg-surface-strong text-xs text-body">No photo yet</div>
                     @endif
                     <div class="px-4 py-3 bg-surface-soft flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
@@ -150,8 +143,10 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4 5-6 8.5-6 11.5a6 6 0 1 0 12 0C18 11.5 16 8 12 3z"/>
                                     </svg>
                                 @elseif ($product->category->slug === 'processed-beef')
-                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 4.8-3 8.8-7 10-4-1.2-7-5.2-7-10V6l7-3zm-2.5 9.5l2 2 3.5-4"/>
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12.5" cy="8.5" r="2.5"/>
+                                        <path d="M12.5 2a6.5 6.5 0 0 0-6.22 4.6c-1.1 3.13-.78 3.9-3.18 6.08A3 3 0 0 0 5 18c4 0 8.4-1.8 11.4-4.3A6.5 6.5 0 0 0 12.5 2Z"/>
+                                        <path d="m18.5 6 2.19 4.5a6.48 6.48 0 0 1 .31 2 6.49 6.49 0 0 1-2.6 5.2C15.4 20.2 11 22 7 22a3 3 0 0 1-2.68-1.66L2.4 16.5"/>
                                     </svg>
                                 @else
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -166,13 +161,16 @@
                             {{ $product->sku }}
                         </span>
                     </div>
-                </a>
+                </div>
 
                 <div class="p-4 flex-1 flex flex-col justify-between gap-4">
                     <div class="space-y-2">
-                        <a href="{{ route('catalog.show', $product->slug) }}" class="text-base font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 transition-colors line-clamp-2 leading-snug block">
-                            {{ $product->name }}
-                        </a>
+                        {{-- This one link covers the whole card; the order controls sit above it. --}}
+                        <h2 class="text-base font-semibold text-ink leading-snug line-clamp-2">
+                            <a href="{{ route('catalog.show', $product->slug) }}" class="group-hover:text-primary dark:group-hover:text-emerald-400 transition-colors outline-none after:absolute after:inset-0">
+                                {{ $product->name }}
+                            </a>
+                        </h2>
 
                         @if ($product->is_feed_item || $inCartQty > 0)
                             <div class="flex flex-wrap items-center gap-1.5">
@@ -194,72 +192,104 @@
                         @endif
 
                         <p class="text-xs font-medium tabular-nums {{ $product->available_stock < 1 ? 'text-error' : ($product->isLowStock() ? 'text-amber-700 dark:text-amber-400' : 'text-body') }}">
-                            @if ($product->available_stock < 1)
-                                Out of stock
-                            @elseif ($product->isLowStock())
-                                Low stock: {{ number_format($product->available_stock, 0) }} x {{ $product->unit_of_measure }}
-                            @else
-                                {{ number_format($product->available_stock, 0) }} x {{ $product->unit_of_measure }} available
-                            @endif
+                            {{ $product->stock_label }}
                         </p>
                     </div>
 
                     <div class="space-y-3 pt-3 border-t border-hairline-soft">
-                        <div class="flex items-baseline justify-between gap-2">
-                            <p class="text-base font-bold text-ink tabular-nums">RM {{ number_format((float) $product->price, 2) }}</p>
-                            <p class="text-[11px] text-muted">per {{ $product->unit_of_measure }}</p>
+                        <div class="flex items-end justify-between gap-2">
+                            <div>
+                                <p class="text-lg font-bold text-ink tabular-nums leading-tight">RM {{ number_format((float) $product->price, 2) }}</p>
+                                <p class="text-xs text-muted">per {{ $product->pack_label }}</p>
+                            </div>
+                            @if ($product->price_per_kg !== null)
+                                <p class="text-sm font-medium text-body tabular-nums whitespace-nowrap">RM {{ number_format($product->price_per_kg, 2) }}/kg</p>
+                            @endif
                         </div>
 
-                        <div class="flex items-center gap-2">
+                        <div class="relative z-10 flex items-center gap-2">
                             @if ($product->available_stock > 0)
-                                <div class="inline-flex items-center border border-hairline rounded-lg bg-canvas flex-shrink-0">
+                                <div class="inline-flex items-center border border-control rounded-lg bg-canvas flex-shrink-0">
                                     <button type="button"
                                             aria-label="Decrease quantity for {{ $product->name }}"
-                                            @click="qty = Math.max(1, Number(qty || 1) - 1)"
+                                            @click="setCardQty(qty - 1)"
                                             :disabled="Number(qty || 1) <= 1"
-                                            class="w-9 h-10 sm:w-8 flex items-center justify-center text-sm font-semibold text-ink hover:bg-surface-soft rounded-l-lg disabled:opacity-40 disabled:cursor-not-allowed">
+                                            class="w-11 sm:w-8 h-11 sm:h-10 flex items-center justify-center text-sm font-semibold text-ink hover:bg-surface-soft rounded-l-lg disabled:opacity-40 disabled:cursor-not-allowed">
                                         &minus;
                                     </button>
                                     <input type="number"
                                            min="1"
                                            max="{{ $maxAddable }}"
                                            x-model.number="qty"
-                                           @change="qty = Math.min(maxStock, Math.max(1, Number(qty || 1)))"
+                                           @change="setCardQty($event.target.value, $event.target)"
                                            aria-label="Order quantity for {{ $product->name }}"
-                                           class="no-spinner w-10 h-10 text-center text-xs font-semibold text-ink bg-transparent border-x border-hairline tabular-nums focus:outline-none">
+                                           class="no-spinner w-11 sm:w-10 h-11 sm:h-10 text-center text-sm sm:text-xs font-semibold text-ink bg-transparent border-x border-hairline tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                                     <button type="button"
                                             aria-label="Increase quantity for {{ $product->name }}"
-                                            @click="qty = Math.min(maxStock, Number(qty || 1) + 1)"
+                                            @click="setCardQty(qty + 1)"
                                             :disabled="Number(qty || 1) >= maxStock"
-                                            class="w-9 h-10 sm:w-8 flex items-center justify-center text-sm font-semibold text-ink hover:bg-surface-soft rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed">
+                                            class="w-11 sm:w-8 h-11 sm:h-10 flex items-center justify-center text-sm font-semibold text-ink hover:bg-surface-soft rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed">
                                         +
                                     </button>
                                 </div>
                             @endif
 
                             <button type="button"
-                                    @click="$wire.addToCart({{ $product->id }}, Number(qty || 1)).then(() => { qty = 1 })"
+                                    @click="$wire.addToCart({{ $product->id }}, Number(qty || 1)).then(() => { qty = 1; clampMsg = ''; })"
                                     wire:loading.attr="disabled"
                                     wire:target="addToCart({{ $product->id }})"
                                     @disabled($product->available_stock < 1)
-                                    class="flex-1 h-10 px-3 rounded-lg text-xs font-semibold motion-safe:transition-all duration-150 active:scale-[0.98] {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
-                                <span wire:loading.remove wire:target="addToCart({{ $product->id }})">{{ $product->available_stock > 0 ? 'Add to Cart' : 'Out of Stock' }}</span>
+                                    class="flex-1 h-11 sm:h-10 px-3 rounded-lg text-sm sm:text-xs font-semibold motion-safe:transition duration-150 active:scale-[0.98] {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
+                                <span wire:loading.remove wire:target="addToCart({{ $product->id }})">{{ $product->available_stock > 0 ? 'Add to Cart' : 'Out of Stock' }}<span class="sr-only">: {{ $product->name }}</span></span>
                                 <span wire:loading wire:target="addToCart({{ $product->id }})">Adding...</span>
                             </button>
                         </div>
+                        <p x-show="clampMsg" x-cloak x-text="clampMsg" role="status" class="text-[11px] font-medium text-amber-700 dark:text-amber-400 leading-snug"></p>
                     </div>
+                </div>
                 </div>
             </article>
         @empty
-            <div class="col-span-full py-14 text-center bg-surface-soft rounded-[14px] border border-hairline space-y-3">
+            <div class="col-span-full px-4 py-14 text-center bg-surface-soft rounded-card border border-hairline space-y-4">
                 <div>
-                    <p class="text-base font-semibold text-ink">No products match your search</p>
-                    <p class="mt-1 text-sm text-muted">Try clearing your search or selecting another category.</p>
+                    <p class="text-base font-semibold text-ink">
+                        @if ($search !== '')
+                            No products match "{{ $search }}"
+                        @else
+                            No products match these filters
+                        @endif
+                    </p>
+                    <p class="mt-1 text-sm text-muted">
+                        @if ($search !== '' && ($category !== '' || $inStockOnly))
+                            Your category or stock filter may be hiding a match. Clear the filters, or pick a category below.
+                        @elseif ($search !== '')
+                            Check the spelling, try a Malay or English term (e.g. "baja", "daging", "feed"), or jump directly to a category below.
+                        @elseif ($inStockOnly)
+                            Everything here is out of stock. Turn off "In stock only" to see the full list.
+                        @else
+                            This category has no products yet. Choose another category.
+                        @endif
+                    </p>
                 </div>
-                <button type="button" wire:click="clearFilters"
-                        class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg border border-ink text-xs font-semibold text-ink hover:bg-canvas transition-colors">
-                    Clear search &amp; filters
-                </button>
+
+                @if ($categories->isNotEmpty())
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        @foreach ($categories as $cat)
+                            <button type="button"
+                                    wire:click="selectCategoryShortcut('{{ $cat->slug }}')"
+                                    class="min-h-[44px] sm:min-h-0 sm:h-9 px-3.5 rounded-full bg-surface-card border border-hairline hover:border-ink text-xs font-semibold text-ink transition-colors">
+                                {{ $cat->name }}
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
+
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                    <button type="button" wire:click="clearFilters"
+                            class="min-h-[44px] sm:min-h-0 sm:h-10 px-4 rounded-lg border border-ink text-sm font-semibold text-ink hover:bg-canvas transition-colors">
+                        {{ $search !== '' ? 'Clear search' : 'Show all products' }}
+                    </button>
+                </div>
             </div>
         @endforelse
     </div>
@@ -269,48 +299,4 @@
             {{ $products->links() }}
         </div>
     @endif
-
-    <!-- Fixed In-Viewport Add-to-Cart Toast -->
-    <div x-data="{
-            open: false,
-            type: 'success',
-            message: '',
-            _timer: null,
-            showToast(detail) {
-                this.type = detail?.type || 'success';
-                this.message = detail?.message || '';
-                this.open = Boolean(this.message);
-                if (this._timer) { clearTimeout(this._timer); }
-                if (this.open) {
-                    this._timer = setTimeout(() => { this.open = false; }, 4000);
-                }
-            }
-         }"
-         @catalog-toast.window="showToast($event.detail)"
-         role="status"
-         aria-live="polite"
-         class="fixed bottom-4 right-4 left-4 sm:left-auto sm:w-96 z-50 pointer-events-none">
-        <div x-show="open"
-             x-cloak
-             x-transition:enter="transition ease-out duration-200"
-             x-transition:enter-start="opacity-0 translate-y-2"
-             x-transition:enter-end="opacity-100 translate-y-0"
-             x-transition:leave="transition ease-in duration-150"
-             x-transition:leave-start="opacity-100 translate-y-0"
-             x-transition:leave-end="opacity-0 translate-y-2"
-             :class="type === 'error'
-                ? 'bg-red-50 dark:bg-red-950/95 border-red-200 dark:border-red-800/80 text-error'
-                : 'bg-canvas/95 dark:bg-slate-900/95 border-emerald-300 dark:border-emerald-700/70 text-ink'"
-             class="pointer-events-auto backdrop-blur-md border rounded-[12px] p-3.5 shadow-lg flex items-center justify-between gap-3 text-xs">
-            <span class="font-medium leading-snug" x-text="message"></span>
-            <div class="flex items-center gap-2 flex-shrink-0">
-                <a x-show="type === 'success'" href="{{ route('cart.index') }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4 whitespace-nowrap">
-                    View Cart
-                </a>
-                <button type="button" @click="open = false" aria-label="Dismiss notification" class="p-1 rounded hover:bg-surface-soft text-muted hover:text-ink">
-                    <span aria-hidden="true">&times;</span>
-                </button>
-            </div>
-        </div>
-    </div>
 </section>

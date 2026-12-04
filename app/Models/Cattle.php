@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -11,6 +12,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Cattle extends Model
 {
     use HasFactory;
+
+    public const MIN_MARKET_WEIGHT_KG = 150.0;
 
     protected $table = 'cattle';
 
@@ -39,6 +42,41 @@ class Cattle extends Model
             'birth_weight_kg' => 'decimal:2',
             'current_weight_kg' => 'decimal:2',
         ];
+    }
+
+    /**
+     * Exclude calves and underage/lightweight animals below market weight from public sale listings.
+     */
+    public function scopeMarketReady(Builder $query): Builder
+    {
+        return $query
+            ->where('status', 'active')
+            ->where('category', '!=', 'calf')
+            ->where(function (Builder $q): void {
+                $q->whereNull('current_weight_kg')
+                    ->orWhere('current_weight_kg', '>=', self::MIN_MARKET_WEIGHT_KG);
+            });
+    }
+
+    /**
+     * Age in years and months, e.g. "2 yr 3 mo", or null when no birth date is recorded.
+     */
+    public function getAgeLabelAttribute(): ?string
+    {
+        if (! $this->date_of_birth || $this->date_of_birth->isFuture()) {
+            return null;
+        }
+
+        $months = (int) $this->date_of_birth->diffInMonths(now());
+        $years = intdiv($months, 12);
+        $rest = $months % 12;
+
+        return match (true) {
+            $months < 1 => 'Under 1 mo',
+            $years === 0 => "{$rest} mo",
+            $rest === 0 => "{$years} yr",
+            default => "{$years} yr {$rest} mo",
+        };
     }
 
     public function sire(): BelongsTo

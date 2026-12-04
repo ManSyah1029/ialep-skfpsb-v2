@@ -18,7 +18,7 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         @forelse ($addresses as $address)
-            <div class="bg-canvas border {{ $address->is_default ? 'border-ink' : 'border-hairline' }} rounded-[14px] p-5 space-y-2">
+            <div class="bg-canvas border {{ $address->is_default ? 'border-ink' : 'border-hairline' }} rounded-card p-5 space-y-2">
                 <div class="flex items-center justify-between">
                     <p class="font-semibold text-ink">{{ $address->recipient_name }}</p>
                     @if ($address->is_default)
@@ -43,7 +43,7 @@
                 </div>
             </div>
         @empty
-            <div class="col-span-full p-8 text-center bg-surface-soft border border-hairline rounded-[14px] text-sm text-muted">
+            <div class="col-span-full p-8 text-center bg-surface-soft border border-hairline rounded-card text-sm text-muted">
                 No delivery addresses saved yet.
             </div>
         @endforelse
@@ -57,7 +57,7 @@
              role="dialog"
              aria-modal="true"
              aria-labelledby="addr-modal-title">
-            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-[14px] p-6 shadow-xl space-y-4">
+            <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-card p-6 shadow-xl space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 id="addr-modal-title" class="text-lg font-semibold text-ink">{{ $editingId ? 'Edit Address' : 'Add Delivery Address' }}</h2>
                     <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">

@@ -3,6 +3,7 @@
 namespace App\Livewire\Storefront;
 
 use App\Models\CartItem;
+use App\Models\GeneralSetting;
 use App\Models\Product;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
@@ -11,6 +12,7 @@ class ProductDetail extends Component
 {
     public Product $product;
     public int $quantity = 1;
+    public ?string $stockNotice = null;
 
     public function mount(string $slug): void
     {
@@ -21,26 +23,52 @@ class ProductDetail extends Component
             ->firstOrFail();
     }
 
+    public function updatedQuantity($value): void
+    {
+        $inCart = (int) (CartItem::forCurrentActor()->where('product_id', $this->product->id)->value('quantity') ?? 0);
+        $remaining = max(0, (int) floor($this->product->available_stock) - $inCart);
+        $requested = (int) $value;
+
+        if ($remaining > 0 && $requested > $remaining) {
+            $this->quantity = $remaining;
+            $this->stockNotice = $this->product->stockClampedMessage($remaining);
+        } else {
+            $this->stockNotice = null;
+        }
+    }
+
     public function addToCart(): void
     {
+        $this->stockNotice = null;
+
         $this->validate([
             'quantity' => ['required', 'integer', 'min:1'],
+        ], [
+            'quantity.required' => 'Enter a quantity of 1 or more.',
+            'quantity.integer' => 'Enter a whole number.',
+            'quantity.min' => 'Enter a quantity of 1 or more.',
         ]);
-
-        if ($this->product->available_stock < $this->quantity) {
-            $this->addError('quantity', "Only {$this->product->available_stock} {$this->product->unit_of_measure} available.");
-            return;
-        }
 
         $existing = CartItem::forCurrentActor()
             ->where('product_id', $this->product->id)
             ->first();
 
-        $newQty = ($existing?->quantity ?? 0) + $this->quantity;
-        if ($newQty > $this->product->available_stock) {
-            $this->addError('quantity', "Cart total exceeds available stock ({$this->product->available_stock}).");
+        $inCart = (int) ($existing?->quantity ?? 0);
+        $available = (int) floor($this->product->available_stock);
+        $remaining = max(0, $available - $inCart);
+
+        if ($remaining === 0) {
+            $this->addError('quantity', $this->product->stockLimitMessage($inCart));
             return;
         }
+
+        if ($this->quantity > $remaining) {
+            $this->quantity = $remaining;
+            $this->stockNotice = $this->product->stockClampedMessage($remaining);
+            return;
+        }
+
+        $newQty = $inCart + $this->quantity;
 
         if ($existing) {
             $existing->update(['quantity' => $newQty]);
@@ -54,12 +82,15 @@ class ProductDetail extends Component
         }
 
         $this->dispatch('cart-updated');
-        session()->flash('status', "Added {$this->quantity} x {$this->product->name} to your cart.");
+        $this->dispatch('catalog-toast', type: 'success', message: "Added {$this->quantity} x {$this->product->name} to your cart.");
+        $this->quantity = 1;
     }
 
     public function render()
     {
-        return view('livewire.storefront.product-detail')
+        return view('livewire.storefront.product-detail', [
+            'deliveryNote' => GeneralSetting::deliveryNote(),
+        ])
             ->layout('layouts.storefront', ['title' => $this->product->name]);
     }
 }

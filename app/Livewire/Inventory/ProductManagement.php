@@ -35,6 +35,8 @@ class ProductManagement extends Component
     public string $name = '';
     public string $description = '';
     public string $unit_of_measure = '50kg bag';
+    public string $net_weight_kg = '';
+    public string $storage_type = '';
     public string $price = '0.00';
     public string $stock_quantity = '0';
     public string $low_stock_threshold = '50';
@@ -73,7 +75,7 @@ class ProductManagement extends Component
     public function openCreateProduct(): void
     {
         $this->reset([
-            'editingProductId', 'sku', 'name', 'description', 'image', 'existingImagePath',
+            'editingProductId', 'sku', 'name', 'description', 'net_weight_kg', 'storage_type', 'image', 'existingImagePath',
         ]);
         $this->removeImage = false;
         $this->unit_of_measure = '50kg bag';
@@ -99,6 +101,8 @@ class ProductManagement extends Component
         $this->name = $p->name;
         $this->description = $p->description;
         $this->unit_of_measure = $p->unit_of_measure;
+        $this->net_weight_kg = $p->net_weight_kg !== null ? (string) (float) $p->net_weight_kg : '';
+        $this->storage_type = (string) $p->storage_type;
         $this->price = (string) $p->price;
         $this->stock_quantity = (string) $p->stock_quantity;
         $this->low_stock_threshold = (string) $p->low_stock_threshold;
@@ -138,6 +142,8 @@ class ProductManagement extends Component
             'name' => ['required', 'string', 'max:255'],
             'description' => ['required', 'string', 'max:3000'],
             'unit_of_measure' => ['required', 'string', 'max:50'],
+            'net_weight_kg' => ['nullable', 'numeric', 'gt:0', 'max:999999'],
+            'storage_type' => ['nullable', Rule::in(array_keys(Product::STORAGE_TYPES))],
             'price' => ['required', 'numeric', 'min:0'],
             'low_stock_threshold' => ['required', 'numeric', 'min:0'],
             'is_feed_item' => ['boolean'],
@@ -181,6 +187,8 @@ class ProductManagement extends Component
             'slug' => $slug,
             'description' => $validated['description'],
             'unit_of_measure' => $validated['unit_of_measure'],
+            'net_weight_kg' => $validated['net_weight_kg'] !== '' ? $validated['net_weight_kg'] : null,
+            'storage_type' => $validated['storage_type'] ?: null,
             'price' => $validated['price'],
             'low_stock_threshold' => $validated['low_stock_threshold'],
             'is_feed_item' => $validated['is_feed_item'],

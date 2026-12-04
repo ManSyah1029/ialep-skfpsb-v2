@@ -1,9 +1,41 @@
 <section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
     <h1 class="text-[28px] font-bold tracking-tight text-ink">My Orders</h1>
 
+    @if (session('status'))
+        <div role="status" aria-live="polite"
+             class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
+            <span>{{ session('status') }}</span>
+            <a href="{{ route('cart.index') }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4 flex-shrink-0">View Cart</a>
+        </div>
+    @endif
+
+    @if (session('error'))
+        <div role="alert"
+             class="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
+            {{ session('error') }}
+        </div>
+    @endif
+
     <div class="space-y-4">
         @forelse ($orders as $order)
-            <div class="bg-surface-card border border-hairline rounded-[14px] p-5 space-y-3">
+            @php
+                $isActiveUnpaidStripe = $order->payment_method === 'stripe'
+                    && $order->payment_status === 'unpaid'
+                    && $order->order_status === 'pending_payment'
+                    && (! $order->reservation_expires_at || $order->reservation_expires_at->isFuture());
+
+                $paymentTone = match($order->payment_status) {
+                    'paid' => 'emerald',
+                    'unpaid' => 'amber',
+                    default => 'crimson',
+                };
+                $orderTone = match($order->order_status) {
+                    'confirmed', 'delivered' => 'emerald',
+                    'cancelled', 'expired' => 'crimson',
+                    default => 'amber',
+                };
+            @endphp
+            <div wire:key="order-card-{{ $order->id }}" class="bg-surface-card border border-hairline rounded-card p-5 space-y-3">
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div>
                         <p class="text-base font-bold text-ink tabular-nums">{{ $order->order_no }}</p>
@@ -42,29 +74,55 @@
                             </div>
                         @endif
 
-                        @php
-                            $paymentTone = match($order->payment_status) {
-                                'paid' => 'emerald',
-                                'unpaid' => 'amber',
-                                default => 'crimson',
-                            };
-                            $orderTone = match($order->order_status) {
-                                'confirmed', 'delivered' => 'emerald',
-                                'cancelled', 'expired' => 'crimson',
-                                default => 'amber',
-                            };
-                        @endphp
-
                         <x-status-badge :tone="$paymentTone" class="py-1">
                             Payment: {{ ucfirst($order->payment_status) }}
                         </x-status-badge>
                         <x-status-badge :tone="$orderTone" class="py-1">
                             {{ ucwords(str_replace('_', ' ', $order->order_status)) }}
                         </x-status-badge>
-                        <span class="text-base font-bold text-ink tabular-nums ml-2">
+                        <span class="text-base font-bold text-ink tabular-nums ml-1 sm:ml-2">
                             RM {{ number_format((float) $order->total_amount, 2) }}
                         </span>
-                        <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink inline-flex items-center transition-colors">
+                    </div>
+                </div>
+
+                <div class="pt-2 border-t border-hairline-soft flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        @if ($isActiveUnpaidStripe)
+                            <button type="button"
+                                    wire:click="payNow({{ $order->id }})"
+                                    wire:loading.attr="disabled"
+                                    class="min-h-[44px] sm:min-h-0 sm:h-9 px-3.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold inline-flex items-center transition-colors">
+                                Pay now
+                            </button>
+                            <button type="button"
+                                    wire:click="cancelOrder({{ $order->id }})"
+                                    wire:confirm="Cancel order {{ $order->order_no }} and release reserved stock?"
+                                    wire:loading.attr="disabled"
+                                    class="min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border border-error text-error hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold inline-flex items-center transition-colors">
+                                Cancel order
+                            </button>
+                        @endif
+
+                        @if (in_array($order->order_status, ['expired', 'cancelled'], true) || ($order->payment_method === 'stripe' && $order->payment_status === 'unpaid' && ! $isActiveUnpaidStripe))
+                            <button type="button"
+                                    wire:click="reorderToCart({{ $order->id }})"
+                                    wire:loading.attr="disabled"
+                                    class="min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border border-ink text-xs font-semibold text-ink hover:bg-surface-soft inline-flex items-center transition-colors">
+                                Put items back in cart
+                            </button>
+                        @elseif (in_array($order->order_status, ['confirmed', 'processing', 'dispatched', 'delivered'], true))
+                            <button type="button"
+                                    wire:click="reorderToCart({{ $order->id }})"
+                                    wire:loading.attr="disabled"
+                                    class="min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink inline-flex items-center transition-colors">
+                                Reorder
+                            </button>
+                        @endif
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] sm:min-h-0 sm:h-9 px-3 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink inline-flex items-center transition-colors">
                             Receipt PDF
                         </a>
                         <button type="button"
@@ -93,7 +151,7 @@
                             </ul>
                         </div>
                         <div>
-                            <p class="font-semibold text-ink mb-1">Shipping Snapshot</p>
+                            <p class="font-semibold text-ink mb-1">Delivery Address</p>
                             @php $addr = $order->shipping_address_snapshot; @endphp
                             <p class="text-body">
                                 {{ $addr['recipient_name'] ?? '' }} ({{ $addr['phone'] ?? '' }})<br>
@@ -105,7 +163,7 @@
                 @endif
             </div>
         @empty
-            <div class="bg-surface-card border border-hairline rounded-[14px] p-10 text-center space-y-4">
+            <div class="bg-surface-card border border-hairline rounded-card p-10 text-center space-y-4">
                 <div>
                     <p class="text-base font-semibold text-ink">You have not placed any orders yet</p>
                     <p class="mt-1 text-sm text-muted">Browse our commercial catalog to place your first estate or retail order.</p>

@@ -55,7 +55,9 @@
 | `tailwindcss` & `@tailwindcss/vite` | `^4.3.5` | Utility-first styling with CSS-first `@theme` design tokens and `.dark` custom variant |
 | `alpinejs` | `^3.17.5` | Lightweight client-side interactivity (dropdowns, modals, collapsible sidebar, Chart.js lifecycle) |
 | `@formkit/auto-animate` | `^0.11.0` | Custom `x-auto-animate` Alpine directive (200ms ease-out, respects `prefers-reduced-motion`) |
-| `vite` & `laravel-vite-plugin` | `^5.0` / `^1.0` | Asset bundling for `resources/css/app.css` and `resources/js/app.js` |
+| `gsap` | `^3.15.1` | Storefront intro, card reveal, and magnetic buttons (`resources/js/storefront.js`) |
+| `lenis` | `^1.3.30` | Storefront inertial scrolling for mouse and trackpad |
+| `vite` & `laravel-vite-plugin` | `^5.0` / `^1.0` | Asset bundling for `resources/css/app.css`, `resources/js/app.js`, and `resources/js/storefront.js` |
 | `axios` | `^1.6.4` | HTTP client configured in `resources/js/bootstrap.js` |
 | `Chart.js` (CDN) | `4.4.7` | Loaded dynamically from jsDelivr on `analytics-dashboard.blade.php` for revenue/order and herd distribution charts, with dark-mode color sync and load-failure fallback |
 
@@ -94,31 +96,32 @@ ialep-skfpsb-v2/
 ├── config/                     # Laravel config files including services.php (Stripe keys)
 ├── database/
 │   ├── factories/              # UserFactory
-│   ├── migrations/             # 3 baseline Laravel migrations + 23 iALEP domain migrations
+│   ├── migrations/             # 3 baseline Laravel migrations + 25 iALEP domain migrations
 │   └── seeders/                # DatabaseSeeder (comprehensive Sabah estate & e-commerce dataset)
 ├── resources/
 │   ├── css/app.css             # Tailwind CSS v4 @theme tokens, .dark overrides, accessibility helpers
 │   ├── js/app.js               # Alpine x-auto-animate registration
+│   ├── js/storefront.js        # Storefront-only GSAP and Lenis motion
 │   └── views/
-│       ├── auth/               # Login & Registration Blade views
-│       ├── components/         # Shared UI components (status-badge)
+│       ├── auth/               # Login, registration, forgot password & reset password Blade views
+│       ├── components/         # Shared UI components (status-badge, support-contact)
 │       ├── errors/             # Custom 403, 404, 419, 500 error pages
 │       ├── layouts/            # app.blade.php (ERP) & storefront.blade.php (Marketplace)
 │       ├── livewire/           # Blade templates paired 1:1 with Livewire components
-│       ├── partials/           # FOUC-free theme-head.blade.php & theme-toggle.blade.php
+│       ├── partials/           # FOUC-free theme-head.blade.php, theme-toggle.blade.php & storefront cart-toast.blade.php
 │       ├── pdfs/               # DomPDF A4 templates (LCC, LMC, CTV, CRF, SIV, Receipt, Analytics)
 │       └── storefront/         # Checkout success & cancel pages
 ├── routes/
 │   ├── web.php                 # Public, auth, admin/staff, admin-only, and webhook routes
 │   └── console.php             # Minute-by-minute reservation expiry schedule
 └── tests/
-    ├── Feature/                # 8 feature test files covering Modules 1–6 & hardening fixes
+    ├── Feature/                # 11 feature test files covering Modules 1–6, storefront & hardening fixes
     └── Unit/                   # ExampleTest
 ```
 
 ### Core Architectural Patterns
 1. **Full-Page Livewire 3 Components:** Most interactive UI routes point directly to Livewire component classes in `routes/web.php` using `#[Layout(...)]` attributes, `WithPagination`, `WithFileUploads`, URL-bound filters (`#[Url]`), and event-driven refreshes (`#[On('cart-updated')]`, `#[On('inventory-updated')]`).
-2. **Thin HTTP Controllers:** Reserved strictly for session authentication (`AuthenticatedSessionController`, `RegisteredUserController`), binary PDF streaming (`LivestockPdfController`, `VoucherPdfController`, `OrderReceiptPdfController`), spreadsheet/PDF report downloads (`ReportExportController`), and external webhook ingestion (`StripeWebhookController`).
+2. **Thin HTTP Controllers:** Reserved strictly for session authentication and password reset (`AuthenticatedSessionController`, `RegisteredUserController`, `PasswordResetLinkController`, `NewPasswordController`), binary PDF streaming (`LivestockPdfController`, `VoucherPdfController`, `OrderReceiptPdfController`), spreadsheet/PDF report downloads (`ReportExportController`), and external webhook ingestion (`StripeWebhookController`).
 3. **Transactional Service Layer (`DB::transaction()` + `lockForUpdate()`):**
    - `InventoryService` serializes all stock additions, adjustments, farm feeding deductions, order reservations, reservation releases, reservation commits, and direct COD deductions.
    - `OrderService` orchestrates COD checkout, Stripe Checkout creation with stock reservation holds, webhook payment completion, reservation expiration, and Admin-only refunds.
@@ -153,6 +156,7 @@ No extra standalone roles exist. All access is governed across three tiers:
 ### Security Mechanisms
 - **`RoleMiddleware` (`role`):** Validates authenticated session, logs out and invalidates deactivated accounts (`is_active === false`), and aborts with HTTP `403` if the user's role is outside the route allowlist.
 - **Brute-Force Rate Limiting:** `AuthenticatedSessionController` enforces `RateLimiter` with `MAX_LOGIN_ATTEMPTS = 5` and `DECAY_SECONDS = 60`, keyed by lowercase `email|ip`, clearing on valid login.
+- **Password Reset:** `PasswordResetLinkController` gives the same reply for active, unknown, and deactivated accounts, sends the email after the response (`defer()`), and allows 5 requests per 10 minutes per IP. `NewPasswordController` changes the password, rotates `remember_token`, deletes the user's other database sessions, and records `user.password_reset` in the audit trail. Links expire after 60 minutes. Emails need SMTP details in `.env`; with `MAIL_MAILER=log` they go to `storage/logs/laravel.log`.
 - **CSRF & Webhook Verification:** CSRF protection applies to all `POST` routes except `webhooks/stripe` (`bootstrap/app.php`), which instead verifies cryptographic signatures via `Stripe\Webhook::constructEvent($payload, $sigHeader, $secret)`.
 - **Ownership Checks:** `OrderReceiptPdfController` verifies `$order->user_id === $user->id || $user->isAdmin() || $user->isStaff()`; `/checkout/success` filters orders by authenticated `user_id`; `CartItem::forCurrentActor()` scopes cart rows to the logged-in user or current session ID.
 - **Immutable Record Locking:** Approved `CattleVoucher` records set `is_locked = true`; `assertUnlocked()` prevents edits, re-endorsements, or deletion (`delete()` override).
@@ -162,7 +166,7 @@ No extra standalone roles exist. All access is governed across three tiers:
 
 ## 5. Database Architecture & Schema Reference
 
-The database is a **single normalized relational schema** (`ialep_db` on MySQL) comprising **22 domain tables** (migrations `2026_11_26_000001` through `2026_12_01_000001`) plus **7 Laravel infrastructure tables**.
+The database is a **single normalized relational schema** (`ialep_db` on MySQL) comprising **22 domain tables** (migrations `2026_11_26_000001` through `2026_12_04_000002`) plus **7 Laravel infrastructure tables**.
 
 ### Key Database Design Principles
 - **Strict Referential Integrity:** Uses `restrictOnDelete()` on master entities (`users`, `operating_units`, `cattle`, `products`, `product_categories`) to prevent accidental deletion of historical records, `cascadeOnDelete()` for dependent line items (`cattle_voucher_items`, `order_items`, `payments`, `health_records`, `inventory_movements`, `customer_addresses`, `cart_items`), and `nullOnDelete()` for optional associations (`sire_id`, `dam_id`, `coupon_id`, `approved_by`, `reviewed_by`).
@@ -220,7 +224,7 @@ erDiagram
 |---|---|---|---|
 | `operating_units` | `id`, `name`, `code` (varchar 50), `type` enum(`estate`,`feedlot`,`breedlot`,`warehouse`,`hq`), `location`, `is_active` (bool) | `code` unique; indexed `type`, `is_active` | Physical farm estates, feedlots, breedlots, warehouses, and HQ |
 | `users` | `id`, `name`, `email`, `password`, `role` enum(`admin`,`staff`,`customer`), `phone`, `operating_unit_id`, `is_active` (bool), `remember_token` | `email` unique; FK `operating_unit_id -> operating_units` (`nullOnDelete`); indexed `role`, `is_active` | 3-tier RBAC user accounts |
-| `general_settings` | `id`, `key`, `value` (text), `group` (varchar 50), `description` | `key` unique; indexed `group` | System-wide configuration (company info, `default_low_stock_threshold`, `stock_reservation_minutes`) |
+| `general_settings` | `id`, `key`, `value` (text), `group` (varchar 50), `description` | `key` unique; indexed `group` | System-wide configuration (company info and contacts, `delivery_note`, `default_low_stock_threshold`, `stock_reservation_minutes`) |
 | `audit_logs` | `id`, `user_id`, `action` (varchar 100), `auditable_type`, `auditable_id`, `old_values` (json), `new_values` (json), `ip_address` | FK `user_id -> users` (`nullOnDelete`); indexed `action`, `['auditable_type', 'auditable_id']` | Immutable polymorphic audit trail across all modules |
 
 #### B. Livestock Lifecycle & Health (5 Tables)
@@ -242,7 +246,7 @@ erDiagram
 | Table | Key Columns & Types | Constraints & Relations | Purpose |
 |---|---|---|---|
 | `product_categories` | `id`, `name`, `slug`, `description`, `is_active` (bool) | `slug` unique; indexed `is_active` | Storefront & warehouse categories |
-| `products` | `id`, `product_category_id`, `operating_unit_id`, `sku` (60), `name`, `slug`, `description`, `unit_of_measure` (50), `price` (10,2), `stock_quantity` (10,2), `reserved_quantity` (10,2), `low_stock_threshold` (10,2), `is_feed_item` (bool), `image_path`, `is_active` (bool) | `sku`, `slug` unique; FK `product_category_id` (`restrictOnDelete`); FK `operating_unit_id` (`nullOnDelete`) | Single unified product & feed inventory master |
+| `products` | `id`, `product_category_id`, `operating_unit_id`, `sku` (60), `name`, `slug`, `description`, `unit_of_measure` (50), `net_weight_kg` (10,3, nullable), `storage_type` (20, nullable: `ambient`, `chilled`, `frozen`), `price` (10,2), `stock_quantity` (10,2), `reserved_quantity` (10,2), `low_stock_threshold` (10,2), `is_feed_item` (bool), `image_path`, `is_active` (bool) | `sku`, `slug` unique; FK `product_category_id` (`restrictOnDelete`); FK `operating_unit_id` (`nullOnDelete`) | Single unified product & feed inventory master |
 | `inventory_movements` | `id`, `product_id`, `operating_unit_id`, `movement_type` enum(`stock_in`,`order_reservation`,`reservation_release`,`order_deduction`,`farm_feed_consumption`,`manual_adjustment`), `quantity_change` (10,2), `balance_after` (10,2), `reference_type`, `reference_id`, `notes`, `recorded_by` | FK `product_id` (`cascadeOnDelete`); FKs `operating_unit_id`, `recorded_by` (`nullOnDelete`); indexed `['reference_type', 'reference_id']` | Double-entry style immutable stock movement ledger |
 | `feeding_logs` | `id`, `operating_unit_id`, `product_id`, `feeding_date`, `quantity_consumed` (10,2), `cattle_headcount`, `pasture_or_pen`, `remarks`, `recorded_by` | FKs `operating_unit_id`, `product_id`, `recorded_by` (`restrictOnDelete`); indexed `feeding_date` | Daily estate herd feeding logs synced to warehouse stock |
 
@@ -265,11 +269,12 @@ erDiagram
 ## 6. Detailed Breakdown of the 6 Integrated Modules
 
 ### Module 1 — User & Access Management
-- **Components & Controllers:** `AuthenticatedSessionController`, `RegisteredUserController`, `UserManagement`, `OperatingUnitManagement`, `GeneralSettings`, `AuditLogViewer`, `ManageProfile`, `RoleMiddleware`, `AuditLog`.
+- **Components & Controllers:** `AuthenticatedSessionController`, `RegisteredUserController`, `PasswordResetLinkController`, `NewPasswordController`, `UserManagement`, `OperatingUnitManagement`, `GeneralSettings`, `AuditLogViewer`, `ManageProfile`, `RoleMiddleware`, `AuditLog`.
 - **Capabilities:**
   - Session login/logout with rate limiting (`5` attempts / `60s`), automatic role-based landing redirect (`admin`/`staff` -> `/dashboard`, `customer` -> `/`), and contextual `?intended=checkout|live-cattle|cart` banners on login and registration pages.
   - Self-registration forces `User::ROLE_CUSTOMER`.
-  - Admin-only CRUD for Users (including role assignment, operating unit assignment, and `is_active` toggle), Operating Units (`estate`, `feedlot`, `breedlot`, `warehouse`, `hq`), and General Settings (`company_name`, `company_address`, `company_phone`, `default_low_stock_threshold`, `stock_reservation_minutes`).
+  - Forgot password and reset by emailed link for every active account.
+  - Admin-only CRUD for Users (including role assignment, operating unit assignment, and `is_active` toggle), Operating Units (`estate`, `feedlot`, `breedlot`, `warehouse`, `hq`), and General Settings (`company_name`, `company_address`, optional `company_phone`, `company_email`, and `delivery_note`, `default_low_stock_threshold`, `stock_reservation_minutes`).
   - Admin-only read-only **Audit Trail Viewer (`AuditLogViewer`)** at `/admin/audit-logs` with URL-bound filters (`search`, `actionFilter`, `modelFilter`, `from`/`to` MYT date range) and expandable side-by-side `old_values` vs. `new_values` diff inspection.
   - Self-service profile & password updates via `ManageProfile`.
 
@@ -302,17 +307,18 @@ erDiagram
 ### Module 4 — Commercial E-Commerce
 - **Components & Models:** `ProductCatalog`, `ProductDetail`, `ShoppingCart`, `CartBadge`, `AddressBook`, `CheckoutPage`, `MyOrders`, `OrderReceiptPdfController`, `LiveCattlePortal`, `LiveCattleRequestManager`, `CouponManagement`.
 - **Capabilities:**
-  - **Public Storefront:** Searchable and category-filterable catalog across Animal Feed, Commercial Fertilizers, Palm-Based Products, and Processed Beef, showing live `available_stock` (`stock_quantity - reserved_quantity`), plus product detail views and bulk/quick add-to-cart actions.
-  - **Cart & Coupons:** `CartItem::forCurrentActor()` persists carts per session (guest) or `user_id` (authenticated). `ShoppingCart` supports quantity updates, stock cap validation, and coupon validation (`percentage` or `fixed`, minimum order amount, max uses, expiry date, active flag).
+  - **Public Storefront:** Searchable and category-filterable catalog across Animal Feed, Commercial Fertilizers, Palm-Based Products, and Processed Beef, showing live `available_stock` (`stock_quantity - reserved_quantity`), plus product detail views and bulk/quick add-to-cart actions. Products with a net weight show and sort by price per kg (`Product::price_per_kg`); a blank weight or storage type is never guessed.
+  - **Delivery Terms & Contacts:** Product, cart, and checkout pages show `GeneralSetting::deliveryNote()`, which falls back to "No delivery fee is added at checkout." The footer, log in page, and other support lines hide the phone or email while it is blank.
+  - **Cart & Coupons:** `CartItem::forCurrentActor()` persists carts per session (guest) or `user_id` (authenticated). `CartItem::claimGuestCart()` moves the guest cart to the account on login and registration, adding to items already there and capping at available stock. Cart and checkout show the total weight. `ShoppingCart` supports quantity updates, stock cap validation, and coupon validation (`percentage` or `fixed`, minimum order amount, max uses, expiry date, active flag).
   - **Checkout & Address Book:** Customers can manage saved Sabah delivery addresses (`AddressBook`) or enter an inline address directly on `CheckoutPage` (even when returning with existing saved addresses), choosing between Stripe (`card` / `fpx`) and Cash on Delivery (`cod`).
-  - **Live Cattle Purchase Request Portal (`LiveCattlePortal`):** Publicly browsable active herd table filterable by search, category, and operating unit. Selecting a specific ear-tagged animal locks `quantity` to `1` head and preserves the selected animal across login redirects via `intended_cattle_id`. Internal staff/admin manage quotations and statuses (`pending` -> `quoted` -> `approved`/`rejected`/`completed`) via `LiveCattleRequestManager`.
+  - **Live Cattle Purchase Request Portal (`LiveCattlePortal`):** Publicly browsable active herd table showing sex, age, and weight, filterable by search, category, and operating unit. Selecting a specific ear-tagged animal locks `quantity` to `1` head and preserves the selected animal across login redirects via `intended_cattle_id`. Internal staff/admin manage quotations and statuses (`pending` -> `quoted` -> `approved`/`rejected`/`completed`) via `LiveCattleRequestManager`.
 
 ### Module 5 — Integrated Inventory & Feed Synchronization
 - **Components & Services:** `InventoryService`, `ProductManagement`, `FeedingInventorySync`, `LowStockBell`, `InventoryMovement`, `FeedingLog`.
 - **Capabilities:**
   - **Unified Atomic Ledger:** Every product exposes `available_stock = max(0, stock_quantity - reserved_quantity)`. All mutations run in `DB::transaction()` with `lockForUpdate()` and append an `inventory_movements` ledger row (`stock_in`, `order_reservation`, `reservation_release`, `order_deduction`, `farm_feed_consumption`, `manual_adjustment`).
   - **Real-Time Feeding vs. Inventory Sync (`FeedingInventorySync`):** Staff/Admin log daily herd feeding (`operating_unit_id`, `product_id` where `is_feed_item = true`, `feeding_date`, `quantity_consumed`, `cattle_headcount`, `pasture_or_pen`). `InventoryService::recordFarmFeeding()` verifies `available_stock >= qty`, deducts `stock_quantity`, inserts a `FeedingLog`, records a negative `farm_feed_consumption` ledger entry, writes an `AuditLog`, and dispatches `inventory-updated`.
-  - **Product & Stock Management:** Supports product CRUD, category creation, image upload/replacement/removal (`public/products`, max 2 MB), positive initial stock seeding, warehouse stock-in, and manual adjustments (guarded so stock cannot drop below `reserved_quantity`).
+  - **Product & Stock Management:** Supports product CRUD (including optional net weight and storage type), category creation, image upload/replacement/removal (`public/products`, max 2 MB), positive initial stock seeding, warehouse stock-in, and manual adjustments (guarded so stock cannot drop below `reserved_quantity`).
   - **Live Low-Stock Alerts (`LowStockBell`):** Top-bar notification bell in `layouts.app` reacting to `inventory-updated` events to highlight active items where `(stock_quantity - reserved_quantity) <= low_stock_threshold`.
 
 ### Module 6 — Payments, Orders, Analytics & Reports
@@ -343,6 +349,8 @@ erDiagram
 | Webhook (CSRF-exempt) | `POST /webhooks/stripe` | `webhooks.stripe` | `StripeWebhookController@handle` |
 | `guest` | `GET/POST /login` | `login`, `login.store` | `AuthenticatedSessionController` |
 | `guest` | `GET/POST /register` | `register`, `register.store` | `RegisteredUserController` |
+| `guest` | `GET/POST /forgot-password` | `password.request`, `password.email` | `PasswordResetLinkController` |
+| `guest` | `GET /reset-password/{token}`, `POST /reset-password` | `password.reset`, `password.update` | `NewPasswordController` |
 | `auth` | `POST /logout` | `logout` | `AuthenticatedSessionController@destroy` |
 | `auth` | `GET /profile` | `profile` | `ManageProfile` |
 | `auth` | `GET /account/addresses` | `addresses.index` | `AddressBook` |
@@ -392,6 +400,7 @@ erDiagram
   - Primary Agro-Emerald: `#047857` (`primary-active`: `#065f46`, `primary-disabled`: `#a7f3d0` light / `#064e3b` dark)
   - Destructive / Critical Alerts: `#e00b41` (`danger`, `#fb7185` dark) & `#b91c1c` (`danger-bg`)
   - Surfaces & Ink: `#ffffff` / `#f7f7f7` (`#0f172a` / `#1e293b` dark) with `#222222` (`#f1f5f9` dark) ink and `#dddddd` (`#334155` dark) 1px hairlines.
+  - Storefront only: `control` (`#8a8a8a`, `#6f809a` dark) for field edges, and lighter dark-mode dividers through `.dark .storefront`.
 - **FOUC-Free Theme Switching:** `partials/theme-head.blade.php` executes synchronously in `<head>` reading `localStorage.getItem('theme')` or `prefers-color-scheme: dark` before first paint.
 - **Typography & Numerals:** System sans-serif stack with `tabular-nums` applied to `RM` currency, cattle ear tags, weights (`kg`), headcounts, and `MYT` timestamps.
 - **Accessibility (WCAG 2.1/2.2 AA):** Skip-to-main-content link, `aria-current="page"`, `aria-expanded`, `x-trap.noscroll` focus trapping on mobile drawers/modals, `prefers-reduced-motion` CSS/JS guards, and branded HTTP error pages (`403`, `404`, `419`, `500`).
@@ -406,10 +415,10 @@ All 3 seeded accounts use the password **`password`**:
 - `staff@ialep.test` (`staff`, assigned to Ladang Sungai Balung)
 - `customer@ialep.test` (`customer`)
 
-Populates **5** operating units, **5** general settings, **20** cattle spanning **3** generations (`16` foundation/Gen-2 + `4` calves auto-registered via LCC), **6** health records, **2** mortality records (`1` approved, `1` pending), **8** daily operation logs, **5** vouchers covering `issued`, `verified`, `witnessed`, and `approved` stages across `CTV`, `RECEIVAL`, and `SIV`, **12** commercial products across **4** categories (with intentional low-stock triggers on Napier Grass, Mineral Salt Lick, and Brisket), **8** feeding logs, **2** coupons (`SAWIT10` 10% off, `WELCOME20` RM20 off min RM100), **2** live cattle requests, and **12** sample orders across the last 6 months (paid Stripe, delivered COD, refunded, unpaid COD, and near-expiry unpaid Stripe orders).
+Populates **5** operating units, **4** general settings (contact phone, email, and delivery terms start blank), **20** cattle spanning **3** generations (`16` foundation/Gen-2 + `4` calves auto-registered via LCC), **6** health records, **2** mortality records (`1` approved, `1` pending), **8** daily operation logs, **5** vouchers covering `issued`, `verified`, `witnessed`, and `approved` stages across `CTV`, `RECEIVAL`, and `SIV`, **12** commercial products across **4** categories (with intentional low-stock triggers on Napier Grass, Mineral Salt Lick, and Brisket), **8** feeding logs, **2** coupons (`SAWIT10` 10% off, `WELCOME20` RM20 off min RM100), **2** live cattle requests, and **12** sample orders across the last 6 months (paid Stripe, delivered COD, refunded, unpaid COD, and near-expiry unpaid Stripe orders).
 
 ### Automated PHPUnit Test Suite (`tests/`)
-The repository includes **10 test files (39 test methods total)**:
+The repository includes **12 test files (55 test methods total)**:
 - `tests/Unit/ExampleTest.php` (1 test)
 - `tests/Feature/ExampleTest.php` (1 test)
 - `tests/Feature/AuditLogAndSivBridgeTest.php` (3 tests): Admin-only `/admin/audit-logs` RBAC, URL filters & diff expansion; approved `LiveCattleRequest` -> `SIV` conversion & atomic `completed` transition on SIV approval; unapproved request guard.
@@ -419,6 +428,8 @@ The repository includes **10 test files (39 test methods total)**:
 - `tests/Feature/Module4And5EcommerceInventoryTest.php` (4 tests): Catalog filtering & cart actions, coupon validation, atomic feeding vs. inventory sync + low-stock alert, live cattle request submission & staff review.
 - `tests/Feature/Module6PaymentOrdersAnalyticsTest.php` (5 tests): COD atomic deduction, Stripe stock reservation & 5-minute expiry command, Stripe webhook commit, admin-only refund enforcement, report export endpoints & dashboard access.
 - `tests/Feature/Phase3HardeningTest.php` (4 tests): Product image upload/replace/remove & negative initial stock validation, order receipt PDF ownership/staff auth, inverted date-range rejection on exports/previews, 5-attempt login rate limiter.
+- `tests/Feature/PasswordResetTest.php` (5 tests): Log in page link, identical replies for every account state, full reset from the emailed link with other sessions ended, refused links, request limit.
+- `tests/Feature/StorefrontBuyingInfoTest.php` (11 tests): Price per kg, pack and stock labels, per-kg sorting, photo space on cards, single toast and stock limit messages, delivery terms and contacts, weight/storage form, migration backfill, guest cart carried through login and registration, cattle sex and age.
 - `tests/Feature/StorefrontCritiqueFixesTest.php` (4 tests): Inline checkout address creation/use, intended auth redirect context banners, ear-tagged live cattle quantity lock & search pagination, bulk cart zero-guard & checkout success recap.
 
 ---

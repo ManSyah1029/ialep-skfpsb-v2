@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\CartItem;
 use App\Models\Cattle;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -34,7 +35,9 @@ class AuthenticatedSessionController extends Controller
         $authContext = null;
 
         if (str_contains($intendedUrl, '/checkout')) {
-            $authContext = 'Log in to complete checkout. Your shopping cart items are saved.';
+            $authContext = CartItem::totalCountForCurrentActor() > 0
+                ? 'Log in to complete checkout. Your shopping cart items are saved.'
+                : 'Log in to continue to checkout.';
         } elseif (str_contains($intendedUrl, '/live-cattle')) {
             $cattle = session('intended_cattle_id')
                 ? Cattle::query()->where('status', 'active')->find((int) session('intended_cattle_id'))
@@ -66,13 +69,15 @@ class AuthenticatedSessionController extends Controller
                 ]);
         }
 
+        $guestSessionId = $request->session()->getId();
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::hit($throttleKey, self::DECAY_SECONDS);
 
             return back()
                 ->withInput($request->only('email', 'remember'))
                 ->withErrors([
-                    'email' => 'The provided credentials do not match our records.',
+                    'email' => 'That email and password do not match. Check both, or reset your password.',
                 ]);
         }
 
@@ -93,6 +98,7 @@ class AuthenticatedSessionController extends Controller
 
         RateLimiter::clear($throttleKey);
         $request->session()->regenerate();
+        CartItem::claimGuestCart($guestSessionId, $user);
 
         AuditLog::record('user.login', $user);
 

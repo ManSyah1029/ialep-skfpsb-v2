@@ -33,6 +33,9 @@ class LiveCattlePortal extends Component
     public string $preferred_delivery_date = '';
     public string $customer_notes = '';
 
+    public ?string $submittedRequestNo = null;
+    public ?string $submittedSummary = null;
+
     public function updatingSearch(): void
     {
         $this->resetPage();
@@ -52,7 +55,7 @@ class LiveCattlePortal extends Component
     {
         if (session()->has('intended_cattle_id')) {
             $id = (int) session()->pull('intended_cattle_id');
-            $cattle = Cattle::query()->where('status', 'active')->find($id);
+            $cattle = Cattle::query()->marketReady()->find($id);
             if ($cattle) {
                 $this->cattle_id = $cattle->id;
                 $this->requested_category = $cattle->category;
@@ -65,7 +68,7 @@ class LiveCattlePortal extends Component
     {
         if ($value) {
             $this->quantity = 1;
-            $cattle = Cattle::query()->where('status', 'active')->find((int) $value);
+            $cattle = Cattle::query()->marketReady()->find((int) $value);
             if ($cattle) {
                 $this->requested_category = $cattle->category;
             }
@@ -74,12 +77,15 @@ class LiveCattlePortal extends Component
 
     public function selectAnimal(int $cattleId, string $category): void
     {
-        $this->cattle_id = $cattleId;
-        $this->requested_category = $category;
+        $cattle = Cattle::query()->marketReady()->findOrFail($cattleId);
+        $this->cattle_id = $cattle->id;
+        $this->requested_category = $cattle->category ?: $category;
         $this->quantity = 1;
+        $this->submittedRequestNo = null;
+        $this->submittedSummary = null;
 
         if (! Auth::check()) {
-            session(['intended_cattle_id' => $cattleId]);
+            session(['intended_cattle_id' => $cattle->id]);
         }
     }
 
@@ -88,6 +94,12 @@ class LiveCattlePortal extends Component
         $this->cattle_id = null;
         session()->forget('intended_cattle_id');
         $this->resetErrorBag('quantity');
+    }
+
+    public function startNewRequest(): void
+    {
+        $this->submittedRequestNo = null;
+        $this->submittedSummary = null;
     }
 
     public function submitRequest(): void
@@ -110,19 +122,26 @@ class LiveCattlePortal extends Component
         }
 
         $validated = $this->validate([
-            'cattle_id' => ['nullable', 'integer', 'exists:cattle,id'],
-            'requested_category' => ['required', Rule::in(['bull', 'cow', 'heifer', 'steer', 'calf'])],
+            'cattle_id' => ['nullable', 'integer', Rule::exists('cattle', 'id')],
+            'requested_category' => ['required', Rule::in(['bull', 'cow', 'heifer', 'steer'])],
             'quantity' => ['required', 'integer', 'min:1', $this->cattle_id ? 'max:1' : 'max:100'],
             'preferred_delivery_date' => ['nullable', 'date', 'after_or_equal:today'],
             'customer_notes' => ['nullable', 'string', 'max:1500'],
         ]);
 
+        $selectedCattle = null;
+        if (! empty($validated['cattle_id'])) {
+            $selectedCattle = Cattle::query()->marketReady()->findOrFail((int) $validated['cattle_id']);
+        }
+
+        $qty = $selectedCattle ? 1 : (int) $validated['quantity'];
+
         $req = LiveCattleRequest::query()->create([
             'request_no' => LiveCattleRequest::generateRequestNo(),
             'user_id' => Auth::id(),
-            'cattle_id' => $validated['cattle_id'] ?: null,
+            'cattle_id' => $selectedCattle?->id,
             'requested_category' => $validated['requested_category'],
-            'quantity' => $validated['cattle_id'] ? 1 : $validated['quantity'],
+            'quantity' => $qty,
             'preferred_delivery_date' => $validated['preferred_delivery_date'] ?: null,
             'customer_notes' => $validated['customer_notes'] ?: null,
             'status' => 'pending',
@@ -134,16 +153,58 @@ class LiveCattlePortal extends Component
             'quantity' => $req->quantity,
         ]);
 
+        $this->submittedRequestNo = $req->request_no;
+        $this->submittedSummary = "{$qty}x " . ucfirst($req->requested_category) . ($selectedCattle ? " ({$selectedCattle->tag_number})" : '');
+
         $this->reset(['cattle_id', 'preferred_delivery_date', 'customer_notes']);
         $this->quantity = 1;
-        session()->flash('status', "Request {$req->request_no} submitted. Our team will quote pricing within 1-2 business days.");
+        session()->flash('status', "Request {$req->request_no} submitted. Updates and price quotes appear in your Live Cattle Requests tracker below within 1-2 working days.");
+    }
+
+    public function acceptQuote(int $requestId): void
+    {
+        $req = LiveCattleRequest::query()
+            ->where('user_id', Auth::id())
+            ->where('status', 'quoted')
+            ->findOrFail($requestId);
+
+        if ($req->quoted_price === null) {
+            session()->flash('quote_error', 'This quotation does not have a finalized RM price yet.');
+            return;
+        }
+
+        $req->update(['status' => 'approved']);
+
+        AuditLog::record('live_cattle_request.quote_accepted', $req, ['status' => 'quoted'], [
+            'status' => 'approved',
+            'quoted_price' => $req->quoted_price,
+        ], Auth::id());
+
+        session()->flash('quote_status', "Quote for {$req->request_no} accepted. Our operations team will prepare your delivery documentation and contact you.");
+    }
+
+    public function declineQuote(int $requestId): void
+    {
+        $req = LiveCattleRequest::query()
+            ->where('user_id', Auth::id())
+            ->where('status', 'quoted')
+            ->findOrFail($requestId);
+
+        $req->update(['status' => 'rejected']);
+
+        AuditLog::record('live_cattle_request.quote_declined', $req, ['status' => 'quoted'], [
+            'status' => 'rejected',
+            'quoted_price' => $req->quoted_price,
+        ], Auth::id());
+
+        session()->flash('quote_status', "Quote for {$req->request_no} declined.");
     }
 
     public function render()
     {
         $availableCattle = Cattle::query()
             ->with('operatingUnit:id,name')
-            ->where('status', 'active')
+            ->marketReady()
             ->when($this->search !== '', function ($q) {
                 $term = '%' . $this->search . '%';
                 $q->where(fn ($sub) => $sub->where('tag_number', 'like', $term)->orWhere('breed', 'like', $term));
@@ -151,10 +212,10 @@ class LiveCattlePortal extends Component
             ->when($this->categoryFilter !== '', fn ($q) => $q->where('category', $this->categoryFilter))
             ->when($this->unitFilter !== '', fn ($q) => $q->where('operating_unit_id', $this->unitFilter))
             ->orderBy('tag_number')
-            ->paginate(10, ['id', 'tag_number', 'category', 'breed', 'current_weight_kg', 'operating_unit_id']);
+            ->paginate(10, ['id', 'tag_number', 'category', 'gender', 'breed', 'date_of_birth', 'current_weight_kg', 'operating_unit_id']);
 
         $selectedAnimal = $this->cattle_id
-            ? Cattle::query()->where('status', 'active')->find($this->cattle_id, ['id', 'tag_number', 'category', 'breed', 'current_weight_kg'])
+            ? Cattle::query()->marketReady()->find($this->cattle_id, ['id', 'tag_number', 'category', 'breed', 'current_weight_kg'])
             : null;
 
         $units = OperatingUnit::query()

@@ -1,8 +1,8 @@
 @component('layouts.storefront', ['title' => 'Register'])
     <section class="max-w-md mx-auto px-4 py-12 sm:py-16">
-        <div class="bg-surface-card border border-border-strong/70 dark:border-hairline rounded-[14px] p-6 sm:p-8 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
-            <h1 class="text-2xl font-bold text-ink">Create Customer Account</h1>
-            <p class="mt-1 text-sm text-muted">Register to order SKFPSB agricultural products and submit live cattle requests.</p>
+        <div class="bg-surface-card border border-border-strong/70 dark:border-hairline rounded-card p-6 sm:p-8 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
+            <h1 class="text-2xl font-bold text-ink">Create your account</h1>
+            <p class="mt-1 text-sm text-muted">Order SKFPSB products, track deliveries, and request cattle quotes.</p>
 
             @if (!empty($authContext))
                 <div role="status" class="mt-4 px-3.5 py-2.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-xs font-medium text-emerald-900 dark:text-emerald-200">
@@ -62,8 +62,11 @@
                            type="password"
                            name="password"
                            required
+                           minlength="8"
                            autocomplete="new-password"
+                           aria-describedby="password-hint"
                            class="w-full h-12 px-3.5 rounded-lg border border-border-strong dark:border-hairline bg-canvas text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                    <p id="password-hint" class="mt-1.5 text-xs text-muted">At least 8 characters.</p>
                     @error('password')
                         <p role="alert" class="mt-1.5 text-xs font-medium text-error">{{ $message }}</p>
                     @enderror

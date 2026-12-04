@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Auth\NewPasswordController;
+use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\LivestockPdfController;
 use App\Http\Controllers\OrderReceiptPdfController;
@@ -8,6 +10,7 @@ use App\Http\Controllers\ReportExportController;
 use App\Http\Controllers\StripeWebhookController;
 use App\Http\Controllers\VoucherPdfController;
 use App\Models\Order;
+use App\Services\OrderService;
 use Illuminate\Http\Request;
 use App\Livewire\Admin\AuditLogViewer;
 use App\Livewire\Admin\CouponManagement;
@@ -56,6 +59,12 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [RegisteredUserController::class, 'create'])->name('register');
     Route::post('/register', [RegisteredUserController::class, 'store'])->name('register.store');
+
+    // Laravel's reset email links to the route named "password.reset".
+    Route::get('/forgot-password', [PasswordResetLinkController::class, 'create'])->name('password.request');
+    Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])->name('password.email');
+    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])->name('password.reset');
+    Route::post('/reset-password', [NewPasswordController::class, 'store'])->name('password.update');
 });
 
 Route::middleware('auth')->group(function () {
@@ -70,7 +79,7 @@ Route::middleware('auth')->group(function () {
         $orderNo = (string) $request->query('order', '');
         $order = $orderNo !== ''
             ? Order::query()
-                ->with(['items.product', 'coupon'])
+                ->with(['items.product', 'coupon', 'payment'])
                 ->where('user_id', $request->user()->id)
                 ->where('order_no', $orderNo)
                 ->first()
@@ -78,7 +87,50 @@ Route::middleware('auth')->group(function () {
 
         return view('storefront.checkout-success', ['order' => $order]);
     })->name('checkout.success');
-    Route::view('/checkout/cancel', 'storefront.checkout-cancel')->name('checkout.cancel');
+    Route::get('/checkout/cancel', function (Request $request) {
+        $orderNo = (string) $request->query('order', '');
+        $order = $orderNo !== ''
+            ? Order::query()
+                ->with(['items.product', 'payment'])
+                ->where('user_id', $request->user()->id)
+                ->where('order_no', $orderNo)
+                ->first()
+            : null;
+
+        return view('storefront.checkout-cancel', ['order' => $order]);
+    })->name('checkout.cancel');
+
+    Route::get('/account/orders/{order}/pay', function (Request $request, Order $order, OrderService $orders) {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        try {
+            return redirect()->away($orders->getPayableCheckoutUrl($order, $request->user()));
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('customer.orders')->with('error', $e->getMessage());
+        }
+    })->name('orders.pay-now');
+
+    Route::post('/account/orders/{order}/restore-cart', function (Request $request, Order $order, OrderService $orders) {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        $summary = $orders->restoreOrderItemsToCart($order, $request->user());
+        $message = $summary['added'] > 0
+            ? "Added items from {$order->order_no} back to your cart."
+            : 'None of the items from this order are currently in stock.';
+
+        return redirect()->route('cart.index')->with($summary['added'] > 0 ? 'status' : 'error', $message);
+    })->name('orders.restore-cart');
+
+    Route::post('/account/orders/{order}/cancel', function (Request $request, Order $order, OrderService $orders) {
+        abort_unless($order->user_id === $request->user()->id, 403);
+
+        try {
+            $orders->cancelUnpaidOrder($order, $request->user());
+            return redirect()->route('customer.orders')->with('status', "Order {$order->order_no} cancelled and reserved stock released.");
+        } catch (InvalidArgumentException $e) {
+            return redirect()->route('customer.orders')->with('error', $e->getMessage());
+        }
+    })->name('orders.cancel-unpaid');
 });
 
 // Internal Operations Dashboard & Modules 2, 3, 5, 6 (Admin & Staff)

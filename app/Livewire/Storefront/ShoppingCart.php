@@ -16,6 +16,11 @@ class ShoppingCart extends Component
     public ?string $couponError = null;
     public ?string $couponSuccess = null;
 
+    /**
+     * @var array<int, string>
+     */
+    public array $stockNotices = [];
+
     public function mount(): void
     {
         $this->appliedCouponId = session('applied_coupon_id');
@@ -30,12 +35,24 @@ class ShoppingCart extends Component
     public function increment(int $cartItemId): void
     {
         $item = CartItem::forCurrentActor()->with('product')->findOrFail($cartItemId);
+        $maxStock = max(0, (int) floor($item->product->available_stock));
 
-        if ($item->quantity + 1 > $item->product->available_stock) {
-            session()->flash('error', "Only {$item->product->available_stock} {$item->product->unit_of_measure} available for {$item->product->name}.");
+        if ($maxStock < 1) {
+            $this->stockNotices[$cartItemId] = "{$item->product->name} is currently out of stock.";
             return;
         }
 
+        if ($item->quantity + 1 > $maxStock) {
+            if ($item->quantity > $maxStock) {
+                $item->update(['quantity' => $maxStock]);
+                $this->dispatch('cart-updated');
+            }
+            $this->stockNotices[$cartItemId] = $item->product->stockClampedMessage($maxStock);
+            $this->dispatch('sync-cart-qty', id: $cartItemId, qty: $maxStock);
+            return;
+        }
+
+        unset($this->stockNotices[$cartItemId]);
         $item->increment('quantity');
         $this->dispatch('cart-updated');
     }
@@ -43,6 +60,7 @@ class ShoppingCart extends Component
     public function decrement(int $cartItemId): void
     {
         $item = CartItem::forCurrentActor()->findOrFail($cartItemId);
+        unset($this->stockNotices[$cartItemId]);
 
         if ($item->quantity <= 1) {
             $item->delete();
@@ -55,6 +73,7 @@ class ShoppingCart extends Component
 
     public function removeItem(int $cartItemId): void
     {
+        unset($this->stockNotices[$cartItemId]);
         CartItem::forCurrentActor()->where('id', $cartItemId)->delete();
         $this->dispatch('cart-updated');
     }
@@ -62,15 +81,28 @@ class ShoppingCart extends Component
     public function updateQuantity(int $cartItemId, int $qty): void
     {
         $item = CartItem::forCurrentActor()->with('product')->findOrFail($cartItemId);
+        unset($this->stockNotices[$cartItemId]);
+        $maxStock = max(0, (int) floor($item->product->available_stock));
 
         if ($qty < 1) {
-            session()->flash('error', "Minimum quantity is 1. Use Remove to delete {$item->product->name} from your cart.");
+            $msg = "Minimum quantity is 1. Use Remove to delete {$item->product->name} from your cart.";
+            $this->stockNotices[$cartItemId] = $msg;
+            session()->flash('error', $msg);
+            $this->dispatch('sync-cart-qty', id: $cartItemId, qty: $item->quantity);
             return;
         }
 
-        if ($qty > $item->product->available_stock) {
-            $available = number_format($item->product->available_stock, 0);
-            session()->flash('error', "Only {$available} x {$item->product->unit_of_measure} available for {$item->product->name}.");
+        if ($maxStock < 1) {
+            $this->stockNotices[$cartItemId] = "{$item->product->name} is currently out of stock.";
+            $this->dispatch('sync-cart-qty', id: $cartItemId, qty: $item->quantity);
+            return;
+        }
+
+        if ($qty > $maxStock) {
+            $item->update(['quantity' => $maxStock]);
+            $this->stockNotices[$cartItemId] = $item->product->stockClampedMessage($maxStock);
+            $this->dispatch('cart-updated');
+            $this->dispatch('sync-cart-qty', id: $cartItemId, qty: $maxStock);
             return;
         }
 
@@ -154,6 +186,8 @@ class ShoppingCart extends Component
             'discount' => $discount,
             'total' => $total,
             'appliedCoupon' => $appliedCoupon,
+            'totalWeight' => CartItem::weightSummary($items),
+            'deliveryNote' => GeneralSetting::deliveryNote(),
             'reserveMinutes' => max(1, (int) GeneralSetting::getValue('stock_reservation_minutes', 5)),
         ]);
     }

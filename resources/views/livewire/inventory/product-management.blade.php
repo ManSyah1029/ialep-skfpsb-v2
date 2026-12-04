@@ -183,6 +183,24 @@
                             @error('low_stock_threshold') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="prod-weight" class="block text-xs font-semibold text-ink mb-1">Net Weight per Unit (kg)</label>
+                            <input id="prod-weight" type="number" step="0.001" min="0" wire:model="net_weight_kg" aria-describedby="prod-weight-hint" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                            <p id="prod-weight-hint" class="text-[11px] text-muted mt-1">Customers see RM per kg from this. Leave blank if the weight is not known.</p>
+                            @error('net_weight_kg') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="prod-storage" class="block text-xs font-semibold text-ink mb-1">Storage</label>
+                            <select id="prod-storage" wire:model="storage_type" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                                <option value="">Not stated</option>
+                                @foreach (\App\Models\Product::STORAGE_TYPES as $storageValue => $storageLabel)
+                                    <option value="{{ $storageValue }}">{{ $storageLabel }}</option>
+                                @endforeach
+                            </select>
+                            @error('storage_type') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        </div>
+                    </div>
                     <div>
                         <label for="prod-desc" class="block text-xs font-semibold text-ink mb-1">Description</label>
                         <textarea id="prod-desc" rows="2" wire:model="description" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none"></textarea>

@@ -33,6 +33,26 @@ class GeneralSetting extends Model
         return $cached ?? $default;
     }
 
+    /**
+     * Orders have no delivery fee field, so the fallback only states what the checkout does.
+     */
+    public static function deliveryNote(): string
+    {
+        $note = trim((string) self::getValue('delivery_note', ''));
+
+        return $note !== '' ? $note : 'No delivery fee is added at checkout.';
+    }
+
+    public static function supportPhone(): string
+    {
+        return trim((string) self::getValue('company_phone', ''));
+    }
+
+    public static function supportEmail(): string
+    {
+        return trim((string) self::getValue('company_email', ''));
+    }
+
     public static function setValue(string $key, mixed $value, ?string $group = null, ?string $description = null): self
     {
         $attributes = ['value' => $value !== null ? (string) $value : null];

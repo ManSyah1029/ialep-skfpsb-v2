@@ -1,234 +1,164 @@
-<section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
-    <a href="{{ route('catalog.index') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
+<section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-12 space-y-2 sm:space-y-6">
+    <a href="{{ route('catalog.index') }}" class="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink">
         &larr; Back to Catalog
     </a>
 
-    @if (session('status'))
-        <div role="status" aria-live="polite" class="px-4 py-3 rounded-[10px] bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
-            <span class="flex items-center gap-2">
-                <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                </svg>
-                <span>{{ session('status') }}</span>
-            </span>
-            <a href="{{ route('cart.index') }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4 flex-shrink-0">Go to Cart</a>
-        </div>
-    @endif
-
     @php
-        $handlingNote = match ($product->category->slug) {
-            'processed-beef' => 'Chilled halal-certified processing; cold-chain Sabah dispatch.',
-            'animal-feed' => 'Moisture-controlled storage; synchronized with estate herd feeding.',
-            default => 'Direct warehouse dispatch across Sabah estates and commercial buyers.',
-        };
         $unitPrice = (float) $product->price;
+        $netWeight = $product->net_weight_kg !== null ? (float) $product->net_weight_kg : null;
+        $inStock = $product->available_stock >= 1;
         $maxOrderStock = max(1, (int) $product->available_stock);
+        $stockTone = ! $inStock ? 'text-error' : ($product->isLowStock() ? 'text-amber-700 dark:text-amber-400' : 'text-ink');
     @endphp
 
-    @if ($product->image_path)
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            <div class="aspect-square rounded-[14px] bg-surface-soft border border-hairline overflow-hidden">
-                <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" width="600" height="600" class="w-full h-full aspect-square object-cover">
-            </div>
+    {{-- Phones read top to bottom: name, order panel, then details. Desktop keeps the panel beside both. --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-x-10 gap-y-5 sm:gap-y-8 items-start">
+        <div class="lg:col-span-7 space-y-4 sm:space-y-6">
+            @if ($product->image_path)
+                <img src="{{ asset('storage/' . $product->image_path) }}" alt="{{ $product->name }}" width="1200" height="800" class="w-full aspect-[2/1] sm:aspect-[3/2] object-cover rounded-card border border-hairline">
+            @endif
 
-            <div class="bg-surface-card border border-hairline rounded-[14px] p-6 sm:p-7 space-y-5">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-semibold text-muted uppercase tracking-wider">{{ $product->category->name }}</span>
-                        <span class="px-2 py-0.5 rounded-full bg-surface-soft border border-hairline text-[11px] font-semibold text-ink tabular-nums">{{ $product->sku }}</span>
-                        @if ($product->is_feed_item)
-                            <span class="px-2 py-0.5 rounded-full bg-surface-strong text-[11px] font-semibold text-ink">Estate Feed</span>
-                        @endif
-                    </div>
-                    <h1 class="mt-2 text-2xl font-bold text-ink leading-snug">{{ $product->name }}</h1>
-                    <p class="mt-3 text-2xl font-bold text-ink tabular-nums">
-                        RM {{ number_format($unitPrice, 2) }}
-                        <span class="text-sm font-normal text-muted">/ {{ $product->unit_of_measure }}</span>
-                    </p>
-                </div>
-
-                <p class="text-sm text-body leading-relaxed">{{ $product->description }}</p>
-
-                <dl class="grid grid-cols-2 gap-4 py-4 border-y border-hairline-soft text-sm">
-                    <div>
-                        <dt class="text-xs text-muted">Availability</dt>
-                        <dd class="mt-0.5 font-semibold tabular-nums {{ $product->available_stock > 0 ? 'text-ink' : 'text-error' }}">
-                            {{ $product->available_stock > 0 ? number_format($product->available_stock, 0) . ' x ' . $product->unit_of_measure : 'Out of stock' }}
-                        </dd>
-                    </div>
-                    <div>
-                        <dt class="text-xs text-muted">Dispatch Unit</dt>
-                        <dd class="mt-0.5 font-semibold text-ink">{{ $product->operatingUnit?->name ?? 'SKFPSB Warehouse' }}</dd>
-                    </div>
-                </dl>
-
-                <form wire:submit="addToCart" class="space-y-4" x-data="{ maxStock: {{ $maxOrderStock }} }">
-                    <div class="flex flex-wrap items-center gap-3">
-                        <label for="detail-qty" class="text-sm font-medium text-ink">Quantity</label>
-                        <div class="inline-flex items-center border border-hairline rounded-lg overflow-hidden bg-canvas">
-                            <button type="button"
-                                    aria-label="Decrease quantity"
-                                    @click="$wire.quantity = Math.max(1, Number($wire.quantity || 1) - 1)"
-                                    :disabled="Number($wire.quantity || 1) <= 1 || {{ $product->available_stock < 1 ? 'true' : 'false' }}"
-                                    class="w-11 h-11 flex items-center justify-center text-ink hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                                &minus;
-                            </button>
-                            <input id="detail-qty" type="number" min="1" max="{{ $maxOrderStock }}" wire:model="quantity"
-                                   @disabled($product->available_stock < 1)
-                                   class="no-spinner w-16 h-11 px-2 text-center border-x border-hairline bg-canvas text-sm font-semibold text-ink tabular-nums focus:outline-none">
-                            <button type="button"
-                                    aria-label="Increase quantity"
-                                    @click="$wire.quantity = Math.min(maxStock, Number($wire.quantity || 1) + 1)"
-                                    :disabled="Number($wire.quantity || 1) >= maxStock || {{ $product->available_stock < 1 ? 'true' : 'false' }}"
-                                    class="w-11 h-11 flex items-center justify-center text-ink hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
-                                +
-                            </button>
-                        </div>
-                    </div>
-                    @error('quantity') <p class="text-xs font-medium text-error">{{ $message }}</p> @enderror
-
-                    <button type="submit"
-                            wire:loading.attr="disabled"
-                            wire:target="addToCart"
-                            @disabled($product->available_stock < 1)
-                            class="w-full h-12 rounded-lg text-sm font-semibold motion-safe:transition-all duration-150 {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary active:scale-[0.98]' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
-                        <span wire:loading.remove wire:target="addToCart">{{ $product->available_stock > 0 ? 'Add to Shopping Cart' : 'Out of Stock' }}</span>
-                        <span wire:loading wire:target="addToCart">Adding...</span>
-                    </button>
-                </form>
+            <div class="space-y-2 sm:space-y-3">
+                <p class="flex flex-wrap items-center gap-2 text-sm text-muted">
+                    <a href="{{ route('catalog.index', ['category' => $product->category->slug]) }}" class="underline underline-offset-4 hover:text-ink">{{ $product->category->name }}</a>
+                    @if ($product->is_feed_item)
+                        <span class="px-2 py-0.5 rounded-full bg-surface-strong text-xs font-semibold text-ink">Estate Feed</span>
+                    @endif
+                </p>
+                <h1 class="text-2xl sm:text-[28px] font-bold text-ink leading-snug text-balance">{{ $product->name }}</h1>
+                <p class="text-sm sm:text-base text-body leading-relaxed max-w-[65ch]">{{ $product->description }}</p>
             </div>
         </div>
-    @else
-        <!-- Purposeful Spec-First SKFPSB Agricultural Datasheet (No Product Image) -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <article class="lg:col-span-7 bg-surface-card border border-hairline rounded-[14px] overflow-hidden">
-                <div class="bg-surface-soft px-6 py-5 border-b border-hairline space-y-3">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-0.5 rounded-full bg-canvas border border-hairline text-xs font-semibold text-ink tabular-nums">
-                            {{ $product->sku }}
-                        </span>
-                        <span class="text-xs font-semibold text-muted uppercase tracking-wider">
-                            {{ $product->category->name }}
-                        </span>
-                        @if ($product->is_feed_item)
-                            <span class="px-2.5 py-0.5 rounded-full bg-surface-strong text-xs font-semibold text-ink">
-                                Estate Feed Item
-                            </span>
-                        @endif
-                    </div>
 
-                    <h1 class="text-2xl sm:text-[28px] font-bold text-ink leading-snug">{{ $product->name }}</h1>
-                    <p class="text-sm text-body leading-relaxed">{{ $product->description }}</p>
-                </div>
+        <aside aria-label="Order {{ $product->name }}" class="lg:col-span-5 lg:row-span-2 bg-surface-card border border-hairline rounded-card p-5 sm:p-6 space-y-4 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
+            <div>
+                <p class="text-3xl font-bold text-ink tabular-nums leading-tight">
+                    RM {{ number_format($unitPrice, 2) }}
+                    <span class="text-sm font-normal text-muted">per {{ $product->pack_label }}</span>
+                </p>
+                <p class="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-sm tabular-nums">
+                    @if ($product->price_per_kg !== null)
+                        <span class="text-body">RM {{ number_format($product->price_per_kg, 2) }}/kg</span>
+                    @endif
+                    <span class="font-semibold {{ $stockTone }}">{{ $product->stock_label }}</span>
+                </p>
+            </div>
 
-                <div class="p-6 space-y-4">
-                    <h2 class="text-xs font-semibold text-muted uppercase tracking-wider">Commercial Specifications &amp; Availability</h2>
-                    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <div class="p-3.5 rounded-lg bg-surface-soft border border-hairline-soft">
-                            <dt class="text-xs text-muted">SKU Reference</dt>
-                            <dd class="mt-1 text-sm font-semibold text-ink tabular-nums">{{ $product->sku }}</dd>
-                        </div>
-                        <div class="p-3.5 rounded-lg bg-surface-soft border border-hairline-soft">
-                            <dt class="text-xs text-muted">Pack / Billing Unit</dt>
-                            <dd class="mt-1 text-sm font-semibold text-ink">{{ $product->unit_of_measure }}</dd>
-                        </div>
-                        <div class="p-3.5 rounded-lg bg-surface-soft border border-hairline-soft">
-                            <dt class="text-xs text-muted">Live Warehouse Stock</dt>
-                            <dd class="mt-1 text-sm font-semibold tabular-nums {{ $product->available_stock < 1 ? 'text-error' : ($product->isLowStock() ? 'text-amber-700 dark:text-amber-400' : 'text-ink') }}">
-                                @if ($product->available_stock < 1)
-                                    Out of stock
-                                @elseif ($product->isLowStock())
-                                    Low stock: {{ number_format($product->available_stock, 0) }} x {{ $product->unit_of_measure }}
-                                @else
-                                    {{ number_format($product->available_stock, 0) }} x {{ $product->unit_of_measure }} available
-                                @endif
-                            </dd>
-                        </div>
-                        <div class="p-3.5 rounded-lg bg-surface-soft border border-hairline-soft">
-                            <dt class="text-xs text-muted">Dispatch Origin</dt>
-                            <dd class="mt-1 text-sm font-semibold text-ink">{{ $product->operatingUnit?->name ?? 'SKFPSB Warehouse' }}</dd>
-                        </div>
-                        <div class="p-3.5 rounded-lg bg-surface-soft border border-hairline-soft sm:col-span-2">
-                            <dt class="text-xs text-muted">Handling &amp; Fulfillment</dt>
-                            <dd class="mt-1 text-sm text-body">{{ $handlingNote }}</dd>
-                        </div>
-                    </dl>
-                </div>
-            </article>
-
-            <aside class="lg:col-span-5 bg-surface-card border border-hairline rounded-[14px] p-6 space-y-5 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
-                <div>
-                    <p class="text-xs font-semibold text-muted uppercase tracking-wider">Unit Price</p>
-                    <p class="mt-1 text-3xl font-bold text-ink tabular-nums">
-                        RM {{ number_format($unitPrice, 2) }}
-                        <span class="text-sm font-normal text-muted">/ {{ $product->unit_of_measure }}</span>
-                    </p>
-                </div>
-
-                <form wire:submit="addToCart"
-                      class="space-y-4"
-                      x-data="{
-                          maxStock: {{ $maxOrderStock }},
-                          unitPrice: {{ $unitPrice }},
-                          addBulk(n) {
-                              const current = Number($wire.quantity || 1);
-                              $wire.quantity = Math.min(this.maxStock, current + n);
-                          }
-                      }">
+            <form wire:submit="addToCart"
+                  class="space-y-4"
+                  x-data="{
+                      maxStock: {{ $maxOrderStock }},
+                      unitPrice: {{ $unitPrice }},
+                      unitWeight: {{ $netWeight ?? 0 }},
+                      clampMsg: '',
+                      get qty() { return Math.max(1, Number($wire.quantity || 1)); },
+                      setQty(n, el = null) {
+                          const raw = Math.floor(Number(n) || 1);
+                          const clamped = Math.min(this.maxStock, Math.max(1, raw));
+                          this.clampMsg = raw > this.maxStock
+                              ? 'Adjusted to ' + this.maxStock + ' (maximum stock available).'
+                              : '';
+                          if (el) el.value = clamped;
+                          $wire.quantity = clamped;
+                      },
+                      money(n) { return n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
+                      weight(n) { return n.toLocaleString('en-MY', { maximumFractionDigits: 3 }); }
+                  }">
+                @if ($inStock)
                     <div class="space-y-2">
-                        <div class="flex items-center justify-between gap-3">
-                            <label for="detail-qty" class="text-sm font-medium text-ink">Order Quantity</label>
-                            <div class="inline-flex items-center border border-hairline rounded-lg overflow-hidden bg-canvas">
+                        <label for="detail-qty" class="block text-sm font-medium text-ink">Quantity</label>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <div class="inline-flex items-center border border-control rounded-lg bg-canvas">
                                 <button type="button"
                                         aria-label="Decrease quantity"
-                                        @click="$wire.quantity = Math.max(1, Number($wire.quantity || 1) - 1)"
-                                        :disabled="Number($wire.quantity || 1) <= 1 || {{ $product->available_stock < 1 ? 'true' : 'false' }}"
-                                        class="w-11 h-11 flex items-center justify-center text-ink hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        @click="setQty(qty - 1)"
+                                        :disabled="qty <= 1"
+                                        class="w-11 h-11 flex items-center justify-center rounded-l-lg text-ink hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     &minus;
                                 </button>
                                 <input id="detail-qty" type="number" min="1" max="{{ $maxOrderStock }}" wire:model="quantity"
-                                       @disabled($product->available_stock < 1)
-                                       class="no-spinner w-16 h-11 px-2 text-center border-x border-hairline bg-canvas text-sm font-semibold text-ink tabular-nums focus:outline-none">
+                                       @change="setQty($event.target.value, $event.target)"
+                                       @error('quantity') aria-invalid="true" aria-describedby="detail-qty-error" @enderror
+                                       class="no-spinner w-14 h-11 px-1 text-center border-x border-hairline bg-canvas text-sm font-semibold text-ink tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-ink">
                                 <button type="button"
                                         aria-label="Increase quantity"
-                                        @click="$wire.quantity = Math.min(maxStock, Number($wire.quantity || 1) + 1)"
-                                        :disabled="Number($wire.quantity || 1) >= maxStock || {{ $product->available_stock < 1 ? 'true' : 'false' }}"
-                                        class="w-11 h-11 flex items-center justify-center text-ink hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
+                                        @click="setQty(qty + 1)"
+                                        :disabled="qty >= maxStock"
+                                        class="w-11 h-11 flex items-center justify-center rounded-r-lg text-ink hover:bg-surface-soft disabled:opacity-40 disabled:cursor-not-allowed transition-colors">
                                     +
                                 </button>
                             </div>
-                        </div>
-
-                        @if ($product->available_stock >= 5)
-                            <div class="flex items-center justify-end gap-2">
-                                <span class="text-xs text-muted">Quick add:</span>
-                                <button type="button" @click="addBulk(5)" class="px-2.5 py-1 rounded-md border border-hairline bg-surface-soft hover:border-ink text-xs font-semibold text-ink tabular-nums">+5</button>
-                                @if ($product->available_stock >= 10)
-                                    <button type="button" @click="addBulk(10)" class="px-2.5 py-1 rounded-md border border-hairline bg-surface-soft hover:border-ink text-xs font-semibold text-ink tabular-nums">+10</button>
+                            @foreach ([5, 10] as $step)
+                                @if ($product->available_stock > $step)
+                                    <button type="button" aria-label="Add {{ $step }} to quantity" @click="setQty(qty + {{ $step }})" class="min-w-[44px] h-11 px-2.5 rounded-lg border border-hairline hover:border-ink text-sm font-semibold text-ink tabular-nums">+{{ $step }}</button>
                                 @endif
-                            </div>
+                            @endforeach
+                        </div>
+                        @if ($stockNotice)
+                            <p role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ $stockNotice }}</p>
+                        @else
+                            <p x-show="clampMsg" x-cloak x-text="clampMsg" role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400"></p>
                         @endif
+                        @error('quantity') <p id="detail-qty-error" role="alert" class="text-sm font-medium text-error">{{ $message }}</p> @enderror
                     </div>
 
-                    @error('quantity') <p class="text-xs font-medium text-error">{{ $message }}</p> @enderror
-
-                    <div class="pt-3 border-t border-hairline-soft flex items-center justify-between text-sm">
-                        <span class="text-muted">Estimated Line Total</span>
-                        <span class="font-bold text-ink tabular-nums">RM <span x-text="(Math.max(1, Number($wire.quantity || 1)) * unitPrice).toFixed(2)">{{ number_format($unitPrice, 2) }}</span></span>
+                    <div class="pt-3 border-t border-hairline-soft flex items-baseline justify-between gap-4 text-sm">
+                        <span class="text-muted">Total @if ($netWeight) <span class="tabular-nums">(<span x-text="weight(qty * unitWeight)">{{ $netWeight }}</span> kg)</span> @endif</span>
+                        <span class="text-base font-bold text-ink tabular-nums">RM <span x-text="money(qty * unitPrice)">{{ number_format($unitPrice, 2) }}</span></span>
                     </div>
+                @endif
 
+                <div data-magnetic wire:ignore.self>
                     <button type="submit"
                             wire:loading.attr="disabled"
                             wire:target="addToCart"
-                            @disabled($product->available_stock < 1)
-                            class="w-full h-12 rounded-lg text-sm font-semibold motion-safe:transition-all duration-150 {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary active:scale-[0.98]' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
-                        <span wire:loading.remove wire:target="addToCart">{{ $product->available_stock > 0 ? 'Add to Shopping Cart' : 'Out of Stock' }}</span>
+                            @disabled(! $inStock)
+                            class="w-full h-12 rounded-lg text-sm font-semibold motion-safe:transition duration-150 {{ $inStock ? 'bg-primary hover:bg-primary-active text-on-primary active:scale-[0.98]' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
+                        <span wire:loading.remove wire:target="addToCart">{{ $inStock ? 'Add to Cart' : 'Out of Stock' }}</span>
                         <span wire:loading wire:target="addToCart">Adding...</span>
                     </button>
+                </div>
+            </form>
 
-                    <p class="text-xs text-muted text-center">Supports Online Banking (FPX), Card, and Cash on Delivery across Sabah.</p>
-                </form>
-            </aside>
+            <dl class="pt-4 border-t border-hairline-soft space-y-2 text-sm">
+                <div class="flex items-baseline gap-4">
+                    <dt class="w-20 flex-shrink-0 text-muted">Delivery</dt>
+                    <dd class="text-body text-pretty">{{ $deliveryNote }}</dd>
+                </div>
+                <div class="flex items-baseline gap-4">
+                    <dt class="w-20 flex-shrink-0 text-muted">Payment</dt>
+                    <dd class="text-body text-pretty">FPX online banking, card, or cash on delivery</dd>
+                </div>
+            </dl>
+        </aside>
+
+        <div class="lg:col-span-7 space-y-3">
+            <h2 class="text-base font-semibold text-ink">Product details</h2>
+            <dl class="border-y border-hairline divide-y divide-hairline text-sm">
+                <div class="py-3 flex items-baseline justify-between gap-6">
+                    <dt class="text-muted">SKU</dt>
+                    <dd class="font-medium text-ink text-right tabular-nums">{{ $product->sku }}</dd>
+                </div>
+                <div class="py-3 flex items-baseline justify-between gap-6">
+                    <dt class="text-muted">Sold by</dt>
+                    <dd class="font-medium text-ink text-right">{{ $product->unit_of_measure }}</dd>
+                </div>
+                <div class="py-3 flex items-baseline justify-between gap-6">
+                    <dt class="text-muted">Net weight</dt>
+                    <dd class="text-right tabular-nums {{ $netWeight ? 'font-medium text-ink' : 'text-muted' }}">{{ $netWeight ? \App\Models\Product::formatWeight($netWeight) : 'Not listed' }}</dd>
+                </div>
+                @if ($product->storage_type)
+                    <div class="py-3 flex items-baseline justify-between gap-6">
+                        <dt class="text-muted">Storage</dt>
+                        <dd class="font-medium text-ink text-right">{{ \App\Models\Product::STORAGE_TYPES[$product->storage_type] ?? $product->storage_type }}</dd>
+                    </div>
+                @endif
+                <div class="py-3 flex items-baseline justify-between gap-6">
+                    <dt class="text-muted">Ships from</dt>
+                    <dd class="font-medium text-ink text-right">{{ $product->operatingUnit?->name ?? 'SKFPSB Warehouse' }}</dd>
+                </div>
+            </dl>
+            <x-support-contact class="text-sm text-muted" lead="Questions about this product?" />
         </div>
-    @endif
+    </div>
 </section>

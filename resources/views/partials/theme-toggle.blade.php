@@ -9,7 +9,7 @@
             }
         }"
         @click="toggle()"
-        class="p-2 rounded-full hover:bg-surface-soft dark:hover:bg-slate-700 text-ink dark:text-slate-200 transition-colors"
+        class="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-full hover:bg-surface-soft dark:hover:bg-slate-700 text-ink dark:text-slate-200 transition-colors"
         :aria-label="dark ? 'Switch to light mode' : 'Switch to dark mode'"
         :title="dark ? 'Switch to light mode' : 'Switch to dark mode'">
     <svg x-show="dark" x-cloak class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">

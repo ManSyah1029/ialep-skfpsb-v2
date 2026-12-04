@@ -14,6 +14,7 @@
     --color-hairline: #dddddd;
     --color-hairline-soft: #ebebeb;
     --color-border-strong: #c1c1c1;
+    --color-control: #8a8a8a;
     --color-canvas: #ffffff;
     --color-surface-soft: #f7f7f7;
     --color-surface-card: #ffffff;
@@ -25,6 +26,7 @@
     --color-error-hover: #b32505;
     --color-danger-bg: #b91c1c;
     --color-danger-bg-hover: #991b1b;
+    --radius-card: 14px;
 }
 
 @layer base {
@@ -112,12 +114,63 @@
         --color-hairline: #334155;
         --color-hairline-soft: #1e293b;
         --color-border-strong: #475569;
+        --color-control: #6f809a;
         --color-on-dark: #0f172a;
         --color-primary-disabled: #064e3b;
         --color-danger: #fb7185;
         --color-error: #fb7185;
         --color-error-hover: #fda4af;
         color-scheme: dark;
+    }
+
+    /* Softer corners for customers; the ERP keeps the tighter defaults. */
+    .storefront {
+        --radius-md: 10px;
+        --radius-lg: 12px;
+        --radius-card: 20px;
+    }
+
+    /* Storefront cards sit on surface-card, which matches the ERP's dark soft and divider colors. */
+    .dark .storefront {
+        --color-surface-soft: #273549;
+        --color-hairline-soft: #334155;
+        --color-hairline: #3f4e65;
+    }
+
+    /* Fields need a 3:1 edge (WCAG 1.4.11), which the card hairline does not give. */
+    .storefront :is(input, select, textarea) {
+        --color-hairline: var(--color-control);
+        --color-border-strong: var(--color-control);
+    }
+
+    .storefront ::placeholder {
+        color: var(--color-muted);
+        opacity: 1;
+    }
+
+    /* Shows the intro text anyway if storefront.js never arrives. */
+    .intro-pending [data-intro] {
+        opacity: 0;
+        animation: intro-fallback 1ms linear 1500ms forwards;
+    }
+
+    @keyframes intro-fallback {
+        to {
+            opacity: 1;
+        }
+    }
+}
+
+/* Only for surfaces that float over scrolling content: the header and the cart toast. */
+@utility glass {
+    background-color: color-mix(in srgb, var(--color-canvas) 78%, transparent);
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+
+    @media (prefers-reduced-transparency: reduce) {
+        background-color: var(--color-canvas);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
     }
 }
 

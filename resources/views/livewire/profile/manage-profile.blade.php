@@ -1,6 +1,6 @@
 <div class="max-w-3xl mx-auto px-4 sm:px-6 py-8 space-y-6">
     <!-- Profile Details Card -->
-    <section class="bg-canvas border border-hairline rounded-[14px] p-6">
+    <section class="bg-canvas border border-hairline rounded-card p-6">
         <h2 class="text-lg font-semibold text-ink">Account Details</h2>
         <p class="mt-1 text-sm text-muted">Update your name, email address, and contact phone number.</p>
 
@@ -51,7 +51,7 @@
     </section>
 
     <!-- Change Password Card -->
-    <section class="bg-canvas border border-hairline rounded-[14px] p-6">
+    <section class="bg-canvas border border-hairline rounded-card p-6">
         <h2 class="text-lg font-semibold text-ink">Change Password</h2>
         <p class="mt-1 text-sm text-muted">Use a strong password to keep your iALEP account secure.</p>
 

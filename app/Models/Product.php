@@ -6,10 +6,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Product extends Model
 {
     use HasFactory;
+
+    public const STORAGE_TYPES = [
+        'ambient' => 'Keep dry at room temperature',
+        'chilled' => 'Keep chilled',
+        'frozen' => 'Keep frozen',
+    ];
 
     protected $fillable = [
         'product_category_id',
@@ -19,6 +26,8 @@ class Product extends Model
         'slug',
         'description',
         'unit_of_measure',
+        'net_weight_kg',
+        'storage_type',
         'price',
         'stock_quantity',
         'reserved_quantity',
@@ -31,6 +40,7 @@ class Product extends Model
     protected function casts(): array
     {
         return [
+            'net_weight_kg' => 'decimal:3',
             'price' => 'decimal:2',
             'stock_quantity' => 'decimal:2',
             'reserved_quantity' => 'decimal:2',
@@ -48,6 +58,78 @@ class Product extends Model
     public function isLowStock(): bool
     {
         return $this->available_stock <= (float) $this->low_stock_threshold;
+    }
+
+    public function getPricePerKgAttribute(): ?float
+    {
+        $weight = (float) $this->net_weight_kg;
+
+        return $weight > 0 ? round((float) $this->price / $weight, 2) : null;
+    }
+
+    /**
+     * What one unit of the price buys, e.g. "50kg bag", "2 kg pack", or "kg".
+     */
+    public function getPackLabelAttribute(): string
+    {
+        $unit = trim((string) $this->unit_of_measure);
+        $weight = (float) $this->net_weight_kg;
+
+        if ($weight <= 0 || strtolower($unit) === 'kg' || preg_match('/\d/', $unit)) {
+            return $unit;
+        }
+
+        return self::formatWeight($weight) . ' ' . $unit;
+    }
+
+    public function getStockLabelAttribute(): string
+    {
+        if ($this->available_stock < 1) {
+            return 'Out of stock';
+        }
+
+        $count = number_format(floor($this->available_stock)) . (strtolower(trim((string) $this->unit_of_measure)) === 'kg' ? ' kg' : '');
+
+        return $this->isLowStock() ? "Low stock: {$count} left" : "{$count} in stock";
+    }
+
+    /**
+     * Tells the customer why the quantity was refused and what they can still add.
+     */
+    public function stockLimitMessage(int $alreadyInCart = 0): string
+    {
+        $available = (int) floor($this->available_stock);
+
+        if ($available < 1) {
+            return "{$this->name} is out of stock.";
+        }
+
+        if ($alreadyInCart === 0) {
+            return "Only {$available} in stock for {$this->name}. Lower the quantity and try again.";
+        }
+
+        $remaining = max(0, $available - $alreadyInCart);
+
+        return $remaining === 0
+            ? "Your cart already has all {$available} in stock for {$this->name}."
+            : "Your cart already has {$alreadyInCart} of the {$available} in stock for {$this->name}. You can add up to {$remaining} more.";
+    }
+
+    public function stockClampedMessage(int $clampedQty): string
+    {
+        $unit = trim((string) $this->unit_of_measure);
+        $unitLabel = strtolower($unit) === 'kg'
+            ? 'kg'
+            : ($unit !== '' ? Str::plural($unit, $clampedQty) : Str::plural('unit', $clampedQty));
+
+        return "Adjusted to {$clampedQty} {$unitLabel} (maximum stock available).";
+    }
+
+    public static function formatWeight(float $kg): string
+    {
+        $decimals = strlen(rtrim(substr(number_format($kg, 3, '.', ''), -3), '0'));
+
+        return number_format($kg, $decimals) . ' kg';
     }
 
     public function category(): BelongsTo

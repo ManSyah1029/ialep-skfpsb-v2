@@ -31,6 +31,13 @@ class Payment extends Model
         ];
     }
 
+    public function getCheckoutUrlAttribute(): ?string
+    {
+        $url = $this->payload['checkout_url'] ?? null;
+
+        return is_string($url) && $url !== '' ? $url : null;
+    }
+
     public function order(): BelongsTo
     {
         return $this->belongsTo(Order::class);

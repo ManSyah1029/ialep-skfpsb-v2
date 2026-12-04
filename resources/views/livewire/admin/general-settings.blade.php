@@ -27,11 +27,33 @@
                     @error('company_address') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
 
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="company-phone" class="block text-sm font-medium text-ink mb-1.5">Contact phone</label>
+                        <input id="company-phone" type="tel" wire:model="company_phone" aria-describedby="company-contact-hint"
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                        @error('company_phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="company-email" class="block text-sm font-medium text-ink mb-1.5">Contact email</label>
+                        <input id="company-email" type="email" wire:model="company_email" aria-describedby="company-contact-hint"
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                        @error('company_email') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+                <p id="company-contact-hint" class="text-xs text-muted">Customers see these on the storefront, the log in page, and receipts. A blank field is hidden.</p>
+            </div>
+
+            <div class="space-y-4">
+                <h3 class="text-sm font-semibold text-ink border-b border-hairline-soft pb-2">Storefront Delivery</h3>
+
                 <div>
-                    <label for="company-phone" class="block text-sm font-medium text-ink mb-1.5">Contact phone</label>
-                    <input id="company-phone" type="text" wire:model="company_phone"
-                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                    @error('company_phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    <label for="delivery-note" class="block text-sm font-medium text-ink mb-1.5">Delivery terms</label>
+                    <textarea id="delivery-note" rows="2" maxlength="200" wire:model="delivery_note" aria-describedby="delivery-note-hint"
+                              class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none"></textarea>
+                    <p id="delivery-note-hint" class="mt-1 text-xs text-muted">Shown on product, cart, and checkout pages. State the areas, cost, and time. If blank, customers see "No delivery fee is added at checkout."</p>
+                    @error('delivery_note') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
             </div>
 

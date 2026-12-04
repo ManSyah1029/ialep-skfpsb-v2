@@ -13,75 +13,107 @@
     @endif
 
     @if ($items->isEmpty())
-        <div class="bg-surface-card border border-hairline rounded-[14px] p-10 text-center space-y-4">
+        <div class="bg-surface-card border border-hairline rounded-card p-10 text-center space-y-4">
             <p class="text-base font-semibold text-ink">Your cart is empty</p>
             <p class="text-sm text-muted">Browse our commercial catalog for animal feed, fertilizers, palm products, and processed beef.</p>
-            <a href="{{ route('catalog.index') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold motion-safe:transition-all duration-150 active:scale-[0.98]">
+            <a href="{{ route('catalog.index') }}" class="inline-flex items-center h-11 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold motion-safe:transition duration-150 active:scale-[0.98]">
                 Browse Catalog
             </a>
         </div>
     @else
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div x-auto-animate class="lg:col-span-8 bg-surface-card border border-hairline rounded-[14px] divide-y divide-hairline-soft">
+            <div x-auto-animate class="lg:col-span-8 bg-surface-card border border-hairline rounded-card divide-y divide-hairline-soft">
                 @foreach ($items as $item)
-                    <div wire:key="cart-item-{{ $item->id }}" class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <a href="{{ route('catalog.show', $item->product->slug) }}" class="text-base font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 transition-colors">
-                                {{ $item->product->name }}
-                            </a>
-                            <p class="text-xs text-muted">{{ $item->product->category->name }} &middot; RM {{ number_format((float) $item->product->price, 2) }} / {{ $item->product->unit_of_measure }}</p>
-                        </div>
-
-                        <div class="flex items-center justify-between sm:justify-end gap-4">
-                            <div class="inline-flex items-center border border-hairline rounded-lg bg-canvas">
-                                <button type="button"
-                                        wire:click="decrement({{ $item->id }})"
-                                        wire:loading.attr="disabled"
-                                        @disabled($item->quantity <= 1)
-                                        class="w-11 h-11 text-sm font-semibold text-ink hover:bg-surface-soft rounded-l-lg disabled:opacity-40 disabled:cursor-not-allowed"
-                                        aria-label="Decrease quantity">&minus;</button>
-                                <input type="number"
-                                       min="1"
-                                       max="{{ max(1, (int) $item->product->available_stock) }}"
-                                       value="{{ $item->quantity }}"
-                                       wire:change="updateQuantity({{ $item->id }}, $event.target.value)"
-                                       aria-label="Quantity for {{ $item->product->name }}"
-                                       class="no-spinner w-12 h-11 text-center text-sm font-semibold text-ink bg-transparent border-x border-hairline tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
-                                <button type="button"
-                                        wire:click="increment({{ $item->id }})"
-                                        wire:loading.attr="disabled"
-                                        @disabled($item->quantity >= (int) $item->product->available_stock)
-                                        class="w-11 h-11 text-sm font-semibold text-ink hover:bg-surface-soft rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed"
-                                        aria-label="Increase quantity">+</button>
+                    @php
+                        $rowMax = max(1, (int) floor($item->product->available_stock));
+                        $rowUnit = trim((string) $item->product->unit_of_measure);
+                        $rowUnitPlural = strtolower($rowUnit) === 'kg' ? 'kg' : ($rowUnit !== '' ? \Illuminate\Support\Str::plural($rowUnit, $rowMax) : 'units');
+                    @endphp
+                    <div wire:key="cart-item-{{ $item->id }}"
+                         x-data="{
+                             maxStock: {{ $rowMax }},
+                             clampMsg: '',
+                             handleQtyChange(el) {
+                                 const raw = Math.floor(Number(el.value || 0));
+                                 if (raw > this.maxStock) {
+                                     el.value = this.maxStock;
+                                     this.clampMsg = 'Adjusted to ' + this.maxStock + ' {{ $rowUnitPlural }} (maximum stock available).';
+                                 } else {
+                                     this.clampMsg = '';
+                                 }
+                                 $wire.updateQuantity({{ $item->id }}, raw);
+                             }
+                         }"
+                         @sync-cart-qty.window="if ($event.detail?.id === {{ $item->id }} && $refs.qtyInput) { $refs.qtyInput.value = $event.detail.qty; }"
+                         class="p-5 space-y-2">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div class="space-y-1">
+                                <a href="{{ route('catalog.show', $item->product->slug) }}" class="text-base font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 transition-colors">
+                                    {{ $item->product->name }}
+                                </a>
+                                <p class="text-xs text-muted">{{ $item->product->category->name }} &middot; RM {{ number_format((float) $item->product->price, 2) }} per {{ $item->product->pack_label }}</p>
                             </div>
 
-                            <p class="w-24 text-right text-sm font-bold text-ink tabular-nums">
-                                RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}
-                            </p>
+                            <div class="flex items-center justify-between sm:justify-end gap-4">
+                                <div class="inline-flex items-center border border-control rounded-lg bg-canvas">
+                                    <button type="button"
+                                            wire:click="decrement({{ $item->id }})"
+                                            wire:loading.attr="disabled"
+                                            @disabled($item->quantity <= 1)
+                                            class="w-11 h-11 text-sm font-semibold text-ink hover:bg-surface-soft rounded-l-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                                            aria-label="Decrease quantity for {{ $item->product->name }}">&minus;</button>
+                                    <input x-ref="qtyInput"
+                                           type="number"
+                                           min="1"
+                                           max="{{ $rowMax }}"
+                                           value="{{ $item->quantity }}"
+                                           @change="handleQtyChange($event.target)"
+                                           aria-label="Quantity for {{ $item->product->name }}"
+                                           class="no-spinner w-12 h-11 text-center text-sm font-semibold text-ink bg-transparent border-x border-hairline tabular-nums focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink">
+                                    <button type="button"
+                                            wire:click="increment({{ $item->id }})"
+                                            wire:loading.attr="disabled"
+                                            @disabled($item->quantity >= (int) $item->product->available_stock)
+                                            class="w-11 h-11 text-sm font-semibold text-ink hover:bg-surface-soft rounded-r-lg disabled:opacity-40 disabled:cursor-not-allowed"
+                                            aria-label="Increase quantity for {{ $item->product->name }}">+</button>
+                                </div>
 
-                            <button type="button"
-                                    wire:click="removeItem({{ $item->id }})"
-                                    wire:confirm="Remove {{ $item->product->name }} from your cart?"
-                                    wire:loading.attr="disabled"
-                                    wire:target="removeItem({{ $item->id }})"
-                                    class="min-h-[44px] px-2 inline-flex items-center text-xs font-semibold text-error hover:underline disabled:opacity-50">
-                                <span wire:loading.remove wire:target="removeItem({{ $item->id }})">Remove</span>
-                                <span wire:loading wire:target="removeItem({{ $item->id }})">Removing...</span>
-                            </button>
+                                <p class="w-24 text-right text-sm font-bold text-ink tabular-nums">
+                                    RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}
+                                </p>
+
+                                <button type="button"
+                                        wire:click="removeItem({{ $item->id }})"
+                                        wire:confirm="Remove {{ $item->product->name }} from your cart?"
+                                        wire:loading.attr="disabled"
+                                        wire:target="removeItem({{ $item->id }})"
+                                        class="min-h-[44px] px-2 inline-flex items-center text-xs font-semibold text-error hover:underline disabled:opacity-50">
+                                    <span wire:loading.remove wire:target="removeItem({{ $item->id }})">Remove<span class="sr-only"> {{ $item->product->name }}</span></span>
+                                    <span wire:loading wire:target="removeItem({{ $item->id }})">Removing...</span>
+                                </button>
+                            </div>
                         </div>
+
+                        @if (!empty($stockNotices[$item->id]))
+                            <p role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400">
+                                {{ $stockNotices[$item->id] }}
+                            </p>
+                        @else
+                            <p x-show="clampMsg" x-cloak x-text="clampMsg" role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400"></p>
+                        @endif
                     </div>
                 @endforeach
             </div>
 
             <!-- Sticky Order Summary & Coupon -->
-            <aside class="lg:col-span-4 bg-surface-card border border-hairline rounded-[14px] p-6 space-y-5 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
+            <aside class="lg:col-span-4 bg-surface-card border border-hairline rounded-card p-6 space-y-5 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
                 <h2 class="text-base font-semibold text-ink">Order Summary</h2>
 
                 <form wire:submit="applyCoupon" class="space-y-2">
                     <label for="coupon-code" class="block text-xs font-semibold text-ink">Promotional Coupon</label>
                     <div class="flex gap-2">
-                        <input id="coupon-code" type="text" wire:model="couponCode" placeholder="SAWIT10"
-                               class="flex-1 h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm uppercase text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                        <input id="coupon-code" type="text" wire:model="couponCode" placeholder="Enter code" autocomplete="off"
+                               class="flex-1 min-w-0 placeholder:normal-case h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm uppercase text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                         <button type="submit" wire:loading.attr="disabled" wire:target="applyCoupon"
                                 class="h-11 px-4 rounded-lg border border-ink text-xs font-semibold text-ink hover:bg-surface-soft disabled:opacity-60">
                             <span wire:loading.remove wire:target="applyCoupon">Apply</span>
@@ -110,6 +142,16 @@
                             <dd class="font-semibold tabular-nums">- RM {{ number_format($discount, 2) }}</dd>
                         </div>
                     @endif
+                    @if ($totalWeight)
+                        <div class="flex justify-between gap-6">
+                            <dt class="text-muted">Weight</dt>
+                            <dd class="text-ink text-right tabular-nums">{{ $totalWeight }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex justify-between gap-6">
+                        <dt class="text-muted">Delivery</dt>
+                        <dd class="text-ink text-right text-pretty">{{ $deliveryNote }}</dd>
+                    </div>
                     <div class="flex justify-between pt-2 border-t border-hairline-soft text-base font-bold text-ink">
                         <dt>Total</dt>
                         <dd class="tabular-nums">RM {{ number_format($total, 2) }}</dd>
@@ -127,9 +169,9 @@
                     </div>
                 @endguest
 
-                <div x-intersect:enter="inlineCtaVisible = true" x-intersect:leave="inlineCtaVisible = false">
+                <div data-magnetic wire:ignore.self x-intersect:enter="inlineCtaVisible = true" x-intersect:leave="inlineCtaVisible = false">
                     <a href="{{ route('checkout.index') }}"
-                       class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold flex items-center justify-center motion-safe:transition-all duration-150 active:scale-[0.98]">
+                       class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold flex items-center justify-center motion-safe:transition duration-150 active:scale-[0.98]">
                         Proceed to Checkout
                     </a>
                 </div>
@@ -139,6 +181,7 @@
                 <a href="{{ route('catalog.index') }}" class="min-h-[44px] sm:min-h-0 flex items-center justify-center text-xs font-semibold text-ink underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400">
                     Continue Shopping
                 </a>
+                <x-support-contact class="text-xs text-muted text-center" lead="Questions about your order?" />
             </aside>
         </div>
 
@@ -151,7 +194,7 @@
              x-transition:leave="transition ease-in duration-100"
              x-transition:leave-start="opacity-100 translate-y-0"
              x-transition:leave-end="opacity-0 translate-y-2"
-             class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas/95 dark:bg-canvas/95 backdrop-blur-md border-t border-hairline px-4 py-3 flex items-center justify-between gap-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
+             class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas border-t border-hairline px-4 py-3 flex items-center justify-between gap-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
             <div>
                 <p class="text-[11px] text-muted">Total</p>
                 <p class="text-base font-bold text-ink tabular-nums">RM {{ number_format($total, 2) }}</p>

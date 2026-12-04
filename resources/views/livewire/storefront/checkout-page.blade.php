@@ -1,25 +1,55 @@
-<section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
+<section
+    x-data="{
+        focusErrorField(field) {
+            const fieldMap = {
+                recipient_name: 'addr-name',
+                phone: 'addr-phone',
+                address_line_1: 'addr-line1',
+                address_line_2: 'addr-line2',
+                postal_code: 'addr-postcode',
+                city: 'addr-city',
+                state: 'addr-state',
+                selectedAddressId: 'checkout-address-section',
+                'checkout-error-banner': 'checkout-error-banner',
+            };
+            const targetId = fieldMap[field] || 'checkout-error-banner';
+            setTimeout(() => {
+                const el = document.getElementById(targetId) || document.getElementById('checkout-address-section');
+                if (!el) return;
+                if (window.__lenis && typeof window.__lenis.scrollTo === 'function') {
+                    window.__lenis.scrollTo(el, { offset: -110, immediate: true });
+                } else {
+                    el.scrollIntoView({ behavior: 'auto', block: 'center' });
+                }
+                if (typeof el.focus === 'function') {
+                    el.focus({ preventScroll: true });
+                }
+            }, 60);
+        }
+    }"
+    @checkout-validation-failed.window="focusErrorField($event.detail?.field)"
+    class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
     <div class="flex items-center justify-between">
         <h1 class="text-[28px] font-bold tracking-tight text-ink">Checkout</h1>
         <a href="{{ route('cart.index') }}" class="text-sm font-medium text-muted hover:text-ink underline">Back to Cart</a>
     </div>
 
-    @if (session('error'))
-        <div role="alert" class="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error">
-            {{ session('error') }}
+    @if (session('error') || $checkoutError)
+        <div id="checkout-error-banner" tabindex="-1" role="alert" class="px-4 py-3 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-sm font-medium text-error focus:outline-none">
+            {{ $checkoutError ?? session('error') }}
         </div>
     @endif
 
     @if ($items->isEmpty())
-        <div class="bg-surface-card border border-hairline rounded-[14px] p-10 text-center space-y-3">
+        <div class="bg-surface-card border border-hairline rounded-card p-10 text-center space-y-3">
             <p class="text-base font-semibold text-ink">Your cart is empty</p>
             <a href="{{ route('catalog.index') }}" class="inline-flex px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold">Browse Catalog</a>
         </div>
     @else
-        <form wire:submit="placeOrder" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <form wire:submit="placeOrder" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             <div class="lg:col-span-7 space-y-6">
                 <!-- Shipping Address -->
-                <section class="bg-surface-card border border-hairline rounded-[14px] p-6 space-y-4">
+                <section id="checkout-address-section" tabindex="-1" class="bg-surface-card border border-hairline rounded-card p-6 space-y-4 focus:outline-none">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-base font-semibold text-ink">1. Delivery Address</h2>
                         <div class="flex items-center gap-3">
@@ -51,45 +81,59 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
                                     <label for="addr-name" class="block text-xs font-semibold text-ink mb-1">Recipient Name</label>
-                                    <input id="addr-name" type="text" autocomplete="name" wire:model="recipient_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                                    @error('recipient_name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                    <input id="addr-name" type="text" autocomplete="name" wire:model="recipient_name"
+                                           @error('recipient_name') aria-invalid="true" @enderror
+                                           class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('recipient_name') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                    @error('recipient_name') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="addr-phone" class="block text-xs font-semibold text-ink mb-1">Phone Number</label>
-                                    <input id="addr-phone" type="text" autocomplete="tel" wire:model="phone" placeholder="+60 12-345 6789" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                                    @error('phone') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                    <input id="addr-phone" type="tel" inputmode="tel" autocomplete="tel" wire:model="phone" placeholder="+60 12-345 6789"
+                                           @error('phone') aria-invalid="true" @enderror
+                                           class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('phone') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                    @error('phone') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                             </div>
                             <div>
                                 <label for="addr-line1" class="block text-xs font-semibold text-ink mb-1">Address Line 1</label>
-                                <input id="addr-line1" type="text" autocomplete="address-line1" wire:model="address_line_1" placeholder="Street, estate, or lot number" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                                @error('address_line_1') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                <input id="addr-line1" type="text" autocomplete="address-line1" wire:model="address_line_1" placeholder="Street, estate, or lot number"
+                                       @error('address_line_1') aria-invalid="true" @enderror
+                                       class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('address_line_1') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                @error('address_line_1') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="addr-line2" class="block text-xs font-semibold text-ink mb-1">Address Line 2 (Optional)</label>
-                                <input id="addr-line2" type="text" autocomplete="address-line2" wire:model="address_line_2" placeholder="Unit, building, or landmark" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                                @error('address_line_2') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                <input id="addr-line2" type="text" autocomplete="address-line2" wire:model="address_line_2" placeholder="Unit, building, or landmark"
+                                       @error('address_line_2') aria-invalid="true" @enderror
+                                       class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('address_line_2') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                @error('address_line_2') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                                 <div>
                                     <label for="addr-postcode" class="block text-xs font-semibold text-ink mb-1">Postal Code</label>
-                                    <input id="addr-postcode" type="text" autocomplete="postal-code" wire:model="postal_code" placeholder="91000" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                                    @error('postal_code') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                    <input id="addr-postcode" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" wire:model="postal_code" placeholder="88000"
+                                           @error('postal_code') aria-invalid="true" @enderror
+                                           class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('postal_code') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                    @error('postal_code') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="addr-city" class="block text-xs font-semibold text-ink mb-1">City</label>
-                                    <input id="addr-city" type="text" autocomplete="address-level2" wire:model="city" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                                    @error('city') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                    <input id="addr-city" type="text" autocomplete="address-level2" wire:model="city" placeholder="e.g. Kota Kinabalu"
+                                           @error('city') aria-invalid="true" @enderror
+                                           class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('city') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                    @error('city') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                                 <div>
                                     <label for="addr-state" class="block text-xs font-semibold text-ink mb-1">State</label>
-                                    <input id="addr-state" type="text" autocomplete="address-level1" wire:model="state" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                                    @error('state') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                    <input id="addr-state" type="text" autocomplete="address-level1" wire:model="state"
+                                           @error('state') aria-invalid="true" @enderror
+                                           class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('state') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                    @error('state') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                             </div>
                             @if ($addresses->isNotEmpty())
                                 <div class="flex justify-end">
-                                    <button type="button" wire:click="saveInlineAddress" wire:loading.attr="disabled" wire:target="saveInlineAddress" class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold disabled:opacity-60">
+                                    <button type="button" wire:click="saveInlineAddress" wire:loading.attr="disabled" wire:target="saveInlineAddress" class="min-h-[44px] sm:min-h-0 sm:h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold disabled:opacity-60">
                                         <span wire:loading.remove wire:target="saveInlineAddress">Save Address</span>
                                         <span wire:loading wire:target="saveInlineAddress">Saving...</span>
                                     </button>
@@ -97,11 +141,11 @@
                             @endif
                         </div>
                     @endif
-                    @error('selectedAddressId') <p class="text-xs text-error">{{ $message }}</p> @enderror
+                    @error('selectedAddressId') <p role="alert" class="text-xs text-error">{{ $message }}</p> @enderror
                 </section>
 
                 <!-- Payment Method -->
-                <section class="bg-surface-card border border-hairline rounded-[14px] p-6 space-y-4">
+                <section class="bg-surface-card border border-hairline rounded-card p-6 space-y-4">
                     <h2 class="text-base font-semibold text-ink">2. Payment Method</h2>
 
                     <label class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors {{ $payment_method === 'stripe' ? 'border-ink bg-surface-soft' : 'border-hairline' }}">
@@ -132,7 +176,7 @@
             </div>
 
             <!-- Sticky Summary -->
-            <aside class="lg:col-span-5 bg-surface-card border border-hairline rounded-[14px] p-6 space-y-4 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
+            <aside class="lg:col-span-5 bg-surface-card border border-hairline rounded-card p-6 space-y-4 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
                 <h2 class="text-base font-semibold text-ink">Order Summary</h2>
 
                 <div class="divide-y divide-hairline-soft text-sm">
@@ -155,16 +199,43 @@
                             <dd class="font-semibold tabular-nums">- RM {{ number_format($discount, 2) }}</dd>
                         </div>
                     @endif
+                    @if ($totalWeight)
+                        <div class="flex justify-between gap-6">
+                            <dt class="text-muted">Weight</dt>
+                            <dd class="text-ink text-right tabular-nums">{{ $totalWeight }}</dd>
+                        </div>
+                    @endif
+                    <div class="flex justify-between gap-6">
+                        <dt class="text-muted">Delivery</dt>
+                        <dd class="text-ink text-right text-pretty">{{ $deliveryNote }}</dd>
+                    </div>
                     <div class="flex justify-between pt-2 border-t border-hairline-soft text-base font-bold text-ink">
                         <dt>Total</dt>
                         <dd class="tabular-nums">RM {{ number_format($total, 2) }}</dd>
                     </div>
                 </dl>
 
+                @if ($errors->any() || $checkoutError)
+                    <div role="alert" class="px-3.5 py-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs text-error space-y-1">
+                        <p class="font-semibold">Please review the highlighted checkout issues:</p>
+                        @if ($checkoutError)
+                            <p>{{ $checkoutError }}</p>
+                        @endif
+                        @if ($errors->any())
+                            <ul class="list-disc pl-4 space-y-0.5">
+                                @foreach ($errors->all() as $errorMessage)
+                                    <li>{{ $errorMessage }}</li>
+                                @endforeach
+                            </ul>
+                        @endif
+                    </div>
+                @endif
+
                 <button type="submit" wire:loading.attr="disabled" wire:target="placeOrder" class="w-full h-12 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold transition-colors disabled:opacity-60">
                     <span wire:loading.remove wire:target="placeOrder">Place Order</span>
                     <span wire:loading wire:target="placeOrder">Processing...</span>
                 </button>
+                <x-support-contact class="text-xs text-muted text-center" lead="Questions before you order?" />
             </aside>
         </form>
     @endif

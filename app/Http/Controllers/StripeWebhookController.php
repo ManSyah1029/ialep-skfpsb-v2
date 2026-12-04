@@ -29,6 +29,11 @@ class StripeWebhookController extends Controller
         $object = $event->data->object ?? null;
 
         if ($type === 'checkout.session.completed' && $object) {
+            $sessionPaymentStatus = $object->payment_status ?? null;
+            if ($sessionPaymentStatus !== null && $sessionPaymentStatus === 'unpaid') {
+                return response()->json(['received' => true]);
+            }
+
             $payment = Payment::query()->where('stripe_session_id', $object->id)->first();
             $order = $payment?->order ?? (isset($object->metadata->order_id) ? Order::query()->find($object->metadata->order_id) : null);
 

@@ -6,17 +6,22 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Storefront' }} | {{ config('app.name', 'iALEP') }} | SKFPSB</title>
     @include('partials.theme-head')
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <script>
+        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+            document.documentElement.classList.add('intro-pending');
+        }
+    </script>
+    @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/storefront.js'])
     @livewireStyles
 </head>
-<body class="bg-canvas text-ink antialiased min-h-screen flex flex-col">
+<body class="storefront bg-canvas text-ink antialiased min-h-screen flex flex-col">
     <a href="#main-content"
        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-primary focus:text-on-primary focus:text-sm focus:font-semibold">
         Skip to main content
     </a>
 
     <!-- Top Navigation -->
-    <header x-data="{ mobileMenuOpen: false }" class="border-b border-hairline sticky top-0 z-50 bg-canvas/80 dark:bg-canvas/75 backdrop-blur-md backdrop-saturate-150 dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)]">
+    <header x-data="{ mobileMenuOpen: false }" class="border-b border-hairline sticky top-0 z-50 glass dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)]">
         <div class="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Brand Wordmark -->
             <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-2.5 min-w-0" aria-label="SKFPSB iALEP Home">
@@ -87,7 +92,7 @@
                              x-transition:leave="transition ease-in duration-100"
                              x-transition:leave-start="opacity-100 scale-100 translate-y-0"
                              x-transition:leave-end="opacity-0 scale-95 translate-y-1"
-                             class="absolute right-0 mt-2 w-56 bg-surface-card/90 dark:bg-slate-900/85 backdrop-blur-lg border border-hairline dark:border-white/10 rounded-[14px] shadow-lg py-1.5 z-50"
+                             class="absolute right-0 mt-2 w-56 bg-canvas border border-hairline rounded-card shadow-lg overflow-hidden py-1.5 z-50"
                              role="menu">
                             <div class="px-4 py-2.5 border-b border-hairline-soft">
                                 <p class="text-sm font-semibold text-ink truncate">{{ auth()->user()->name }}</p>
@@ -114,17 +119,19 @@
                            class="px-4 py-2 rounded-lg text-sm font-medium text-ink hover:bg-surface-soft transition-colors">
                             Log in
                         </a>
-                        <a href="{{ route('register') }}"
-                           class="px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium motion-safe:transition-all duration-150 active:scale-[0.98]">
-                            Register
-                        </a>
+                        <div data-magnetic>
+                            <a href="{{ route('register') }}"
+                               class="block px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium motion-safe:transition duration-150 active:scale-[0.98]">
+                                Register
+                            </a>
+                        </div>
                     </div>
                 @endauth
 
                 <!-- Mobile Menu Button -->
                 <button @click="mobileMenuOpen = !mobileMenuOpen"
                         type="button"
-                        class="lg:hidden p-2 rounded-full hover:bg-surface-soft transition-colors"
+                        class="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-surface-soft transition-colors"
                         aria-label="Toggle menu"
                         :aria-expanded="mobileMenuOpen.toString()">
                     <svg x-show="!mobileMenuOpen" class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -151,31 +158,34 @@
              x-transition:leave-end="opacity-0 -translate-y-1"
              x-trap.noscroll="mobileMenuOpen"
              @keydown.escape.window="mobileMenuOpen = false"
-             class="lg:hidden border-t border-hairline dark:border-white/10 bg-surface-card/90 dark:bg-slate-900/85 backdrop-blur-lg shadow-lg"
+             class="lg:hidden border-t border-hairline bg-canvas shadow-lg"
              role="dialog"
              aria-modal="true"
              aria-label="Mobile navigation">
             <nav class="px-4 py-4 space-y-1">
                 <a href="{{ Route::has('catalog.index') ? route('catalog.index') : '#catalog' }}"
                    @if (request()->routeIs('home', 'catalog.*')) aria-current="page" @endif
-                   class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('home', 'catalog.*') ? 'font-semibold bg-surface-soft text-ink border-l-2 border-primary' : 'font-medium text-ink hover:bg-surface-soft' }}">Catalog</a>
+                   class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('home', 'catalog.*') ? 'font-semibold bg-surface-soft text-ink' : 'font-medium text-ink hover:bg-surface-soft' }}">Catalog</a>
                 <a href="{{ Route::has('live-cattle.request') ? route('live-cattle.request') : '#live-cattle' }}"
                    @if (request()->routeIs('live-cattle.*')) aria-current="page" @endif
-                   class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('live-cattle.*') ? 'font-semibold bg-surface-soft text-ink border-l-2 border-primary' : 'font-medium text-ink hover:bg-surface-soft' }}">Live Cattle Request</a>
+                   class="flex items-center gap-2 px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('live-cattle.*') ? 'font-semibold bg-surface-soft text-ink' : 'font-medium text-ink hover:bg-surface-soft' }}">
+                    Live Cattle Request
+                    <span class="px-1.5 py-0.5 rounded-full bg-surface-strong text-[11px] font-bold tracking-wider uppercase text-ink">Quote</span>
+                </a>
                 @auth
                     @if (auth()->user()->isAdmin() || auth()->user()->isStaff())
                         <a href="{{ route('dashboard') }}" class="block px-3 py-2.5 text-base font-medium text-ink hover:bg-surface-soft rounded-lg">Operations Portal</a>
                     @endif
                     <a href="{{ route('profile') }}"
                        @if (request()->routeIs('profile')) aria-current="page" @endif
-                       class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('profile') ? 'font-semibold bg-surface-soft text-ink border-l-2 border-primary' : 'font-medium text-ink hover:bg-surface-soft' }}">My Profile</a>
+                       class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('profile') ? 'font-semibold bg-surface-soft text-ink' : 'font-medium text-ink hover:bg-surface-soft' }}">My Profile</a>
                     @if (auth()->user()->isCustomer())
                         <a href="{{ route('customer.orders') }}"
                            @if (request()->routeIs('customer.orders')) aria-current="page" @endif
-                           class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('customer.orders') ? 'font-semibold bg-surface-soft text-ink border-l-2 border-primary' : 'font-medium text-ink hover:bg-surface-soft' }}">My Orders</a>
+                           class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('customer.orders') ? 'font-semibold bg-surface-soft text-ink' : 'font-medium text-ink hover:bg-surface-soft' }}">My Orders</a>
                         <a href="{{ route('addresses.index') }}"
                            @if (request()->routeIs('addresses.index')) aria-current="page" @endif
-                           class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('addresses.index') ? 'font-semibold bg-surface-soft text-ink border-l-2 border-primary' : 'font-medium text-ink hover:bg-surface-soft' }}">Address Book</a>
+                           class="block px-3 py-2.5 text-base rounded-lg {{ request()->routeIs('addresses.index') ? 'font-semibold bg-surface-soft text-ink' : 'font-medium text-ink hover:bg-surface-soft' }}">Address Book</a>
                     @endif
                     <form action="{{ route('logout') }}" method="POST">
                         @csrf
@@ -184,8 +194,8 @@
                 @else
                     <hr class="border-hairline-soft my-2">
                     <div class="grid grid-cols-2 gap-2 pt-1">
-                        <a href="{{ route('login') }}" class="text-center px-4 py-2.5 rounded-lg border border-ink text-sm font-medium text-ink">Log in</a>
-                        <a href="{{ route('register') }}" class="text-center px-4 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Register</a>
+                        <a href="{{ route('login') }}" class="h-11 inline-flex items-center justify-center px-4 rounded-lg border border-ink text-sm font-medium text-ink">Log in</a>
+                        <a href="{{ route('register') }}" class="h-11 inline-flex items-center justify-center px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">Register</a>
                     </div>
                 @endauth
             </nav>
@@ -200,60 +210,66 @@
     <!-- Footer -->
     @php
         $supportAddress = \App\Models\GeneralSetting::getValue('company_address', 'Kota Kinabalu & Tawau Distribution Hubs, Sabah');
-        $supportPhone = \App\Models\GeneralSetting::getValue('company_phone', '');
-        $supportEmail = \App\Models\GeneralSetting::getValue('company_email', '');
+        $supportPhone = \App\Models\GeneralSetting::supportPhone();
+        $supportEmail = \App\Models\GeneralSetting::supportEmail();
+        $cattleUnits = \App\Models\OperatingUnit::query()
+            ->where('is_active', true)
+            ->whereIn('type', ['estate', 'breedlot', 'feedlot'])
+            ->orderBy('name')
+            ->get(['id', 'name']);
     @endphp
     <footer class="bg-canvas border-t border-hairline">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
                 <div>
-                    <h3 class="text-base font-medium text-ink mb-4">Commercial Catalog</h3>
+                    <h2 class="text-base font-medium text-ink mb-4">Commercial Catalog</h2>
                     <ul class="space-y-2.5 text-sm text-body">
-                        <li><a href="{{ route('catalog.index', ['category' => 'animal-feed']) }}" class="hover:underline">Animal Feed &amp; Pellets</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'commercial-fertilizers']) }}" class="hover:underline">Organic Fertilizers</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'animal-feed']) }}" class="hover:underline">Animal Feed</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'commercial-fertilizers']) }}" class="hover:underline">Commercial Fertilizers</a></li>
                         <li><a href="{{ route('catalog.index', ['category' => 'palm-based-products']) }}" class="hover:underline">Palm-Based Products</a></li>
                         <li><a href="{{ route('catalog.index', ['category' => 'processed-beef']) }}" class="hover:underline">Processed Beef</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h3 class="text-base font-medium text-ink mb-4">Livestock &amp; Orders</h3>
+                    <h2 class="text-base font-medium text-ink mb-4">Livestock &amp; Orders</h2>
                     <ul class="space-y-2.5 text-sm text-body">
                         <li><a href="{{ route('live-cattle.request') }}" class="hover:underline">Live Cattle Purchase Requests</a></li>
                         <li><a href="{{ route('cart.index') }}" class="hover:underline">Shopping Cart</a></li>
-                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="hover:underline">Order Tracking @guest <span class="text-xs text-muted">(Sign in)</span> @endguest</a></li>
-                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="hover:underline">Delivery Addresses @guest <span class="text-xs text-muted">(Sign in)</span> @endguest</a></li>
+                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="hover:underline">Order Tracking @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
+                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="hover:underline">Delivery Addresses @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
                     </ul>
                 </div>
 
-                <div>
-                    <h3 class="text-base font-medium text-ink mb-4">SKFPSB Operating Units</h3>
-                    <ul class="space-y-2.5 text-sm text-muted">
-                        <li><span>Ladang Sungai Balung</span></li>
-                        <li><span>Sungai Kawa</span></li>
-                        <li><span>SKUC Breedlot</span></li>
-                        <li><span>SK Feedlot</span></li>
-                    </ul>
-                </div>
+                @if ($cattleUnits->isNotEmpty())
+                    <div>
+                        <h2 class="text-base font-medium text-ink mb-4">Cattle by Operating Unit</h2>
+                        <ul class="space-y-2.5 text-sm text-body">
+                            @foreach ($cattleUnits as $cattleUnit)
+                                <li><a href="{{ route('live-cattle.request', ['unitFilter' => $cattleUnit->id]) }}" class="hover:underline">{{ $cattleUnit->name }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
                 <div>
-                    <h3 class="text-base font-medium text-ink mb-4">Sabah Delivery &amp; Support</h3>
+                    <h2 class="text-base font-medium text-ink mb-4">Sabah Delivery &amp; Support</h2>
                     <ul class="space-y-2 text-sm text-muted">
                         <li class="text-body">Direct commercial dispatch across Tawau, Sandakan, Lahad Datu, and Kota Kinabalu.</li>
                         <li>Hours: Mon-Fri, 08:00-17:00 MYT</li>
                         <li>{{ $supportAddress }}</li>
                         @if ($supportPhone !== '')
-                            <li>Tel: <span class="text-ink tabular-nums">{{ $supportPhone }}</span></li>
+                            <li>Tel: <a href="tel:{{ preg_replace('/[^\d+]/', '', $supportPhone) }}" class="text-ink underline underline-offset-4 tabular-nums">{{ $supportPhone }}</a></li>
                         @endif
                         @if ($supportEmail !== '')
-                            <li>Email: <span class="text-ink">{{ $supportEmail }}</span></li>
+                            <li>Email: <a href="mailto:{{ $supportEmail }}" class="text-ink underline underline-offset-4 break-all">{{ $supportEmail }}</a></li>
                         @endif
                     </ul>
                 </div>
             </div>
 
             <!-- Legal Band -->
-            <div class="pt-6 border-t border-hairline-soft flex flex-col sm:flex-row items-center justify-between gap-4 text-[13px] text-muted">
+            <div class="pt-6 border-t border-hairline-soft flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-[13px] text-muted">
                 <p>&copy; {{ date('Y') }} Sawit Kinabalu Farm Products Sdn. Bhd. (SKFPSB), Sabah, Malaysia.</p>
                 <div class="flex items-center gap-6">
                     <span>FPX &middot; Card &middot; COD</span>
@@ -262,6 +278,8 @@
             </div>
         </div>
     </footer>
+
+    @include('partials.cart-toast')
 
     @livewireScripts
 </body>

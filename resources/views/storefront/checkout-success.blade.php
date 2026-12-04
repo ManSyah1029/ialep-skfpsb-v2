@@ -1,20 +1,37 @@
-@component('layouts.storefront', ['title' => 'Order Placed'])
+@php
+    $awaitingPaymentConfirmation = $order && $order->payment_method === 'stripe' && $order->payment_status === 'unpaid' && $order->order_status === 'pending_payment';
+@endphp
+@component('layouts.storefront', ['title' => $awaitingPaymentConfirmation ? 'Confirming Payment' : 'Order Placed'])
     <section class="max-w-2xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-6">
-        <div class="bg-surface-card border border-hairline rounded-[14px] p-6 sm:p-8 text-center space-y-4">
-            <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 mx-auto flex items-center justify-center text-emerald-700 dark:text-emerald-400">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                </svg>
-            </div>
-            <h1 class="text-2xl font-bold text-ink">Order Received</h1>
-            <p class="text-sm text-body">
-                Reference: <strong class="tabular-nums text-ink">{{ $order?->order_no ?? (request('order') ?? 'Confirmed') }}</strong>.
-                @if ($order)
-                    Placed {{ $order->created_at->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') }} MYT via {{ strtoupper($order->payment_method) }}.
-                @else
-                    You can track payment and fulfillment status in your order history.
-                @endif
-            </p>
+        <div class="bg-surface-card border border-hairline rounded-card p-6 sm:p-8 text-center space-y-4">
+            @if ($awaitingPaymentConfirmation)
+                <div class="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/60 mx-auto flex items-center justify-center text-amber-700 dark:text-amber-400">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"/>
+                        <path stroke-linecap="round" d="M12 7v5l3 2"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-ink">We are confirming your payment</h1>
+                <p class="text-sm text-body max-w-md mx-auto">
+                    Reference: <strong class="tabular-nums text-ink">{{ $order->order_no }}</strong>.
+                    Your payment confirmation from Stripe is being processed. This usually takes a few seconds.
+                </p>
+            @else
+                <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 mx-auto flex items-center justify-center text-emerald-700 dark:text-emerald-400">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                </div>
+                <h1 class="text-2xl font-bold text-ink">Order Received</h1>
+                <p class="text-sm text-body">
+                    Reference: <strong class="tabular-nums text-ink">{{ $order?->order_no ?? (request('order') ?? 'Confirmed') }}</strong>.
+                    @if ($order)
+                        Placed {{ $order->created_at->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') }} MYT via {{ strtoupper($order->payment_method) }}.
+                    @else
+                        You can track payment and fulfillment status in your order history.
+                    @endif
+                </p>
+            @endif
 
             @if ($order)
                 <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -37,7 +54,7 @@
         </div>
 
         @if ($order)
-            <div class="bg-surface-card border border-hairline rounded-[14px] p-6 space-y-5">
+            <div class="bg-surface-card border border-hairline rounded-card p-6 space-y-5">
                 <div class="space-y-3">
                     <h2 class="text-base font-semibold text-ink">Order Summary</h2>
                     <div class="divide-y divide-hairline-soft text-sm">
@@ -68,6 +85,10 @@
                                 <dd class="font-semibold tabular-nums">- RM {{ number_format((float) $order->discount_amount, 2) }}</dd>
                             </div>
                         @endif
+                        <div class="flex justify-between gap-6">
+                            <dt class="text-muted">Delivery</dt>
+                            <dd class="text-ink text-right text-pretty">{{ \App\Models\GeneralSetting::deliveryNote() }}</dd>
+                        </div>
                         <div class="flex justify-between pt-2 border-t border-hairline-soft text-base font-bold text-ink">
                             <dt>Total Amount</dt>
                             <dd class="tabular-nums">RM {{ number_format((float) $order->total_amount, 2) }}</dd>
@@ -90,7 +111,19 @@
         @endif
 
         <div class="flex flex-wrap justify-center gap-3 pt-1">
-            @if ($order)
+            @if ($awaitingPaymentConfirmation)
+                <a href="{{ request()->fullUrl() }}" class="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center">
+                    Refresh Status
+                </a>
+                @if ($order->payment?->checkout_url)
+                    <a href="{{ route('orders.pay-now', $order) }}" class="min-h-[44px] px-5 py-2.5 rounded-lg border border-ink text-sm font-semibold text-ink hover:bg-surface-soft inline-flex items-center">
+                        Pay Now
+                    </a>
+                @endif
+                <a href="{{ route('customer.orders') }}" class="min-h-[44px] px-5 py-2.5 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft inline-flex items-center">
+                    View My Orders
+                </a>
+            @elseif ($order)
                 <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center">
                     Download Receipt PDF
                 </a>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
+use App\Models\CartItem;
 use App\Models\Cattle;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
@@ -31,7 +32,9 @@ class RegisteredUserController extends Controller
         $authContext = null;
 
         if (str_contains($intendedUrl, '/checkout')) {
-            $authContext = 'Create an account to complete checkout. Your shopping cart items are saved.';
+            $authContext = CartItem::totalCountForCurrentActor() > 0
+                ? 'Create an account to complete checkout. Your shopping cart items are saved.'
+                : 'Create an account to continue to checkout.';
         } elseif (str_contains($intendedUrl, '/live-cattle')) {
             $cattle = session('intended_cattle_id')
                 ? Cattle::query()->where('status', 'active')->find((int) session('intended_cattle_id'))
@@ -62,8 +65,11 @@ class RegisteredUserController extends Controller
             'is_active' => true,
         ]);
 
+        $guestSessionId = $request->session()->getId();
+
         Auth::login($user);
         $request->session()->regenerate();
+        CartItem::claimGuestCart($guestSessionId, $user);
 
         AuditLog::record('user.registered', $user, null, ['role' => User::ROLE_CUSTOMER], $user->id);
 
