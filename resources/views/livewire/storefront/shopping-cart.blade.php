@@ -22,7 +22,7 @@
         </div>
     @else
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            <div x-auto-animate class="lg:col-span-8 bg-surface-card border border-hairline rounded-card divide-y divide-hairline-soft">
+            <div class="lg:col-span-8 bg-surface-card border border-hairline rounded-card divide-y divide-hairline-soft">
                 @foreach ($items as $item)
                     @php
                         $rowMax = max(1, (int) floor($item->product->available_stock));

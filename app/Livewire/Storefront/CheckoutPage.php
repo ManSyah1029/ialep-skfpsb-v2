@@ -31,6 +31,11 @@ class CheckoutPage extends Component
     public string $state = 'Sabah';
     public string $postal_code = '';
 
+    public string $couponCode = '';
+    public ?string $couponError = null;
+    public ?string $couponSuccess = null;
+    public bool $showCouponForm = false;
+
     public function mount(): void
     {
         $user = Auth::user();
@@ -44,6 +49,55 @@ class CheckoutPage extends Component
         $this->phone = $user?->phone ?? '';
         $this->city = '';
         $this->showInlineAddressForm = $default === null;
+
+        $couponId = session('applied_coupon_id');
+        if ($couponId) {
+            $coupon = Coupon::query()->find($couponId);
+            if ($coupon) {
+                $this->couponCode = $coupon->code;
+            }
+        }
+    }
+
+    public function applyCoupon(): void
+    {
+        $this->couponError = null;
+        $this->couponSuccess = null;
+        $this->showCouponForm = true;
+
+        $code = strtoupper(trim($this->couponCode));
+        if ($code === '') {
+            $this->couponError = 'Enter a coupon code to apply.';
+            return;
+        }
+
+        $coupon = Coupon::query()->where('code', $code)->first();
+        if (! $coupon) {
+            session()->forget('applied_coupon_id');
+            $this->couponError = 'Coupon code not found.';
+            return;
+        }
+
+        $items = CartItem::query()->where('user_id', Auth::id())->with('product')->get();
+        $subtotal = round($items->sum(fn ($i) => (float) $i->product->price * $i->quantity), 2);
+        $error = $coupon->validateForSubtotal($subtotal);
+        if ($error !== null) {
+            session()->forget('applied_coupon_id');
+            $this->couponError = $error;
+            return;
+        }
+
+        session(['applied_coupon_id' => $coupon->id]);
+        $this->couponCode = $coupon->code;
+        $this->couponSuccess = "Coupon {$coupon->code} applied.";
+    }
+
+    public function removeCoupon(): void
+    {
+        $this->couponCode = '';
+        $this->couponError = null;
+        $this->couponSuccess = null;
+        session()->forget('applied_coupon_id');
     }
 
     /**
@@ -92,29 +146,64 @@ class CheckoutPage extends Component
     {
         $this->checkoutError = null;
 
+        $createdInlineAddress = null;
+
         if ($this->showInlineAddressForm) {
-            $this->saveInlineAddress();
+            try {
+                $validatedAddress = $this->validate(
+                    $this->addressValidationRules(),
+                    $this->addressValidationMessages()
+                );
+            } catch (ValidationException $e) {
+                $firstField = (string) (array_key_first($e->errors()) ?? 'recipient_name');
+                $this->dispatch('checkout-validation-failed', field: $firstField);
+                throw $e;
+            }
+
+            try {
+                $this->validate([
+                    'payment_method' => ['required', Rule::in(['stripe', 'cod'])],
+                    'notes' => ['nullable', 'string', 'max:1000'],
+                ]);
+            } catch (ValidationException $e) {
+                $firstField = (string) (array_key_first($e->errors()) ?? 'payment_method');
+                $this->dispatch('checkout-validation-failed', field: $firstField);
+                throw $e;
+            }
+
+            $hasAny = CustomerAddress::query()->where('user_id', Auth::id())->exists();
+            $createdInlineAddress = CustomerAddress::query()->create(array_merge($validatedAddress, [
+                'user_id' => Auth::id(),
+                'is_default' => ! $hasAny,
+            ]));
+            $address = $createdInlineAddress;
+        } else {
+            try {
+                $this->validate([
+                    'selectedAddressId' => ['required', 'integer', Rule::exists('customer_addresses', 'id')->where('user_id', Auth::id())],
+                    'payment_method' => ['required', Rule::in(['stripe', 'cod'])],
+                    'notes' => ['nullable', 'string', 'max:1000'],
+                ], [
+                    'selectedAddressId.required' => 'Select a delivery address or add a new one.',
+                    'selectedAddressId.exists' => 'The selected delivery address is no longer available.',
+                ]);
+            } catch (ValidationException $e) {
+                $firstField = (string) (array_key_first($e->errors()) ?? 'selectedAddressId');
+                $this->dispatch('checkout-validation-failed', field: $firstField);
+                throw $e;
+            }
+
+            $address = CustomerAddress::query()->where('user_id', Auth::id())->findOrFail($this->selectedAddressId);
         }
 
-        try {
-            $this->validate([
-                'selectedAddressId' => ['required', 'integer', Rule::exists('customer_addresses', 'id')->where('user_id', Auth::id())],
-                'payment_method' => ['required', Rule::in(['stripe', 'cod'])],
-                'notes' => ['nullable', 'string', 'max:1000'],
-            ]);
-        } catch (ValidationException $e) {
-            $firstField = (string) (array_key_first($e->errors()) ?? 'selectedAddressId');
-            $this->dispatch('checkout-validation-failed', field: $firstField);
-            throw $e;
-        }
-
-        $address = CustomerAddress::query()->where('user_id', Auth::id())->findOrFail($this->selectedAddressId);
         $couponId = session('applied_coupon_id');
         $coupon = $couponId ? Coupon::query()->find($couponId) : null;
 
         try {
             if ($this->payment_method === 'cod') {
                 $order = $orders->placeCodOrder(Auth::user(), $address, $coupon, $this->notes);
+                $this->selectedAddressId = $address->id;
+                $this->showInlineAddressForm = false;
                 session()->forget('applied_coupon_id');
                 $this->dispatch('cart-updated');
                 $this->redirectRoute('checkout.success', ['order' => $order->order_no]);
@@ -122,9 +211,14 @@ class CheckoutPage extends Component
             }
 
             $result = $orders->placeStripeOrder(Auth::user(), $address, $coupon, $this->notes);
+            $this->selectedAddressId = $address->id;
+            $this->showInlineAddressForm = false;
             session()->forget('applied_coupon_id');
             $this->redirect($result['checkout_url']);
         } catch (InvalidArgumentException $e) {
+            if ($createdInlineAddress) {
+                $createdInlineAddress->delete();
+            }
             $this->checkoutError = $e->getMessage();
             session()->flash('error', $e->getMessage());
             $this->dispatch('checkout-validation-failed', field: 'checkout-error-banner');

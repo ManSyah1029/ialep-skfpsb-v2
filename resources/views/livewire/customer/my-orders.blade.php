@@ -1,6 +1,8 @@
 <section class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
     <h1 class="text-[28px] font-bold tracking-tight text-ink">My Orders</h1>
 
+    <x-account-tabs />
+
     @if (session('status'))
         <div role="status" aria-live="polite"
              class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-4">
@@ -128,6 +130,9 @@
                                 - <span class="whitespace-nowrap">RM {{ number_format((float) $order->discount_amount, 2) }}</span>
                                 {{ $order->coupon ? '(' . $order->coupon->code . ')' : 'discount' }}
                             </p>
+                        @endif
+                        @if ($isExpiredUnpaidStripe)
+                            <p class="text-xs text-muted">5-minute payment hold elapsed; stock released</p>
                         @endif
                     </div>
                 </div>

@@ -68,7 +68,7 @@
                             <span class="w-7 h-7 rounded-full bg-ink text-on-dark text-xs font-semibold flex items-center justify-center">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </span>
-                            <span class="text-sm font-medium text-ink max-w-[120px] truncate">{{ auth()->user()->name }}</span>
+                            <span class="text-sm font-medium text-ink max-w-[120px] xl:max-w-[190px] truncate">{{ auth()->user()->name }}</span>
                             <svg class="w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
                             </svg>
@@ -227,20 +227,20 @@
                 <div>
                     <h2 class="text-base font-medium text-ink mb-3">Commercial Catalog</h2>
                     <ul class="space-y-1 text-sm text-body">
-                        <li><a href="{{ route('catalog.index', ['category' => 'animal-feed']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Animal Feed</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'commercial-fertilizers']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Commercial Fertilizers</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'palm-based-products']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Palm-Based Products</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'processed-beef']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Processed Beef</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'animal-feed']) }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center hover:underline">Animal Feed</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'commercial-fertilizers']) }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center hover:underline">Commercial Fertilizers</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'palm-based-products']) }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center hover:underline">Palm-Based Products</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'processed-beef']) }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center hover:underline">Processed Beef</a></li>
                     </ul>
                 </div>
 
                 <div>
                     <h2 class="text-base font-medium text-ink mb-3">Livestock &amp; Orders</h2>
                     <ul class="space-y-1 text-sm text-body">
-                        <li><a href="{{ route('live-cattle.request') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Live Cattle Purchase Requests</a></li>
-                        <li><a href="{{ route('cart.index') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Shopping Cart</a></li>
-                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Order Tracking @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
-                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Delivery Addresses @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
+                        <li><a href="{{ route('live-cattle.request') }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center hover:underline">Live Cattle Purchase Requests</a></li>
+                        <li><a href="{{ route('cart.index') }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center hover:underline">Shopping Cart</a></li>
+                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center gap-1 hover:underline">Order Tracking @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
+                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center gap-1 hover:underline">Delivery Addresses @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
                     </ul>
                 </div>
 
@@ -249,7 +249,7 @@
                         <h2 class="text-base font-medium text-ink mb-3">Cattle by Operating Unit</h2>
                         <ul class="space-y-1 text-sm text-body">
                             @foreach ($cattleUnits as $cattleUnit)
-                                <li><a href="{{ route('live-cattle.request', ['unitFilter' => $cattleUnit->id]) }}" class="py-2.5 sm:py-1 inline-block hover:underline">{{ $cattleUnit->name }}</a></li>
+                                <li><a href="{{ route('live-cattle.request', ['unitFilter' => $cattleUnit->id]) }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center hover:underline">{{ $cattleUnit->name }}</a></li>
                             @endforeach
                         </ul>
                     </div>
@@ -271,10 +271,10 @@
                             <li class="text-pretty">{{ $supportAddress }}</li>
                         @endif
                         @if ($supportPhone !== '')
-                            <li>Tel: <a href="tel:{{ preg_replace('/[^\d+]/', '', $supportPhone) }}" class="py-2.5 sm:py-1 inline-block text-ink underline underline-offset-4 tabular-nums whitespace-nowrap">{{ $supportPhone }}</a></li>
+                            <li class="flex items-center gap-1.5"><span>Tel:</span> <a href="tel:{{ preg_replace('/[^\d+]/', '', $supportPhone) }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center text-ink underline underline-offset-4 tabular-nums whitespace-nowrap">{{ $supportPhone }}</a></li>
                         @endif
                         @if ($supportEmail !== '')
-                            <li>Email: <a href="mailto:{{ $supportEmail }}" class="py-2.5 sm:py-1 inline-block text-ink underline underline-offset-4 whitespace-nowrap">{{ $supportEmail }}</a></li>
+                            <li class="flex items-center gap-1.5"><span>Email:</span> <a href="mailto:{{ $supportEmail }}" class="min-h-[44px] sm:min-h-0 py-2 sm:py-1 inline-flex items-center text-ink underline underline-offset-4 whitespace-nowrap">{{ $supportEmail }}</a></li>
                         @endif
                         @if ($returnPolicySummary !== '')
                             <li class="pt-1 text-xs text-muted text-pretty">{{ $returnPolicySummary }}</li>

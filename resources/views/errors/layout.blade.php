@@ -10,38 +10,26 @@
 </head>
 <body class="storefront bg-canvas text-ink antialiased min-h-screen flex flex-col">
     <header class="border-b border-hairline glass">
-        <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-h-[44px] py-1" aria-label="SKFPSB iALEP Home">
+        <div class="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+            <a href="{{ url('/') }}" class="flex items-center gap-2 sm:gap-2.5 min-h-[44px] py-1 flex-shrink-0" aria-label="SKFPSB iALEP Home">
                 <x-skfpsb-logo img-class="h-8 w-auto" alt="" />
-                <span class="text-base font-semibold tracking-tight text-ink">SKFPSB <span class="text-primary dark:text-emerald-400">iALEP</span></span>
+                <span class="hidden sm:inline text-base font-semibold tracking-tight text-ink">SKFPSB <span class="text-primary dark:text-emerald-400">iALEP</span></span>
             </a>
 
-            <button type="button"
-                    id="error-theme-toggle"
-                    onclick="(function(b){var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');document.getElementById('err-sun').classList.toggle('hidden',!d);document.getElementById('err-moon').classList.toggle('hidden',d);})(this)"
-                    class="w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-surface-soft text-ink transition-colors"
-                    aria-label="Switch theme">
-                <svg id="err-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <circle cx="12" cy="12" r="4"/>
-                    <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
-                </svg>
-                <svg id="err-moon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/>
-                </svg>
-            </button>
+            <nav class="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium" aria-label="Storefront navigation">
+                <a href="{{ Route::has('catalog.index') ? route('catalog.index') : url('/') }}"
+                   class="min-h-[44px] inline-flex items-center text-muted hover:text-ink transition-colors whitespace-nowrap">
+                    Catalog
+                </a>
+                <a href="{{ Route::has('live-cattle.request') ? route('live-cattle.request') : url('/live-cattle') }}"
+                   class="min-h-[44px] inline-flex items-center text-muted hover:text-ink transition-colors whitespace-nowrap">
+                    Live Cattle Request
+                </a>
+            </nav>
+
+            @include('partials.theme-toggle')
         </div>
     </header>
-    <script>
-        (function () {
-            var b = document.getElementById('error-theme-toggle');
-            var d = document.documentElement.classList.contains('dark');
-            if (b) b.setAttribute('aria-label', d ? 'Switch to light mode' : 'Switch to dark mode');
-            var s = document.getElementById('err-sun');
-            var m = document.getElementById('err-moon');
-            if (s) s.classList.toggle('hidden', !d);
-            if (m) m.classList.toggle('hidden', d);
-        })();
-    </script>
 
     <main id="main-content" class="flex-1 flex items-center justify-center p-4 sm:p-6">
         <section class="bg-surface-card border border-hairline rounded-card p-8 sm:p-10 max-w-lg w-full text-center space-y-5 shadow-sm">

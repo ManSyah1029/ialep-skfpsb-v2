@@ -240,8 +240,8 @@
 
                         <div>
                             <label for="lcr-date" class="block text-xs font-semibold text-ink mb-1">Preferred Delivery / Pickup Date</label>
-                            <input id="lcr-date" type="date" min="{{ date('Y-m-d') }}" wire:model="preferred_delivery_date" class="w-full h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-                            <p class="mt-1 text-[11px] text-muted">Preferred format: DD/MM/YYYY</p>
+                            <input id="lcr-date" type="date" min="{{ now()->addDays(2)->format('Y-m-d') }}" wire:model="preferred_delivery_date" class="w-full h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                            <p class="mt-1 text-[11px] text-muted">Target pickup/delivery date (allow at least 2 working days for quote review).</p>
                             @error('preferred_delivery_date') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
 
@@ -333,7 +333,7 @@
                                     <button type="button"
                                             wire:click="openAcceptQuoteModal({{ $req->id }})"
                                             wire:loading.attr="disabled"
-                                            class="min-h-[44px] px-3 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
+                                            class="min-h-[44px] px-3 rounded-lg border border-primary dark:border-emerald-500/80 text-primary dark:text-emerald-400 hover:bg-primary hover:text-on-primary dark:hover:bg-primary dark:hover:text-on-primary text-xs font-semibold transition-colors">
                                         Accept Quote
                                     </button>
                                     <button type="button"
@@ -376,7 +376,7 @@
                         <tbody class="divide-y divide-hairline-soft text-sm">
                             @foreach ($myRequests as $req)
                                 <tr wire:key="desktop-lcr-req-{{ $req->id }}">
-                                    <td class="px-5 py-3 font-semibold text-ink tabular-nums">{{ $req->request_no }}</td>
+                                    <td class="px-5 py-3 font-semibold text-ink tabular-nums whitespace-nowrap">{{ $req->request_no }}</td>
                                     <td class="px-5 py-3 text-body">
                                         {{ ucfirst($req->requested_category) }}
                                         {{ $req->cattle ? "({$req->cattle->tag_number})" : '' }}
@@ -396,7 +396,7 @@
                                             <button type="button"
                                                     wire:click="openAcceptQuoteModal({{ $req->id }})"
                                                     wire:loading.attr="disabled"
-                                                    class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
+                                                    class="px-3 py-1.5 rounded-lg border border-primary dark:border-emerald-500/80 text-primary dark:text-emerald-400 hover:bg-primary hover:text-on-primary dark:hover:bg-primary dark:hover:text-on-primary text-xs font-semibold transition-colors">
                                                 Accept Quote
                                             </button>
                                             <button type="button"
@@ -467,7 +467,7 @@
                     <p class="font-semibold text-ink">What happens next after you confirm:</p>
                     <ol class="list-decimal pl-4 space-y-1.5 text-pretty">
                         <li>SKFPSB commercial staff will issue your quotation invoice and confirm deposit/payment arrangements.</li>
-                        <li>Our livestock operations team prepares veterinary health clearance alongside official Livestock Transfer &amp; Sales Issuance Vouchers (CTV / SIV).</li>
+                        <li>Our livestock operations team prepares veterinary health clearance alongside official Cattle Transfer Voucher (CTV) &amp; Sales Issue Voucher (SIV).</li>
                         <li>Collection or Sabah livestock haulage from the designated estate is scheduled with you directly.</li>
                     </ol>
                 </div>

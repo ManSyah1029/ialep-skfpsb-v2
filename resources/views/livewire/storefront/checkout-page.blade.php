@@ -132,9 +132,18 @@
                                 </div>
                                 <div>
                                     <label for="addr-state" class="block text-xs font-semibold text-ink mb-1">State</label>
-                                    <input id="addr-state" type="text" autocomplete="address-level1" wire:model="state"
-                                           @error('state') aria-invalid="true" @enderror
-                                           class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('state') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                    <div class="relative">
+                                        <select id="addr-state" autocomplete="address-level1" wire:model="state"
+                                                @error('state') aria-invalid="true" @enderror
+                                                class="select-clean appearance-none w-full min-h-[44px] sm:min-h-0 sm:h-10 py-[9px] sm:py-[7px] pl-3 pr-8 leading-6 rounded-lg border {{ $errors->has('state') ? 'border-error' : 'border-hairline' }} bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                            @foreach (\App\Models\CustomerAddress::MALAYSIAN_STATES as $stateOption)
+                                                <option value="{{ $stateOption }}">{{ $stateOption }}</option>
+                                            @endforeach
+                                        </select>
+                                        <svg class="w-4 h-4 text-muted pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                                        </svg>
+                                    </div>
                                     @error('state') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                                 </div>
                             </div>
@@ -195,6 +204,53 @@
                             <span class="font-medium text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}</span>
                         </div>
                     @endforeach
+                </div>
+
+                <!-- Collapsible Promotional Coupon Accordion (uses button click to avoid nested forms) -->
+                <div class="pt-2 border-t border-hairline-soft space-y-2.5">
+                    <button type="button"
+                            wire:click="$toggle('showCouponForm')"
+                            aria-expanded="{{ ($showCouponForm || $coupon) ? 'true' : 'false' }}"
+                            class="w-full min-h-[44px] sm:min-h-0 flex items-center justify-between gap-2 text-xs font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 transition-colors">
+                        <span>{{ $coupon ? 'Coupon applied: ' . $coupon->code : 'Have a coupon?' }}</span>
+                        <svg class="w-4 h-4 text-muted transition-transform duration-150 {{ ($showCouponForm || $coupon) ? 'rotate-180' : '' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
+                        </svg>
+                    </button>
+
+                    @if ($showCouponForm || $coupon)
+                        <div class="space-y-2">
+                            <div class="flex gap-2">
+                                <label for="checkout-coupon-code" class="sr-only">Promotional Coupon Code</label>
+                                <input id="checkout-coupon-code"
+                                       type="text"
+                                       wire:model="couponCode"
+                                       @keydown.enter.prevent="$wire.applyCoupon()"
+                                       placeholder="Enter code (e.g. SAWIT10)"
+                                       autocomplete="off"
+                                       class="flex-1 min-w-0 placeholder:normal-case h-11 sm:h-10 px-3 rounded-lg border border-hairline bg-canvas text-xs uppercase text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                <button type="button"
+                                        wire:click="applyCoupon"
+                                        wire:loading.attr="disabled"
+                                        wire:target="applyCoupon"
+                                        class="h-11 sm:h-10 px-4 rounded-lg border border-ink text-xs font-semibold text-ink hover:bg-surface-soft disabled:opacity-60">
+                                    <span wire:loading.remove wire:target="applyCoupon">Apply</span>
+                                    <span wire:loading wire:target="applyCoupon">Applying...</span>
+                                </button>
+                            </div>
+                            @if ($couponError)
+                                <p role="alert" class="text-xs font-medium text-error">{{ $couponError }}</p>
+                            @endif
+                            @if ($couponSuccess)
+                                <p role="status" class="text-xs font-medium text-primary dark:text-emerald-400">{{ $couponSuccess }}</p>
+                            @endif
+                            @if ($coupon)
+                                <button type="button" wire:click="removeCoupon" class="min-h-[44px] sm:min-h-0 text-xs text-muted underline">
+                                    Remove {{ $coupon->code }}
+                                </button>
+                            @endif
+                        </div>
+                    @endif
                 </div>
 
                 <dl class="space-y-2 pt-3 border-t border-hairline-soft text-sm">

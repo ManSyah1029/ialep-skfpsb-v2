@@ -306,7 +306,7 @@ class StorefrontP2PolishTest extends TestCase
             ->call('openAcceptQuoteModal', $quoted->id)
             ->assertSet('confirmingQuoteId', $quoted->id)
             ->assertSee('Confirm & Accept Quote')
-            ->assertSee('CTV / SIV')
+            ->assertSee('Cattle Transfer Voucher (CTV) & Sales Issue Voucher (SIV)')
             ->call('confirmAcceptQuote')
             ->assertSet('confirmingQuoteId', null);
 

@@ -122,12 +122,15 @@ class LiveCattlePortal extends Component
             ]);
         }
 
+        $minDate = now()->addDays(2)->format('Y-m-d');
         $validated = $this->validate([
             'cattle_id' => ['nullable', 'integer', Rule::exists('cattle', 'id')],
             'requested_category' => ['required', Rule::in(['bull', 'cow', 'heifer', 'steer'])],
             'quantity' => ['required', 'integer', 'min:1', $this->cattle_id ? 'max:1' : 'max:100'],
-            'preferred_delivery_date' => ['nullable', 'date', 'after_or_equal:today'],
+            'preferred_delivery_date' => ['nullable', 'date', "after_or_equal:{$minDate}"],
             'customer_notes' => ['nullable', 'string', 'max:1500'],
+        ], [
+            'preferred_delivery_date.after_or_equal' => 'Please select a delivery or pickup date at least 2 days ahead to allow for quote review.',
         ]);
 
         $selectedCattle = null;

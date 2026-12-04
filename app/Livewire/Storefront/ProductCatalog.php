@@ -90,9 +90,15 @@ class ProductCatalog extends Component
         $this->resetPage();
     }
 
-    public function addToCart(int $productId, ?int $qty = null): void
+    public function addToCart(int $productId, ?int $qty = null): bool
     {
-        $product = Product::query()->where('is_active', true)->findOrFail($productId);
+        $product = Product::query()->where('is_active', true)->find($productId);
+
+        if (! $product) {
+            $this->dispatch('catalog-toast', type: 'error', message: 'This product is no longer available in the catalog.');
+            return false;
+        }
+
         $requestedQty = max(1, (int) ($qty ?? ($this->quantities[$productId] ?? 1)));
 
         $existing = CartItem::forCurrentActor()->where('product_id', $product->id)->first();
@@ -101,7 +107,7 @@ class ProductCatalog extends Component
 
         if ($newQty > $product->available_stock) {
             $this->dispatch('catalog-toast', type: 'error', message: $product->stockLimitMessage($inCart));
-            return;
+            return false;
         }
 
         if ($existing) {
@@ -118,6 +124,8 @@ class ProductCatalog extends Component
         $this->quantities[$productId] = 1;
         $this->dispatch('cart-updated');
         $this->dispatch('catalog-toast', type: 'success', message: "Added {$requestedQty} x {$product->name} to your cart.");
+
+        return true;
     }
 
     /**
