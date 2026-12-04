@@ -1,0 +1,287 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-04T19:36:00+08:00",
+  "title": "Design System: SKFPSB iALEP",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Canopy Emerald",
+        "canonical": "#047857",
+        "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#6ee7b7", "#ecfdf5"]
+      },
+      "primary-active": {
+        "role": "primary",
+        "displayName": "Canopy Deep",
+        "canonical": "#065f46",
+        "tonalRamp": ["#022c22", "#064e3b", "#065f46", "#047857", "#059669", "#10b981", "#6ee7b7", "#ecfdf5"]
+      },
+      "primary-disabled": {
+        "role": "primary",
+        "displayName": "Canopy Mist",
+        "canonical": "#a7f3d0",
+        "tonalRamp": ["#064e3b", "#065f46", "#047857", "#10b981", "#34d399", "#6ee7b7", "#a7f3d0", "#ecfdf5"]
+      },
+      "amber": {
+        "role": "secondary",
+        "displayName": "Harvest Amber",
+        "canonical": "#b45309",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#f59e0b", "#fcd34d", "#fffbeb"]
+      },
+      "amber-bg": {
+        "role": "secondary",
+        "displayName": "Harvest Tint",
+        "canonical": "#fffbeb",
+        "tonalRamp": ["#451a03", "#78350f", "#92400e", "#b45309", "#d97706", "#fbbf24", "#fde68a", "#fffbeb"]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Alert Crimson",
+        "canonical": "#e00b41",
+        "tonalRamp": ["#4c0519", "#881337", "#be123c", "#e00b41", "#f43f5e", "#fb7185", "#fda4af", "#fff1f2"]
+      },
+      "danger-bg": {
+        "role": "tertiary",
+        "displayName": "Destructive Crimson",
+        "canonical": "#b91c1c",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fef2f2"]
+      },
+      "danger-bg-hover": {
+        "role": "tertiary",
+        "displayName": "Destructive Deep",
+        "canonical": "#991b1b",
+        "tonalRamp": ["#450a0a", "#7f1d1d", "#991b1b", "#b91c1c", "#dc2626", "#ef4444", "#fca5a5", "#fef2f2"]
+      },
+      "error": {
+        "role": "tertiary",
+        "displayName": "Error Rust",
+        "canonical": "#c13515",
+        "tonalRamp": ["#431407", "#7c2d12", "#9a3412", "#c13515", "#ea580c", "#fb7185", "#fed7aa", "#fff7ed"]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ledger Ink",
+        "canonical": "#222222",
+        "tonalRamp": ["#0a0a0a", "#171717", "#222222", "#3f3f3f", "#6a6a6a", "#929292", "#dddddd", "#ffffff"]
+      },
+      "body": {
+        "role": "neutral",
+        "displayName": "Charcoal Body",
+        "canonical": "#3f3f3f",
+        "tonalRamp": ["#111111", "#222222", "#3f3f3f", "#525252", "#6a6a6a", "#929292", "#e5e5e5", "#ffffff"]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Field Muted",
+        "canonical": "#6a6a6a",
+        "tonalRamp": ["#171717", "#262626", "#404040", "#6a6a6a", "#8a8a8a", "#a3a3a3", "#d4d4d4", "#fafafa"]
+      },
+      "canvas": {
+        "role": "neutral",
+        "displayName": "Chalk Canvas",
+        "canonical": "#ffffff",
+        "tonalRamp": ["#111827", "#374151", "#6b7280", "#9ca3af", "#d1d5db", "#e5e7eb", "#f7f7f7", "#ffffff"]
+      },
+      "surface-soft": {
+        "role": "neutral",
+        "displayName": "Soft Stone",
+        "canonical": "#f7f7f7",
+        "tonalRamp": ["#18181b", "#27272a", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#f2f2f2", "#f7f7f7"]
+      },
+      "surface-strong": {
+        "role": "neutral",
+        "displayName": "Warm Mist",
+        "canonical": "#f2f2f2",
+        "tonalRamp": ["#18181b", "#3f3f46", "#52525b", "#71717a", "#a1a1aa", "#d4d4d8", "#ebebeb", "#f2f2f2"]
+      },
+      "hairline": {
+        "role": "neutral",
+        "displayName": "Hairline Slate",
+        "canonical": "#dddddd",
+        "tonalRamp": ["#1f2937", "#4b5563", "#6b7280", "#9ca3af", "#c1c1c1", "#dddddd", "#ebebeb", "#f7f7f7"]
+      },
+      "hairline-soft": {
+        "role": "neutral",
+        "displayName": "Divider Mist",
+        "canonical": "#ebebeb",
+        "tonalRamp": ["#1f2937", "#4b5563", "#6b7280", "#9ca3af", "#c1c1c1", "#dddddd", "#ebebeb", "#f7f7f7"]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control Graphite",
+        "canonical": "#8a8a8a",
+        "tonalRamp": ["#171717", "#3f3f3f", "#525252", "#6a6a6a", "#8a8a8a", "#a3a3a3", "#d4d4d4", "#f5f5f5"]
+      },
+      "dark-canvas": {
+        "role": "neutral",
+        "displayName": "Night Slate",
+        "canonical": "#0f172a",
+        "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#334155", "#475569", "#64748b", "#94a3b8", "#f1f5f9"]
+      },
+      "dark-card": {
+        "role": "neutral",
+        "displayName": "Slate Card",
+        "canonical": "#1e293b",
+        "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#273549", "#334155", "#64748b", "#94a3b8", "#f1f5f9"]
+      },
+      "dark-surface-soft": {
+        "role": "neutral",
+        "displayName": "Storefront Slate",
+        "canonical": "#273549",
+        "tonalRamp": ["#020617", "#0f172a", "#1e293b", "#273549", "#3f4e65", "#6f809a", "#cbd5e1", "#f1f5f9"]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Moonlight Ink",
+        "canonical": "#f1f5f9",
+        "tonalRamp": ["#0f172a", "#1e293b", "#334155", "#64748b", "#94a3b8", "#cbd5e1", "#e2e8f0", "#f1f5f9"]
+      }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Storefront catalog hero headings and top KPI numbers." },
+      "headline": { "displayName": "Headline", "purpose": "Account page headings, checkout titles, and error headings." },
+      "title": { "displayName": "Title", "purpose": "Product card titles, section headings, and order summary headers." },
+      "body": { "displayName": "Body", "purpose": "Descriptions, specifications, policy text, and table rows." },
+      "label": { "displayName": "Label", "purpose": "Form field labels, table column headers, status pills, and SKU badges." }
+    },
+    "shadows": [
+      { "name": "sticky-summary", "value": "0 0 0 1px rgba(0, 0, 0, 0.02), 0 2px 6px 0 rgba(0, 0, 0, 0.04), 0 4px 8px 0 rgba(0, 0, 0, 0.10)", "purpose": "Storefront search pill and sticky order summary cards." },
+      { "name": "floating-menu", "value": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)", "purpose": "Account menu dropdown, mobile navigation drawer, and glass toast." },
+      { "name": "modal-dialog", "value": "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)", "purpose": "Confirmation and CRUD dialog containers over slate-950/45 backdrop." },
+      { "name": "mobile-bar", "value": "0 -4px 12px rgba(0, 0, 0, 0.06)", "purpose": "Solid mobile sticky bottom checkout bar." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.4, 0, 0.2, 1)", "purpose": "Color and border transitions on interactive buttons and cards." },
+      { "name": "duration-fast", "value": "150ms", "purpose": "Button presses, active color changes, and mobile menu transitions." },
+      { "name": "duration-card", "value": "200ms", "purpose": "Subtle product card hover lift (-4px) and border shift." },
+      { "name": "lenis-lerp", "value": "0.12", "purpose": "Smooth wheel/trackpad scrolling on storefront pages via window.__lenis." },
+      { "name": "gsap-intro", "value": "0.6s power3.out", "purpose": "One-shot intro entrance and ScrollTrigger card batch reveal (skipped for reduced motion)." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Filled Canopy Emerald CTA for primary forward commitments (Checkout, Place Order, Browse Live Cattle).",
+      "html": "<button type=\"button\" class=\"ds-btn-primary\">Proceed to Checkout</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 20px; border: none; border-radius: var(--radius-lg, 12px); background: var(--color-primary, #047857); color: var(--color-on-primary, #ffffff); font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, transform 150ms ease; } .ds-btn-primary:hover { background: var(--color-primary-active, #065f46); } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid var(--color-ink, #222222); outline-offset: 2px; }"
+    },
+    {
+      "name": "Secondary Outlined Button",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Restrained outlined emerald button used on repeated catalog product cards.",
+      "html": "<button type=\"button\" class=\"ds-btn-secondary\">Add to Cart</button>",
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 14px; border: 1px solid var(--color-primary, #047857); border-radius: var(--radius-lg, 12px); background: transparent; color: var(--color-primary, #047857); font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease, color 150ms ease, transform 150ms ease; } .ds-btn-secondary:hover { background: var(--color-primary, #047857); color: var(--color-on-primary, #ffffff); } .ds-btn-secondary:active { transform: scale(0.98); } .ds-btn-secondary:focus-visible { outline: 2px solid var(--color-ink, #222222); outline-offset: 2px; }"
+    },
+    {
+      "name": "Destructive Button",
+      "kind": "button",
+      "refersTo": "button-destructive",
+      "description": "High-emphasis crimson button reserved for deletions, rejections, refunds, and LMC mortality actions.",
+      "html": "<button type=\"button\" class=\"ds-btn-danger\">Cancel Order</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border: none; border-radius: 8px; background: var(--color-danger-bg, #b91c1c); color: #ffffff; font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background-color 150ms ease; } .ds-btn-danger:hover { background: var(--color-danger-bg-hover, #991b1b); } .ds-btn-danger:focus-visible { outline: 2px solid var(--color-ink, #222222); outline-offset: 2px; }"
+    },
+    {
+      "name": "Semantic Status Badges",
+      "kind": "chip",
+      "refersTo": "badge-emerald",
+      "description": "Pill status badges from x-status-badge covering approved/emerald, pending/amber, alert/crimson, and COD neutral states.",
+      "html": "<div class=\"ds-badge-row\"><span class=\"ds-badge ds-badge-emerald\">Confirmed</span><span class=\"ds-badge ds-badge-amber\">Pending Payment</span><span class=\"ds-badge ds-badge-crimson\">Expired</span><span class=\"ds-badge ds-badge-neutral\">Pay on delivery</span></div>",
+      "css": ".ds-badge-row { display: flex; flex-wrap: wrap; gap: 8px; } .ds-badge { display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; border: 1px solid transparent; white-space: nowrap; } .ds-badge-emerald { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; } .ds-badge-amber { background: #fffbeb; border-color: #fde68a; color: #92400e; } .ds-badge-crimson { background: #fef2f2; border-color: #fecaca; color: #991b1b; } .ds-badge-neutral { background: var(--color-surface-soft, #f7f7f7); border-color: var(--color-hairline, #dddddd); color: var(--color-ink, #222222); }"
+    },
+    {
+      "name": "Category Filter Chips",
+      "kind": "chip",
+      "refersTo": "chip-active",
+      "description": "Horizontal pill tabs with clear pressed contrast and >=44px mobile height.",
+      "html": "<div class=\"ds-chips\"><button type=\"button\" class=\"ds-chip ds-chip-active\">All Products</button><button type=\"button\" class=\"ds-chip\">Animal Feed</button><button type=\"button\" class=\"ds-chip\">Commercial Fertilizers</button></div>",
+      "css": ".ds-chips { display: flex; flex-wrap: wrap; gap: 8px; } .ds-chip { height: 40px; padding: 0 16px; border-radius: 9999px; border: 1px solid var(--color-hairline, #dddddd); background: var(--color-surface-soft, #f7f7f7); color: var(--color-ink, #222222); font-size: 0.875rem; font-weight: 500; cursor: pointer; transition: background-color 150ms ease; } .ds-chip:hover { background: var(--color-surface-strong, #f2f2f2); } .ds-chip-active { background: var(--color-ink, #222222); border-color: var(--color-ink, #222222); color: var(--color-canvas, #ffffff); } .ds-chip:focus-visible { outline: 2px solid var(--color-ink, #222222); outline-offset: 2px; }"
+    },
+    {
+      "name": "Storefront Input & Quantity Stepper",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "High-contrast 3:1 control border input and clamped quantity stepper with tabular numerals.",
+      "html": "<div class=\"ds-field-group\"><input class=\"ds-input\" type=\"text\" value=\"+60 12-000 0003\" aria-label=\"Phone\" /><div class=\"ds-stepper\"><button type=\"button\" class=\"ds-step-btn\" aria-label=\"Decrease\">&minus;</button><span class=\"ds-step-val\">2</span><button type=\"button\" class=\"ds-step-btn\" aria-label=\"Increase\">+</button></div></div>",
+      "css": ".ds-field-group { display: flex; gap: 10px; align-items: center; } .ds-input { height: 42px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--color-control, #8a8a8a); background: var(--color-canvas, #ffffff); color: var(--color-ink, #222222); font-size: 0.875rem; } .ds-input:focus { outline: none; border-color: var(--color-ink, #222222); box-shadow: 0 0 0 1px var(--color-ink, #222222); } .ds-stepper { display: inline-flex; align-items: center; border: 1px solid var(--color-control, #8a8a8a); border-radius: 10px; background: var(--color-canvas, #ffffff); } .ds-step-btn { width: 34px; height: 40px; border: none; background: transparent; color: var(--color-ink, #222222); font-weight: 600; cursor: pointer; } .ds-step-btn:hover { background: var(--color-surface-soft, #f7f7f7); } .ds-step-val { min-width: 36px; text-align: center; font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; border-left: 1px solid var(--color-hairline, #dddddd); border-right: 1px solid var(--color-hairline, #dddddd); padding: 10px 4px; color: var(--color-ink, #222222); }"
+    },
+    {
+      "name": "Commercial Product Card",
+      "kind": "card",
+      "refersTo": "card-surface",
+      "description": "Flat 20px hairline card with category-accented header badge, tabular RM/kg unit economics, and outlined CTA.",
+      "html": "<article class=\"ds-card\"><div class=\"ds-card-top\"><span class=\"ds-cat\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 20V10m0 0C12 6 16 4 20 4c0 4-2 8-8 6zm0 0C12 6 8 4 4 4c0 4 2 8 8 6z\"/></svg> Commercial Fertilizers</span><span class=\"ds-sku\">FERT-ORG-50</span></div><div class=\"ds-card-body\"><h3>SKFPSB Organic Palm Compost (50kg)</h3><p class=\"ds-stock\">215 in stock</p><div class=\"ds-price-row\"><div><strong>RM 45.00</strong><span>per 50kg bag</span></div><span class=\"ds-per-kg\">RM 0.90/kg</span></div></div></article>",
+      "css": ".ds-card { border: 1px solid var(--color-hairline, #dddddd); border-radius: 20px; overflow: hidden; background: var(--color-surface-card, #ffffff); color: var(--color-ink, #222222); max-width: 300px; transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease; } .ds-card:hover { transform: translateY(-4px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); border-color: rgba(4,120,87,0.4); } .ds-card-top { padding: 12px 16px; background: var(--color-surface-soft, #f7f7f7); border-bottom: 1px solid var(--color-hairline-soft, #ebebeb); display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.75rem; color: var(--color-muted, #6a6a6a); } .ds-cat { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; } .ds-sku { padding: 2px 8px; border-radius: 9999px; border: 1px solid var(--color-hairline, #dddddd); background: var(--color-canvas, #ffffff); color: var(--color-ink, #222222); font-size: 0.6875rem; font-weight: 600; font-variant-numeric: tabular-nums; } .ds-card-body { padding: 16px; } .ds-card-body h3 { margin: 0 0 6px; font-size: 1rem; font-weight: 600; line-height: 1.35; } .ds-stock { margin: 0 0 14px; font-size: 0.75rem; color: var(--color-body, #3f3f3f); font-variant-numeric: tabular-nums; } .ds-price-row { padding-top: 12px; border-top: 1px solid var(--color-hairline-soft, #ebebeb); display: flex; justify-content: space-between; align-items: flex-end; font-variant-numeric: tabular-nums; } .ds-price-row strong { display: block; font-size: 1.125rem; } .ds-price-row span { font-size: 0.75rem; color: var(--color-muted, #6a6a6a); } .ds-per-kg { font-size: 0.8125rem; color: var(--color-body, #3f3f3f); font-weight: 500; }"
+    },
+    {
+      "name": "Sticky Glass Storefront Header",
+      "kind": "nav",
+      "refersTo": "card-surface",
+      "description": "Translucent sticky navigation bar pairing leaf emblem, single-row links, accessible cart badge, and theme control.",
+      "html": "<header class=\"ds-nav\"><div class=\"ds-brand\"><span class=\"ds-logo\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.2\"><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z\"/><path stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M12 10v8m0-4 3-2m-3 4-3-2\"/></svg></span><span>SKFPSB <strong class=\"ds-accent\">iALEP</strong></span></div><nav class=\"ds-links\"><a class=\"ds-active\" href=\"#\">Catalog</a><a href=\"#\">Live Cattle Request</a></nav></header>",
+      "css": ".ds-nav { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--color-hairline, #dddddd); background: color-mix(in srgb, var(--color-canvas, #ffffff) 78%, transparent); backdrop-filter: blur(20px) saturate(1.6); color: var(--color-ink, #222222); } .ds-brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 0.9375rem; } .ds-logo { width: 32px; height: 32px; border-radius: 8px; background: var(--color-primary, #047857); color: #ffffff; display: inline-flex; align-items: center; justify-content: center; } .ds-accent { color: var(--color-primary, #047857); font-weight: 600; } .ds-links { display: flex; gap: 20px; font-size: 0.875rem; } .ds-links a { color: var(--color-muted, #6a6a6a); text-decoration: none; padding-bottom: 4px; } .ds-links a.ds-active { color: var(--color-ink, #222222); font-weight: 600; border-bottom: 2px solid var(--color-ink, #222222); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Estate Ledger",
+    "overview": "SKFPSB iALEP bridges commercial agro-livestock e-commerce with estate herd operations in a calm, direct visual language built for real Sabah trade rather than decorative retail theater. Commercial buyers ordering 50kg feed pellets, estate fertilizers, chilled beef cuts, or ear-tagged live cattle share one structured design grammar with the operations team reconciling warehouse ledgers, calving records, and movement vouchers.\n\nThe atmosphere is crisp, matter-of-fact, and restrained: clean surfaces at rest framed by hairline borders, exact tabular Ringgit (`RM`) and weight (`kg`) accounting, and unembellished copy grounded strictly in recorded database facts. Both public storefront and internal ERP views reject synthetic marketing tropes, ornamental gradients, and fabricated placeholder product photography or testimonials.",
+    "keyCharacteristics": [
+      "Calm, operational, and direct interface utility backed by structured Sabah estate data (`RM`, `kg`, `MYT`, ear tags).",
+      "Dual-density radius grammar matching audience expectations: softer rounded corners (`20px` cards, `12px` / `10px` controls) on the public `.storefront`, tighter precision (`14px` cards, `8px` controls) inside the internal operations ERP.",
+      "Restrained action weight: outlined emerald buttons on repeated catalog cards keep solid `Canopy Emerald` focused on primary commitments such as Checkout, Place Order, and Live Cattle inquiry actions.",
+      "Touch-first resilience on mobile (`>=44px` hit targets, non-wrapping currency figures, stacked cards below medium breakpoints) paired with compact scannable tables on desktop."
+    ],
+    "rules": [
+      {
+        "name": "The One-Commitment Emerald Rule",
+        "body": "Reserve solid `Canopy Emerald` (`#047857`) buttons on dense views for the page's primary forward commitment (such as Browse Live Cattle, Proceed to Checkout, or Place Order); repeated catalog card actions use outlined emerald styling so a 12-card grid stays calm.",
+        "section": "colors"
+      },
+      {
+        "name": "The Earned-Crimson Rule",
+        "body": "Never apply red or crimson tones decoratively; reserve them strictly for mortality records, depleted stock, expired holds, validation errors, and destructive confirmations.",
+        "section": "colors"
+      },
+      {
+        "name": "The Neutral COD Rule",
+        "body": "Confirmed Cash on Delivery orders awaiting collection use a neutral badge (`Pay on delivery`) rather than amber warning chrome, because unpaid status at order placement is expected rather than at risk.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Ledger Rule",
+        "body": "Apply `tabular-nums` and `whitespace-nowrap` to every Ringgit currency figure (`RM 244.80`), kilogram weight, stock quantity, ear tag (`SK-SKUC-0001`), countdown timer, and `MYT` timestamp so columns align vertically and `RM` never wraps onto an orphaned line.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat-By-Default Rule",
+        "body": "Cards, tables, and form containers sit flat with `1px` hairline borders; elevate only floating layers (`sticky`, dropdowns, modals, toasts) or active hover states.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Solid-Reading Rule",
+        "body": "Never place `glass` translucency on dropdown menus, modals, content cards, or the mobile sticky checkout bar so readable contrast remains unconditional.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do validate every currency, weight, stock count, and ear tag in `tabular-nums whitespace-nowrap` so numeric columns never wrap `RM` away from digits.",
+      "Do display only facts recorded in MySQL (`net_weight_kg`, `storage_type`, `GeneralSetting` contacts/policies); omit blank optional metadata or label it `Not listed`.",
+      "Do enforce `min-h-[44px]` on all mobile interactive elements, `x-trap.noscroll` + `Escape` on modals/drawers, and Lenis-safe error scrolling on validation failures.",
+      "Do use semantic surface tokens (`bg-canvas`, `bg-surface-card`, `bg-surface-soft`, `text-ink`, `text-body`, `text-muted`, `border-hairline`) so light and dark modes stay synchronized automatically."
+    ],
+    "donts": [
+      "Don't place `x-auto-animate` on filtered or paginated lists (it overlaps exiting and entering rows while height shifts).",
+      "Don't put CSS `transition` on `transform` or `opacity` for elements animated by GSAP (`[data-intro]`, `[data-reveal]`, `[data-magnetic]`).",
+      "Don't nest bordered boxes inside bordered cards, nest clickable buttons inside `<a href>` cards, or put solid `Canopy Emerald` buttons on all 12 catalog cards at once.",
+      "Don't fabricate product photographs, unverified certifications, placeholder phone numbers, or em-dash typography in customer-facing views."
+    ]
+  }
+}
