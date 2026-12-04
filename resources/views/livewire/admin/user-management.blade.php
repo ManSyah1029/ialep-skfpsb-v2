@@ -16,8 +16,12 @@
         </div>
 
         @if (session('status'))
-            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
-                {{ session('status') }}
+            <div role="status" aria-live="polite"
+                 class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>{{ session('status') }}</span>
             </div>
         @endif
 
@@ -48,11 +52,20 @@
                 <option value="0">Inactive</option>
             </select>
         </div>
+
+        @if ($search !== '' || $roleFilter !== '' || $statusFilter !== '')
+            <div class="flex justify-end">
+                <button type="button" wire:click="clearFilters"
+                        class="text-xs font-semibold text-primary dark:text-emerald-400 hover:underline underline-offset-4">
+                    Clear filters
+                </button>
+            </div>
+        @endif
     </div>
 
     <!-- Users Table -->
     <div wire:loading.class="opacity-60 pointer-events-none"
-         wire:target="search,roleFilter,statusFilter,gotoPage,previousPage,nextPage"
+         wire:target="search,roleFilter,statusFilter,clearFilters,gotoPage,previousPage,nextPage"
          class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -82,20 +95,20 @@
                             </td>
                             <td class="px-5 py-3.5">
                                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold {{ $user->is_active ? 'text-ink' : 'text-error' }}">
-                                    <span class="w-2 h-2 rounded-full {{ $user->is_active ? 'bg-emerald-600' : 'bg-error' }}"></span>
+                                    <span class="w-2 h-2 rounded-full {{ $user->is_active ? 'bg-emerald-600 dark:bg-emerald-400' : 'bg-error' }}"></span>
                                     {{ $user->is_active ? 'Active' : 'Inactive' }}
                                 </span>
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 <button type="button" wire:click="openEditModal({{ $user->id }})"
-                                        class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Edit
                                 </button>
                                 @if ($user->id !== auth()->id())
                                     <button type="button"
                                             wire:click="toggleStatus({{ $user->id }})"
                                             wire:confirm="{{ $user->is_active ? 'Deactivate ' . $user->name . '?' : 'Activate ' . $user->name . '?' }}"
-                                            class="px-3 py-1.5 rounded-lg border border-hairline hover:bg-surface-soft text-xs font-medium {{ $user->is_active ? 'text-error' : 'text-ink' }} transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:bg-surface-soft text-xs font-medium {{ $user->is_active ? 'text-error' : 'text-ink' }} transition-colors">
                                         {{ $user->is_active ? 'Deactivate' : 'Activate' }}
                                     </button>
                                 @endif
@@ -145,8 +158,9 @@
                         <div>
                             <label for="user-name" class="block text-xs font-semibold text-ink mb-1">Full name</label>
                             <input id="user-name" type="text" wire:model="name"
+                                   @error('name') aria-invalid="true" aria-describedby="user-name-error" @enderror
                                    class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                            @error('name') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            @error('name') <p id="user-name-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
@@ -160,8 +174,9 @@
                     <div>
                         <label for="user-email" class="block text-xs font-semibold text-ink mb-1">Email address</label>
                         <input id="user-email" type="email" wire:model="email"
+                               @error('email') aria-invalid="true" aria-describedby="user-email-error" @enderror
                                class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                        @error('email') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        @error('email') <p id="user-email-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     @php

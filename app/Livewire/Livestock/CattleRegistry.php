@@ -44,6 +44,14 @@ class CattleRegistry extends Component
         $this->resetPage();
     }
 
+    public function mount(): void
+    {
+        $editId = request()->integer('edit');
+        if ($editId > 0 && Cattle::query()->whereKey($editId)->exists()) {
+            $this->openEditModal($editId);
+        }
+    }
+
     public function updatingUnitFilter(): void
     {
         $this->resetPage();

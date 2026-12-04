@@ -15,8 +15,12 @@
         </div>
 
         @if (session('status'))
-            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
-                {{ session('status') }}
+            <div role="status" aria-live="polite"
+                 class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>{{ session('status') }}</span>
             </div>
         @endif
 
@@ -33,10 +37,19 @@
                 <option value="approved">Approved</option>
             </select>
         </div>
+
+        @if ($search !== '' || $statusFilter !== '')
+            <div class="flex justify-end">
+                <button type="button" wire:click="clearFilters"
+                        class="text-xs font-semibold text-primary dark:text-emerald-400 hover:underline underline-offset-4">
+                    Clear filters
+                </button>
+            </div>
+        @endif
     </div>
 
     <div wire:loading.class="opacity-60 pointer-events-none"
-         wire:target="search,statusFilter,gotoPage,previousPage,nextPage"
+         wire:target="search,statusFilter,clearFilters,gotoPage,previousPage,nextPage"
          class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -53,20 +66,20 @@
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($records as $record)
                         <tr class="hover:bg-surface-soft/50">
-                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">
                                 {{ $record->certificate_no }}
                                 <p class="text-xs font-normal text-muted">{{ $record->operatingUnit->name }}</p>
                             </td>
-                            <td class="px-5 py-3.5 text-body tabular-nums">{{ $record->calving_date->format('d M Y') }}</td>
+                            <td class="px-5 py-3.5 text-body tabular-nums whitespace-nowrap">{{ $record->calving_date->format('d M Y') }}</td>
                             <td class="px-5 py-3.5">
                                 <p class="text-ink font-medium">
-                                    Dam: <a href="{{ route('livestock.cattle.show', $record->dam) }}" class="underline">{{ $record->dam->tag_number }}</a>
+                                    Dam: <a href="{{ route('livestock.cattle.show', $record->dam) }}" class="underline whitespace-nowrap tabular-nums">{{ $record->dam->tag_number }}</a>
                                     &rarr;
-                                    Calf: <a href="{{ route('livestock.cattle.show', $record->calf) }}" class="underline font-semibold">{{ $record->calf->tag_number }}</a>
+                                    Calf: <a href="{{ route('livestock.cattle.show', $record->calf) }}" class="underline font-semibold whitespace-nowrap tabular-nums">{{ $record->calf->tag_number }}</a>
                                 </p>
-                                <p class="text-xs text-muted">Sire: {{ $record->sire?->tag_number ?? 'Not recorded' }}</p>
+                                <p class="text-xs text-muted">Sire: <span class="tabular-nums whitespace-nowrap">{{ $record->sire?->tag_number ?? 'Not recorded' }}</span></p>
                             </td>
-                            <td class="px-5 py-3.5 text-body tabular-nums">
+                            <td class="px-5 py-3.5 text-body tabular-nums whitespace-nowrap">
                                 {{ number_format((float) $record->birth_weight_kg, 2) }} kg &middot; {{ ucfirst($record->calving_ease) }}
                             </td>
                             <td class="px-5 py-3.5">
@@ -77,12 +90,12 @@
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 @if ($record->status === 'pending' && auth()->user()?->isAdmin())
                                     <button type="button" wire:click="approveRecord({{ $record->id }})"
-                                            class="px-3 py-1.5 rounded-lg bg-ink text-on-dark text-xs font-medium hover:bg-body transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-medium transition-colors">
                                         Approve
                                     </button>
                                 @endif
                                 <a href="{{ route('livestock.lcc.pdf', $record) }}"
-                                   class="inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                   class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Download LCC PDF
                                 </a>
                             </td>

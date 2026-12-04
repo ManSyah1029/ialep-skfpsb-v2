@@ -94,7 +94,7 @@
                     @forelse ($cattleList as $animal)
                         <tr class="hover:bg-surface-soft/50 dark:hover:bg-slate-700/40 transition-colors">
                             <td class="px-5 py-3.5">
-                                <a href="{{ route('livestock.cattle.show', $animal) }}" class="font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 underline underline-offset-4 tabular-nums">
+                                <a href="{{ route('livestock.cattle.show', $animal) }}" class="font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 underline underline-offset-4 tabular-nums whitespace-nowrap">
                                     {{ $animal->tag_number }}
                                 </a>
                                 @if ($animal->name)
@@ -106,11 +106,11 @@
                                 <p class="text-xs text-muted">{{ $animal->breed }} ({{ $animal->coat_color }})</p>
                             </td>
                             <td class="px-5 py-3.5 text-xs text-body">
-                                <p>Sire: <span class="font-medium text-ink">{{ $animal->sire?->tag_number ?? '-' }}</span></p>
-                                <p>Dam: <span class="font-medium text-ink">{{ $animal->dam?->tag_number ?? '-' }}</span></p>
+                                <p>Sire: <span class="font-medium text-ink tabular-nums whitespace-nowrap">{{ $animal->sire?->tag_number ?? '-' }}</span></p>
+                                <p>Dam: <span class="font-medium text-ink tabular-nums whitespace-nowrap">{{ $animal->dam?->tag_number ?? '-' }}</span></p>
                             </td>
                             <td class="px-5 py-3.5 text-body">{{ $animal->operatingUnit->name }}</td>
-                            <td class="px-5 py-3.5 text-ink tabular-nums">
+                            <td class="px-5 py-3.5 text-ink tabular-nums whitespace-nowrap">
                                 {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 1) . ' kg' : '-' }}
                             </td>
                             <td class="px-5 py-3.5">
@@ -127,11 +127,11 @@
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 <a href="{{ route('livestock.cattle.show', $animal) }}"
-                                   class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                   class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Profile
                                 </a>
                                 <button type="button" wire:click="openEditModal({{ $animal->id }})"
-                                        class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Edit
                                 </button>
                             </td>
@@ -195,8 +195,9 @@
                             <div>
                                 <label for="cattle-tag" class="block text-xs font-semibold text-ink mb-1">Tag Number</label>
                                 <input id="cattle-tag" type="text" wire:model="tag_number" placeholder="SK-LSB-0001"
+                                       @error('tag_number') aria-invalid="true" aria-describedby="cattle-tag-error" @enderror
                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink uppercase focus:border-ink focus:outline-none">
-                                @error('tag_number') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error('tag_number') <p id="cattle-tag-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="cattle-name" class="block text-xs font-semibold text-ink mb-1">Name (Optional)</label>
@@ -231,14 +232,16 @@
                             <div>
                                 <label for="cattle-breed" class="block text-xs font-semibold text-ink mb-1">Breed</label>
                                 <input id="cattle-breed" type="text" wire:model="breed"
+                                       @error('breed') aria-invalid="true" aria-describedby="cattle-breed-error" @enderror
                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                                @error('breed') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error('breed') <p id="cattle-breed-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="cattle-color" class="block text-xs font-semibold text-ink mb-1">Coat Color</label>
                                 <input id="cattle-color" type="text" wire:model="coat_color"
+                                       @error('coat_color') aria-invalid="true" aria-describedby="cattle-color-error" @enderror
                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                                @error('coat_color') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error('coat_color') <p id="cattle-color-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                         </div>
                     </fieldset>
@@ -300,24 +303,26 @@
                             <div>
                                 <label for="cattle-sire" class="block text-xs font-semibold text-ink mb-1">Sire (Father)</label>
                                 <select id="cattle-sire" wire:model="sire_id"
+                                        @error('sire_id') aria-invalid="true" aria-describedby="cattle-sire-error" @enderror
                                         class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                     <option value="">None / Unknown</option>
                                     @foreach ($sires as $sire)
                                         <option value="{{ $sire->id }}">{{ $sire->tag_number }} {{ $sire->name ? "({$sire->name})" : '' }}</option>
                                     @endforeach
                                 </select>
-                                @error('sire_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error('sire_id') <p id="cattle-sire-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
                                 <label for="cattle-dam" class="block text-xs font-semibold text-ink mb-1">Dam (Mother)</label>
                                 <select id="cattle-dam" wire:model="dam_id"
+                                        @error('dam_id') aria-invalid="true" aria-describedby="cattle-dam-error" @enderror
                                         class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
                                     <option value="">None / Unknown</option>
                                     @foreach ($dams as $dam)
                                         <option value="{{ $dam->id }}">{{ $dam->tag_number }} {{ $dam->name ? "({$dam->name})" : '' }}</option>
                                     @endforeach
                                 </select>
-                                @error('dam_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error('dam_id') <p id="cattle-dam-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                         </div>
 

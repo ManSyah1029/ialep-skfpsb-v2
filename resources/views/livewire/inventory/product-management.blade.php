@@ -18,16 +18,21 @@
         </div>
 
         @if (session('status'))
-            <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
-                {{ session('status') }}
+            <div role="status" aria-live="polite"
+                 class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200 flex items-center gap-2">
+                <svg class="w-4 h-4 text-emerald-700 dark:text-emerald-400 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>{{ session('status') }}</span>
             </div>
         @endif
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-center">
             <input type="search" wire:model.live.debounce.300ms="search" placeholder="Search name or SKU..."
+                   aria-label="Search products by name or SKU"
                    class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
 
-            <select wire:model.live="categoryFilter" class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink">
+            <select wire:model.live="categoryFilter" aria-label="Filter by product category" class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink">
                 <option value="">All Categories</option>
                 @foreach ($categories as $cat)
                     <option value="{{ $cat->id }}">{{ $cat->name }}</option>
@@ -39,10 +44,19 @@
                 <span>Show Low-Stock Items Only</span>
             </label>
         </div>
+
+        @if ($search !== '' || $categoryFilter !== '' || $lowStockOnly)
+            <div class="flex justify-end">
+                <button type="button" wire:click="clearFilters"
+                        class="text-xs font-semibold text-primary dark:text-emerald-400 hover:underline underline-offset-4">
+                    Clear filters
+                </button>
+            </div>
+        @endif
     </div>
 
     <div wire:loading.class="opacity-60 pointer-events-none"
-         wire:target="search,categoryFilter,lowStockOnly,gotoPage,previousPage,nextPage"
+         wire:target="search,categoryFilter,lowStockOnly,clearFilters,gotoPage,previousPage,nextPage"
          class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -64,19 +78,19 @@
                                     @if ($p->image_url)
                                         <img src="{{ $p->image_url }}" alt="{{ $p->name }}" width="48" height="36" class="w-12 h-9 aspect-[4/3] rounded-md object-cover bg-[#F5F4F0] dark:bg-slate-800 border border-hairline flex-shrink-0">
                                     @endif
-                                    <div class="min-w-0">
+                                    <div class="min-w-[180px]">
                                         <p class="font-semibold text-ink">{{ $p->name }}</p>
-                                        <p class="text-xs text-muted tabular-nums">{{ $p->sku }} @if($p->is_feed_item) &middot; <span class="font-semibold text-ink">Feed Item</span> @endif</p>
+                                        <p class="text-xs text-muted tabular-nums whitespace-nowrap">{{ $p->sku }} @if($p->is_feed_item) &middot; <span class="font-semibold text-ink">Feed Item</span> @endif</p>
                                     </div>
                                 </div>
                             </td>
-                            <td class="px-5 py-3.5 text-body">{{ $p->category->name }}</td>
-                            <td class="px-5 py-3.5 tabular-nums font-medium text-ink">RM {{ number_format((float) $p->price, 2) }} / {{ $p->unit_of_measure }}</td>
-                            <td class="px-5 py-3.5 tabular-nums text-xs">
+                            <td class="px-5 py-3.5 text-body whitespace-nowrap">{{ $p->category->name }}</td>
+                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap font-medium text-ink">RM {{ number_format((float) $p->price, 2) }} / {{ $p->unit_of_measure }}</td>
+                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap text-xs">
                                 <span class="font-semibold text-ink">{{ number_format((float) $p->stock_quantity, 1) }}</span> /
                                 <span class="text-muted">{{ number_format((float) $p->reserved_quantity, 1) }}</span> /
                                 <span class="font-bold {{ $p->available_stock < 1 ? 'text-error' : ($p->isLowStock() ? 'text-danger dark:text-rose-400' : 'text-ink') }}">{{ number_format($p->available_stock, 1) }}</span>
-                                <p class="text-[11px] text-muted">Threshold: {{ number_format((float) $p->low_stock_threshold, 0) }}</p>
+                                <p class="text-xs text-muted">Threshold: {{ number_format((float) $p->low_stock_threshold, 0) }}</p>
                             </td>
                             <td class="px-5 py-3.5">
                                 @if ($p->isLowStock())
@@ -87,11 +101,11 @@
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 <button type="button" wire:click="openStockModal({{ $p->id }})"
-                                        class="px-3 py-1.5 rounded-lg border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-on-dark">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink hover:bg-surface-soft transition-colors">
                                     Restock / Adjust
                                 </button>
                                 <button type="button" wire:click="openEditProduct({{ $p->id }})"
-                                        class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Edit
                                 </button>
                             </td>
@@ -131,13 +145,13 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="prod-sku" class="block text-xs font-semibold text-ink mb-1">SKU</label>
-                            <input id="prod-sku" type="text" wire:model="sku" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm uppercase focus:border-ink focus:outline-none">
-                            @error('sku') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                            <input id="prod-sku" type="text" wire:model="sku" @error('sku') aria-invalid="true" aria-describedby="prod-sku-error" @enderror class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm uppercase focus:border-ink focus:outline-none">
+                            @error('sku') <p id="prod-sku-error" role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="prod-name" class="block text-xs font-semibold text-ink mb-1">Product Name</label>
-                            <input id="prod-name" type="text" wire:model="name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                            @error('name') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                            <input id="prod-name" type="text" wire:model="name" @error('name') aria-invalid="true" aria-describedby="prod-name-error" @enderror class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                            @error('name') <p id="prod-name-error" role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -186,9 +200,9 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="prod-weight" class="block text-xs font-semibold text-ink mb-1">Net Weight per Unit (kg)</label>
-                            <input id="prod-weight" type="number" step="0.001" min="0" wire:model="net_weight_kg" aria-describedby="prod-weight-hint" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
-                            <p id="prod-weight-hint" class="text-[11px] text-muted mt-1">Customers see RM per kg from this. Leave blank if the weight is not known.</p>
-                            @error('net_weight_kg') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                            <input id="prod-weight" type="number" step="0.001" min="0" wire:model="net_weight_kg" aria-describedby="prod-weight-hint" @error('net_weight_kg') aria-invalid="true" @enderror class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
+                            <p id="prod-weight-hint" class="text-xs text-muted mt-1">Customers see RM per kg from this. Leave blank if the weight is not known.</p>
+                            @error('net_weight_kg') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="prod-storage" class="block text-xs font-semibold text-ink mb-1">Storage</label>
@@ -210,9 +224,9 @@
                         <label for="prod-image" class="block text-xs font-semibold text-ink mb-1">Product Image</label>
                         <input id="prod-image" type="file" wire:model="image" accept="image/*"
                                class="block w-full text-xs text-muted border border-hairline rounded-lg bg-canvas px-2.5 py-2 file:mr-3 file:rounded-md file:border-0 file:bg-surface-soft file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface-strong focus:border-ink focus:outline-none">
-                        <p class="text-[11px] text-muted mt-1">PNG, JPG, or WebP up to 2 MB.</p>
+                        <p class="text-xs text-muted mt-1">PNG, JPG, or WebP up to 2 MB.</p>
                         <p wire:loading wire:target="image" class="text-xs text-primary dark:text-emerald-400 font-medium mt-1.5">Uploading preview...</p>
-                        @error('image') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        @error('image') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
 
                         @php
                             $existingImageUrl = \App\Models\Product::resolveImageUrl($existingImagePath);

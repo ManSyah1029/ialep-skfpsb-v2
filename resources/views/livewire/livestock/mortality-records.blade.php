@@ -41,10 +41,19 @@
                 <option value="approved">Approved</option>
             </select>
         </div>
+
+        @if ($search !== '' || $statusFilter !== '')
+            <div class="flex justify-end">
+                <button type="button" wire:click="clearFilters"
+                        class="text-xs font-semibold text-primary dark:text-emerald-400 hover:underline underline-offset-4">
+                    Clear filters
+                </button>
+            </div>
+        @endif
     </div>
 
     <div wire:loading.class="opacity-60 pointer-events-none"
-         wire:target="search,statusFilter,gotoPage,previousPage,nextPage"
+         wire:target="search,statusFilter,clearFilters,gotoPage,previousPage,nextPage"
          class="bg-canvas border border-hairline rounded-[14px] overflow-hidden transition-opacity duration-150">
         <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
@@ -61,13 +70,13 @@
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($records as $record)
                         <tr class="hover:bg-surface-soft/50">
-                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">
                                 {{ $record->certificate_no }}
                                 <p class="text-xs font-normal text-muted">{{ $record->operatingUnit->name }}</p>
                             </td>
-                            <td class="px-5 py-3.5 text-body tabular-nums">{{ $record->date_of_death->format('d M Y') }}</td>
+                            <td class="px-5 py-3.5 text-body tabular-nums whitespace-nowrap">{{ $record->date_of_death->format('d M Y') }}</td>
                             <td class="px-5 py-3.5">
-                                <a href="{{ route('livestock.cattle.show', $record->cattle) }}" class="font-semibold text-ink underline underline-offset-4 whitespace-nowrap">
+                                <a href="{{ route('livestock.cattle.show', $record->cattle) }}" class="font-semibold text-ink underline underline-offset-4 whitespace-nowrap tabular-nums">
                                     {{ $record->cattle->tag_number }}
                                 </a>
                                 <p class="text-xs text-muted">{{ ucfirst($record->cattle->category) }} &middot; {{ $record->cattle->breed }}</p>
@@ -88,12 +97,12 @@
                                             wire:click="approveRecord({{ $record->id }})"
                                             wire:confirm="Approve this Livestock Mortality Certificate?"
                                             wire:loading.attr="disabled"
-                                            class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-medium transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-medium transition-colors">
                                         Approve
                                     </button>
                                 @endif
                                 <a href="{{ route('livestock.lmc.pdf', $record) }}"
-                                   class="inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                   class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     Download LMC PDF
                                 </a>
                             </td>
@@ -180,8 +189,10 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="lmc-cause" class="block text-xs font-semibold text-ink mb-1">Cause of Death</label>
-                            <input id="lmc-cause" type="text" wire:model="cause_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                            @error('cause_of_death') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            <input id="lmc-cause" type="text" wire:model="cause_of_death"
+                                   @error('cause_of_death') aria-invalid="true" aria-describedby="lmc-cause-error" @enderror
+                                   class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                            @error('cause_of_death') <p id="lmc-cause-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="lmc-disposal" class="block text-xs font-semibold text-ink mb-1">Carcass Disposal Method</label>
@@ -196,8 +207,10 @@
 
                     <div>
                         <label for="lmc-findings" class="block text-xs font-semibold text-ink mb-1">Post-Mortem Findings Summary</label>
-                        <textarea id="lmc-findings" rows="2" wire:model="post_mortem_findings" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
-                        @error('post_mortem_findings') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        <textarea id="lmc-findings" rows="2" wire:model="post_mortem_findings"
+                                  @error('post_mortem_findings') aria-invalid="true" aria-describedby="lmc-findings-error" @enderror
+                                  class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
+                        @error('post_mortem_findings') <p id="lmc-findings-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline-soft">
@@ -215,8 +228,9 @@
                                 <label for="organ-{{ $key }}" class="block text-xs font-semibold text-ink mb-1">{{ $label }}</label>
                                 <input id="organ-{{ $key }}" type="text" wire:model="organ_inspection_logs.{{ $key }}"
                                        placeholder="Enter post-mortem finding..."
+                                       @error("organ_inspection_logs.{$key}") aria-invalid="true" aria-describedby="organ-{{ $key }}-error" @enderror
                                        class="w-full h-9 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                                @error("organ_inspection_logs.{$key}") <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error("organ_inspection_logs.{$key}") <p id="organ-{{ $key }}-error" role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                         @endforeach
                     </div>

@@ -47,6 +47,12 @@ class UserManagement extends Component
         $this->resetPage();
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'roleFilter', 'statusFilter']);
+        $this->resetPage();
+    }
+
     public function openCreateModal(): void
     {
         $this->resetForm();

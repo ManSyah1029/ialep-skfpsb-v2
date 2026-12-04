@@ -3,7 +3,7 @@
     <div class="bg-canvas border border-hairline rounded-[14px] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <div class="flex items-center gap-3">
-                <h2 class="text-2xl font-bold text-ink tabular-nums">{{ $cattle->tag_number }}</h2>
+                <h2 class="text-2xl font-bold text-ink tabular-nums whitespace-nowrap">{{ $cattle->tag_number }}</h2>
                 <x-status-badge :tone="match($cattle->status) { 'active' => 'emerald', 'deceased' => 'crimson', default => 'neutral' }" class="py-1">
                     {{ ucfirst($cattle->status) }}
                 </x-status-badge>
@@ -13,10 +13,16 @@
             </p>
         </div>
 
-        <a href="{{ route('livestock.cattle') }}"
-           class="inline-flex items-center justify-center h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
-            Back to Registry
-        </a>
+        <div class="flex flex-wrap items-center gap-2">
+            <a href="{{ route('livestock.cattle', ['edit' => $cattle->id]) }}"
+               class="min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium inline-flex items-center transition-colors">
+                Edit Cattle
+            </a>
+            <a href="{{ route('livestock.cattle') }}"
+               class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline hover:border-ink text-sm font-medium text-ink inline-flex items-center hover:bg-surface-soft transition-colors">
+                Back to Registry
+            </a>
+        </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
@@ -25,11 +31,11 @@
             <section class="bg-canvas border border-hairline rounded-[14px] p-5 space-y-3">
                 <h3 class="text-base font-semibold text-ink border-b border-hairline-soft pb-2">Biological Details</h3>
                 <dl class="space-y-2 text-sm">
-                    <div class="flex justify-between"><dt class="text-muted">Coat Color</dt><dd class="font-medium text-ink">{{ $cattle->coat_color }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-muted">Date of Birth</dt><dd class="font-medium text-ink tabular-nums">{{ $cattle->date_of_birth?->format('d M Y') ?? '-' }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-muted">Birth Weight</dt><dd class="font-medium text-ink tabular-nums">{{ $cattle->birth_weight_kg ? number_format((float) $cattle->birth_weight_kg, 2) . ' kg' : '-' }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-muted">Current Weight</dt><dd class="font-medium text-ink tabular-nums">{{ $cattle->current_weight_kg ? number_format((float) $cattle->current_weight_kg, 2) . ' kg' : '-' }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-muted">Registered By</dt><dd class="font-medium text-ink">{{ $cattle->creator->name }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-muted">Coat Color</dt><dd class="font-medium text-ink">{{ $cattle->coat_color }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-muted">Date of Birth</dt><dd class="font-medium text-ink tabular-nums whitespace-nowrap">{{ $cattle->date_of_birth?->format('d M Y') ?? '-' }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-muted">Birth Weight</dt><dd class="font-medium text-ink tabular-nums whitespace-nowrap">{{ $cattle->birth_weight_kg ? number_format((float) $cattle->birth_weight_kg, 2) . ' kg' : '-' }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-muted">Current Weight</dt><dd class="font-medium text-ink tabular-nums whitespace-nowrap">{{ $cattle->current_weight_kg ? number_format((float) $cattle->current_weight_kg, 2) . ' kg' : '-' }}</dd></div>
+                    <div class="flex justify-between gap-2"><dt class="text-muted">Registered By</dt><dd class="font-medium text-ink">{{ $cattle->creator->name }}</dd></div>
                 </dl>
                 @if ($cattle->remarks)
                     <p class="pt-2 border-t border-hairline-soft text-xs text-body">{{ $cattle->remarks }}</p>
@@ -69,7 +75,7 @@
                         <h3 class="text-base font-semibold text-error">Mortality Record (LMC)</h3>
                         <a href="{{ route('livestock.lmc.pdf', $cattle->mortalityRecord) }}" class="text-xs font-semibold text-ink underline">Download PDF</a>
                     </div>
-                    <p class="text-xs text-muted tabular-nums">{{ $cattle->mortalityRecord->certificate_no }} &middot; {{ $cattle->mortalityRecord->date_of_death->format('d M Y') }}</p>
+                    <p class="text-xs text-muted tabular-nums whitespace-nowrap">{{ $cattle->mortalityRecord->certificate_no }} &middot; {{ $cattle->mortalityRecord->date_of_death->format('d M Y') }}</p>
                     <p class="text-sm font-medium text-ink">{{ $cattle->mortalityRecord->cause_of_death }}</p>
                     <p class="text-xs text-body">{{ $cattle->mortalityRecord->post_mortem_findings }}</p>
                 </section>
@@ -113,13 +119,13 @@
                             <div class="p-4 rounded-lg bg-surface-soft border border-hairline-soft space-y-1">
                                 <div class="flex items-center justify-between gap-2">
                                     <span class="text-xs font-semibold text-ink uppercase">{{ str_replace('_', ' ', $health->record_type) }}</span>
-                                    <x-status-badge :tone="$health->status === 'ongoing' ? 'amber' : 'emerald'" class="px-2 text-[11px]">
+                                    <x-status-badge :tone="$health->status === 'ongoing' ? 'amber' : 'emerald'" class="px-2">
                                         {{ ucfirst($health->status) }}
                                     </x-status-badge>
                                 </div>
                                 <p class="text-sm font-semibold text-ink">{{ $health->diagnosis }}</p>
                                 <p class="text-xs text-body">{{ $health->treatment_given }}</p>
-                                <p class="text-[11px] text-muted tabular-nums">
+                                <p class="text-xs text-muted tabular-nums whitespace-nowrap">
                                     {{ $health->record_date->format('d M Y') }} &middot; Officer: {{ $health->vet_or_officer_name }}
                                 </p>
                             </div>
@@ -141,7 +147,7 @@
                         @foreach ($cattle->voucherItems as $vItem)
                             <div class="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-sm">
                                 <div>
-                                    <a href="{{ route('logistics.vouchers.show', $vItem->voucher) }}" class="font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 underline underline-offset-4 tabular-nums">
+                                    <a href="{{ route('logistics.vouchers.show', $vItem->voucher) }}" class="font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 underline underline-offset-4 tabular-nums whitespace-nowrap">
                                         {{ $vItem->voucher->voucher_no }}
                                     </a>
                                     <span class="ml-2 text-xs text-muted">{{ $vItem->voucher->voucher_type }}</span>

@@ -5,7 +5,7 @@
             <p class="text-sm text-muted">Review customer inquiries, issue quotations, and approve or reject requests.</p>
         </div>
 
-        <select wire:model.live="statusFilter" class="h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink">
+        <select wire:model.live="statusFilter" aria-label="Filter live cattle requests by status" class="min-h-[44px] sm:h-10 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink">
             <option value="">All Statuses</option>
             <option value="pending">Pending</option>
             <option value="quoted">Quoted</option>
@@ -16,7 +16,7 @@
     </div>
 
     @if (session('status'))
-        <div class="px-4 py-3 rounded-lg bg-canvas border border-hairline text-sm font-medium text-ink">
+        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 text-sm font-medium text-emerald-900 dark:text-emerald-200">
             {{ session('status') }}
         </div>
     @endif
@@ -39,7 +39,7 @@
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($requests as $req)
                         <tr>
-                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">
                                 {{ $req->request_no }}
                                 <p class="text-xs font-normal text-muted">{{ $req->preferred_delivery_date?->format('d M Y') ?? 'Flexible date' }}</p>
                             </td>
@@ -49,12 +49,12 @@
                             </td>
                             <td class="px-5 py-3.5 text-body">
                                 {{ $req->quantity }}x {{ ucfirst($req->requested_category) }}
-                                @if ($req->cattle) ({{ $req->cattle->tag_number }}) @endif
+                                @if ($req->cattle) (<span class="tabular-nums whitespace-nowrap">{{ $req->cattle->tag_number }}</span>) @endif
                                 @if ($req->customer_notes)
                                     <p class="text-xs text-muted">{{ $req->customer_notes }}</p>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 tabular-nums font-semibold text-ink">
+                            <td class="px-5 py-3.5 tabular-nums whitespace-nowrap font-semibold text-ink">
                                 {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : '-' }}
                             </td>
                             <td class="px-5 py-3.5">
@@ -66,19 +66,19 @@
                                 <div class="inline-flex flex-wrap items-center justify-end gap-2">
                                     @if ($req->voucher)
                                         <a href="{{ route('logistics.vouchers.show', $req->voucher) }}"
-                                           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors tabular-nums">
+                                           class="min-h-[44px] sm:min-h-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors tabular-nums whitespace-nowrap">
                                             <span>{{ $req->voucher->voucher_no }}</span>
-                                            <span class="text-[11px] font-medium opacity-80">({{ ucfirst($req->voucher->workflow_status) }})</span>
+                                            <span class="text-xs font-medium opacity-80">({{ ucfirst($req->voucher->workflow_status) }})</span>
                                         </a>
                                     @elseif ($req->status === 'approved')
                                         <a href="{{ route('logistics.vouchers', ['from_request' => $req->id]) }}"
-                                           class="inline-flex items-center px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors whitespace-nowrap">
+                                           class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors whitespace-nowrap">
                                             Convert to SIV
                                         </a>
                                     @endif
 
                                     <button type="button" wire:click="openReviewModal({{ $req->id }})"
-                                            class="px-3 py-1.5 rounded-lg border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-on-dark transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink hover:bg-surface-soft transition-colors">
                                         Review / Quote
                                     </button>
                                 </div>

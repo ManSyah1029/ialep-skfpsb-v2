@@ -72,8 +72,10 @@
                     </div>
                     <div>
                         <label for="feed-qty" class="block text-xs font-semibold text-ink mb-1">Quantity Consumed</label>
-                        <input id="feed-qty" type="number" step="0.01" min="0.01" wire:model="quantity_consumed" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
-                        @error('quantity_consumed') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        <input id="feed-qty" type="number" step="0.01" min="0.01" wire:model="quantity_consumed"
+                               @error('quantity_consumed') aria-invalid="true" aria-describedby="feed-qty-error" @enderror
+                               class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
+                        @error('quantity_consumed') <p id="feed-qty-error" role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                 </div>
 
@@ -111,8 +113,10 @@
                 <div class="grid grid-cols-2 gap-3">
                     <div>
                         <label for="feed-head" class="block text-xs font-semibold text-ink mb-1">Cattle Headcount</label>
-                        <input id="feed-head" type="number" min="1" wire:model="cattle_headcount" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
-                        @error('cattle_headcount') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        <input id="feed-head" type="number" min="1" wire:model="cattle_headcount"
+                               @error('cattle_headcount') aria-invalid="true" aria-describedby="feed-head-error" @enderror
+                               class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink tabular-nums focus:border-ink focus:outline-none">
+                        @error('cattle_headcount') <p id="feed-head-error" role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="feed-pen" class="block text-xs font-semibold text-ink mb-1">Pasture / Pen</label>
@@ -210,11 +214,11 @@
                 <tbody class="divide-y divide-hairline-soft text-sm">
                     @forelse ($feedingLogs as $log)
                         <tr>
-                            <td class="px-5 py-3 tabular-nums text-ink">{{ $log->feeding_date->format('d M Y') }}</td>
+                            <td class="px-5 py-3 tabular-nums whitespace-nowrap text-ink">{{ $log->feeding_date->format('d M Y') }}</td>
                             <td class="px-5 py-3 text-body">{{ $log->operatingUnit->name }}</td>
                             <td class="px-5 py-3 font-medium text-ink">{{ $log->product->name }}</td>
-                            <td class="px-5 py-3 tabular-nums font-semibold text-ink">{{ number_format((float) $log->quantity_consumed, 2) }} {{ $log->product->unit_of_measure }}</td>
-                            <td class="px-5 py-3 text-xs text-body tabular-nums">{{ $log->cattle_headcount }} head {{ $log->pasture_or_pen ? "· {$log->pasture_or_pen}" : '' }}</td>
+                            <td class="px-5 py-3 tabular-nums whitespace-nowrap font-semibold text-ink">{{ number_format((float) $log->quantity_consumed, 2) }} {{ $log->product->unit_of_measure }}</td>
+                            <td class="px-5 py-3 text-xs text-body tabular-nums whitespace-nowrap">{{ $log->cattle_headcount }} head {{ $log->pasture_or_pen ? "· {$log->pasture_or_pen}" : '' }}</td>
                             <td class="px-5 py-3 text-xs text-muted">{{ $log->recorder->name }}</td>
                         </tr>
                     @empty

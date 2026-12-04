@@ -21,11 +21,11 @@
 
         <div class="flex flex-wrap items-center gap-2">
             <a href="{{ route('logistics.vouchers') }}"
-               class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink inline-flex items-center hover:bg-surface-soft">
+               class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink inline-flex items-center hover:bg-surface-soft transition-colors">
                 Back to Hub
             </a>
             <a href="{{ route('logistics.vouchers.pdf', $voucher) }}"
-               class="h-10 px-4 rounded-lg bg-ink text-on-dark text-sm font-medium inline-flex items-center hover:bg-body">
+               class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline hover:border-ink text-sm font-medium text-ink inline-flex items-center hover:bg-surface-soft transition-colors">
                 Download Official PDF
             </a>
         </div>
@@ -63,26 +63,26 @@
                 <div class="flex flex-wrap items-center gap-2">
                     @if ($voucher->workflow_status === 'issued')
                         <button type="button" wire:click="verify" wire:loading.attr="disabled" wire:target="verify"
-                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors disabled:opacity-60">
+                                class="min-h-[44px] sm:h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors disabled:opacity-60">
                             <span wire:loading.remove wire:target="verify">Verify</span>
                             <span wire:loading wire:target="verify">Verifying...</span>
                         </button>
                     @elseif ($voucher->workflow_status === 'verified')
                         <button type="button" wire:click="witness" wire:loading.attr="disabled" wire:target="witness"
-                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors disabled:opacity-60">
+                                class="min-h-[44px] sm:h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors disabled:opacity-60">
                             <span wire:loading.remove wire:target="witness">Witness</span>
                             <span wire:loading wire:target="witness">Witnessing...</span>
                         </button>
                     @elseif ($voucher->workflow_status === 'witnessed' && auth()->user()?->isAdmin())
                         <button type="button" @click="confirmApprove = true"
-                                class="h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors">
+                                class="min-h-[44px] sm:h-9 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold transition-colors">
                             Approve &amp; Lock
                         </button>
                     @endif
 
                     @if (auth()->user()?->isAdmin())
                         <button type="button" wire:click="$toggle('showRejectForm')"
-                                class="h-9 px-4 rounded-lg border border-error text-error hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold transition-colors">
+                                class="min-h-[44px] sm:h-9 px-4 rounded-lg border border-error text-error hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold transition-colors">
                             Reject
                         </button>
                     @endif
@@ -160,11 +160,12 @@
             <form wire:submit="reject" class="p-4 rounded-lg bg-surface-soft border border-hairline space-y-3">
                 <label for="reject-reason" class="block text-xs font-semibold text-ink">Rejection Reason (Required)</label>
                 <textarea id="reject-reason" rows="2" wire:model="rejection_reason"
+                          @error('rejection_reason') aria-invalid="true" aria-describedby="reject-reason-error" @enderror
                           class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink"></textarea>
-                @error('rejection_reason') <p class="text-xs text-error">{{ $message }}</p> @enderror
+                @error('rejection_reason') <p id="reject-reason-error" role="alert" class="text-xs text-error">{{ $message }}</p> @enderror
                 <div class="flex justify-end gap-2">
-                    <button type="button" wire:click="$set('showRejectForm', false)" class="h-8 px-3 rounded border border-hairline text-xs text-ink">Cancel</button>
-                    <button type="submit" wire:loading.attr="disabled" wire:target="reject" class="h-8 px-4 rounded bg-danger-bg hover:bg-danger-bg-hover text-white text-xs font-semibold disabled:opacity-60">
+                    <button type="button" wire:click="$set('showRejectForm', false)" class="min-h-[44px] sm:h-8 px-3 rounded border border-hairline text-xs text-ink">Cancel</button>
+                    <button type="submit" wire:loading.attr="disabled" wire:target="reject" class="min-h-[44px] sm:h-8 px-4 rounded bg-danger-bg hover:bg-danger-bg-hover text-white text-xs font-semibold disabled:opacity-60">
                         <span wire:loading.remove wire:target="reject">Confirm Reject</span>
                         <span wire:loading wire:target="reject">Rejecting...</span>
                     </button>
@@ -172,17 +173,42 @@
             </form>
         @endif
 
+        @php
+            $currentStageKey = (!$voucher->is_locked && $voucher->workflow_status !== 'rejected')
+                ? match ($voucher->workflow_status) {
+                    'issued' => 'verified',
+                    'verified' => 'witnessed',
+                    'witnessed' => 'approved',
+                    default => null,
+                }
+                : null;
+        @endphp
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             @foreach ([
-                ['label' => '1. Issued', 'user' => $voucher->issuer?->name, 'at' => $voucher->issued_at, 'done' => (bool) $voucher->issued_at],
-                ['label' => '2. Verified', 'user' => $voucher->verifier?->name, 'at' => $voucher->verified_at, 'done' => (bool) $voucher->verified_at],
-                ['label' => '3. Witnessed', 'user' => $voucher->witness?->name, 'at' => $voucher->witnessed_at, 'done' => (bool) $voucher->witnessed_at],
-                ['label' => '4. Approved (Admin)', 'user' => $voucher->approver?->name, 'at' => $voucher->approved_at, 'done' => (bool) $voucher->approved_at],
+                ['key' => 'issued', 'label' => '1. Issued', 'user' => $voucher->issuer?->name, 'at' => $voucher->issued_at, 'done' => (bool) $voucher->issued_at],
+                ['key' => 'verified', 'label' => '2. Verified', 'user' => $voucher->verifier?->name, 'at' => $voucher->verified_at, 'done' => (bool) $voucher->verified_at],
+                ['key' => 'witnessed', 'label' => '3. Witnessed', 'user' => $voucher->witness?->name, 'at' => $voucher->witnessed_at, 'done' => (bool) $voucher->witnessed_at],
+                ['key' => 'approved', 'label' => '4. Approved (Admin)', 'user' => $voucher->approver?->name, 'at' => $voucher->approved_at, 'done' => (bool) $voucher->approved_at],
             ] as $step)
-                <div class="p-4 rounded-lg border {{ $step['done'] ? 'bg-surface-soft border-ink' : 'bg-canvas border-hairline' }}">
-                    <p class="text-xs font-bold uppercase tracking-wider {{ $step['done'] ? 'text-ink' : 'text-muted' }}">{{ $step['label'] }}</p>
+                @php
+                    $isCurrent = $currentStageKey === $step['key'];
+                @endphp
+                <div @if($isCurrent) aria-current="step" @endif
+                     class="p-4 rounded-lg border {{ $isCurrent ? 'border-primary bg-emerald-50/40 dark:bg-emerald-950/30 ring-1 ring-primary/25' : ($step['done'] ? 'bg-surface-soft border-hairline-soft' : 'bg-canvas border-hairline') }}">
+                    <div class="flex items-center justify-between gap-2">
+                        <p class="text-xs font-bold uppercase tracking-wider {{ $isCurrent ? 'text-primary dark:text-emerald-300' : ($step['done'] ? 'text-ink' : 'text-muted') }}">
+                            {{ $step['label'] }}
+                        </p>
+                        @if ($isCurrent)
+                            <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300">
+                                Current
+                            </span>
+                        @elseif ($step['done'])
+                            <span class="text-xs font-semibold text-primary dark:text-emerald-400">Done</span>
+                        @endif
+                    </div>
                     <p class="mt-2 text-sm font-semibold text-ink">{{ $step['user'] ?? 'Pending' }}</p>
-                    <p class="mt-0.5 text-xs text-muted tabular-nums">
+                    <p class="mt-0.5 text-xs text-muted tabular-nums whitespace-nowrap">
                         {{ $step['at'] ? $step['at']->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') . ' MYT' : 'Awaiting endorsement' }}
                     </p>
                 </div>
@@ -200,12 +226,12 @@
                 @if ($voucher->external_party_contact)
                     <div class="flex justify-between gap-2"><dt class="text-muted">Party Contact</dt><dd class="font-medium text-ink text-right">{{ $voucher->external_party_contact }}</dd></div>
                 @endif
-                <div class="flex justify-between gap-2"><dt class="text-muted">Dispatch At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->dispatch_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
-                <div class="flex justify-between gap-2"><dt class="text-muted">Received At</dt><dd class="font-medium text-ink tabular-nums text-right">{{ $voucher->received_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-muted">Dispatch At</dt><dd class="font-medium text-ink tabular-nums whitespace-nowrap text-right">{{ $voucher->dispatch_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
+                <div class="flex justify-between gap-2"><dt class="text-muted">Received At</dt><dd class="font-medium text-ink tabular-nums whitespace-nowrap text-right">{{ $voucher->received_at?->timezone('Asia/Kuala_Lumpur')->format('d M Y, H:i') ?? '-' }}</dd></div>
                 @if ($voucher->liveCattleRequest)
                     <div class="flex justify-between gap-2 pt-2 border-t border-hairline-soft">
                         <dt class="text-muted">Linked Request</dt>
-                        <dd class="font-semibold text-ink tabular-nums text-right">
+                        <dd class="font-semibold text-ink tabular-nums whitespace-nowrap text-right">
                             <a href="{{ route('ecommerce.live-requests') }}" class="text-primary dark:text-emerald-400 underline underline-offset-4">
                                 {{ $voucher->liveCattleRequest->request_no }}
                             </a>
@@ -243,13 +269,13 @@
                     <tbody class="divide-y divide-hairline-soft text-sm">
                         @forelse ($voucher->items as $item)
                             <tr>
-                                <td class="px-5 py-3 font-semibold text-ink tabular-nums">
-                                    <a href="{{ route('livestock.cattle.show', $item->cattle) }}" class="underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400">
+                                <td class="px-5 py-3 font-semibold text-ink tabular-nums whitespace-nowrap">
+                                    <a href="{{ route('livestock.cattle.show', $item->cattle) }}" class="underline underline-offset-4 hover:text-primary dark:hover:text-emerald-400 whitespace-nowrap">
                                         {{ $item->cattle->tag_number }}
                                     </a>
                                 </td>
                                 <td class="px-5 py-3 text-body">{{ ucfirst($item->cattle->category) }} &middot; {{ $item->cattle->breed }}</td>
-                                <td class="px-5 py-3 tabular-nums text-ink">{{ $item->weight_at_transfer_kg ? number_format((float) $item->weight_at_transfer_kg, 2) . ' kg' : '-' }}</td>
+                                <td class="px-5 py-3 tabular-nums whitespace-nowrap text-ink">{{ $item->weight_at_transfer_kg ? number_format((float) $item->weight_at_transfer_kg, 2) . ' kg' : '-' }}</td>
                                 <td class="px-5 py-3 text-xs text-muted">{{ $item->condition_notes ?? '-' }}</td>
                             </tr>
                         @empty

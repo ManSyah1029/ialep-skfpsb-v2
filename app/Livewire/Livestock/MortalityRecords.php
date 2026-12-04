@@ -50,6 +50,12 @@ class MortalityRecords extends Component
         $this->resetPage();
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'statusFilter']);
+        $this->resetPage();
+    }
+
     public function updatedOperatingUnitId(): void
     {
         if ($this->cattle_id === null) {

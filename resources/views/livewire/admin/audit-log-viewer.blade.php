@@ -202,14 +202,14 @@
                                                                 </td>
                                                                 <td class="px-3.5 py-2.5 align-top {{ $diff['state'] === 'removed' || $diff['state'] === 'changed' ? 'bg-red-50/70 dark:bg-red-950/30 text-red-800 dark:text-red-300' : 'text-muted' }}">
                                                                     @if ($diff['isMultiline'])
-                                                                        <pre class="font-mono text-[11px] whitespace-pre-wrap break-words">{{ $diff['old'] }}</pre>
+                                                                        <pre class="font-mono text-xs whitespace-pre-wrap break-words">{{ $diff['old'] }}</pre>
                                                                     @else
                                                                         <span class="font-mono break-all">{{ $diff['old'] }}</span>
                                                                     @endif
                                                                 </td>
                                                                 <td class="px-3.5 py-2.5 align-top {{ $diff['state'] === 'added' || $diff['state'] === 'changed' ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-emerald-900 dark:text-emerald-300' : 'text-ink' }}">
                                                                     @if ($diff['isMultiline'])
-                                                                        <pre class="font-mono text-[11px] whitespace-pre-wrap break-words">{{ $diff['new'] }}</pre>
+                                                                        <pre class="font-mono text-xs whitespace-pre-wrap break-words">{{ $diff['new'] }}</pre>
                                                                     @else
                                                                         <span class="font-mono break-all">{{ $diff['new'] }}</span>
                                                                     @endif

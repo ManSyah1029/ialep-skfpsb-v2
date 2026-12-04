@@ -6,6 +6,7 @@
     --color-primary: #047857;
     --color-primary-active: #065f46;
     --color-primary-disabled: #a7f3d0;
+    --color-focus: #047857;
     --color-danger: #e00b41;
     --color-ink: #222222;
     --color-body: #3f3f3f;
@@ -40,8 +41,9 @@
         color: var(--color-ink);
     }
 
-    :focus-visible {
-        outline: 2px solid var(--color-ink);
+    :focus-visible,
+    :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+        outline: 2px solid var(--color-focus) !important;
         outline-offset: 2px;
     }
 
@@ -118,9 +120,10 @@
         --color-muted: #94a3b8;
         --color-muted-soft: #64748b;
         --color-hairline: #334155;
-        --color-hairline-soft: #1e293b;
+        --color-hairline-soft: #2d3b52;
         --color-border-strong: #475569;
         --color-control: #6f809a;
+        --color-focus: #34d399;
         --color-on-dark: #0f172a;
         --color-primary-disabled: #064e3b;
         --color-danger: #fb7185;
@@ -155,13 +158,13 @@
         --color-hairline: #3f4e65;
     }
 
-    /* Fields need a 3:1 edge (WCAG 1.4.11), which the card hairline does not give. */
-    .storefront :is(input, select, textarea) {
+    /* Fields need a 3:1 edge (WCAG 1.4.11) across both Storefront and internal ERP forms. */
+    :is(input, select, textarea) {
         --color-hairline: var(--color-control);
         --color-border-strong: var(--color-control);
     }
 
-    .storefront ::placeholder {
+    ::placeholder {
         color: var(--color-muted);
         opacity: 1;
     }

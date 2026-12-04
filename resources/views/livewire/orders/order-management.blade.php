@@ -96,14 +96,19 @@
                             <td class="px-5 py-3.5 font-bold text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $order->total_amount, 2) }}</td>
                             <td class="px-5 py-3.5 text-xs">
                                 @php
-                                    $payBadge = match($order->payment_status) {
-                                        'paid' => 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
-                                        'refunded', 'expired' => 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60',
+                                    $isCodPayOnDelivery = $order->payment_method === 'cod'
+                                        && $order->payment_status === 'unpaid'
+                                        && ! in_array($order->order_status, ['expired', 'cancelled'], true);
+
+                                    $payBadge = match (true) {
+                                        $order->payment_status === 'paid' => 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/60',
+                                        $isCodPayOnDelivery => 'bg-surface-soft text-ink border-hairline',
+                                        in_array($order->payment_status, ['refunded', 'expired'], true) => 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/50 dark:text-red-300 dark:border-red-800/60',
                                         default => 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/50 dark:text-amber-300 dark:border-amber-800/60',
                                     };
                                 @endphp
                                 <span class="px-2.5 py-0.5 rounded-full font-semibold border whitespace-nowrap {{ $payBadge }}">
-                                    {{ strtoupper($order->payment_method) }} · {{ ucfirst($order->payment_status) }}
+                                    {{ $isCodPayOnDelivery ? 'COD · Pay on delivery' : strtoupper($order->payment_method) . ' · ' . ucfirst($order->payment_status) }}
                                 </span>
                             </td>
                             <td class="px-5 py-3.5">
@@ -137,11 +142,11 @@
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 <button type="button"
                                         wire:click="openDetailDrawer({{ $order->id }})"
-                                        class="inline-block px-3 py-1 rounded border border-ink text-xs font-semibold text-ink hover:bg-surface-soft transition-colors">
+                                        class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-hairline hover:border-ink text-xs font-semibold text-ink hover:bg-surface-soft transition-colors">
                                     Details
                                 </button>
                                 @if ($order->canDownloadReceipt(auth()->user()))
-                                    <a href="{{ route('orders.receipt.pdf', $order) }}" class="inline-block px-3 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                    <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                         Receipt PDF
                                     </a>
                                 @else
@@ -152,12 +157,12 @@
                                             wire:click="markCodPaid({{ $order->id }})"
                                             wire:confirm="Confirm COD payment received for {{ $order->order_no }}?"
                                             wire:loading.attr="disabled"
-                                            class="px-3 py-1 rounded border border-emerald-700 dark:border-emerald-500 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">
+                                            class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-emerald-700 dark:border-emerald-500 text-xs font-medium text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition-colors">
                                         Mark COD Paid
                                     </button>
                                 @endif
                                 @if ($order->payment_status === 'paid' && auth()->user()?->isAdmin())
-                                    <button type="button" wire:click="openRefundModal({{ $order->id }})" class="px-3 py-1 rounded border border-error text-error text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
+                                    <button type="button" wire:click="openRefundModal({{ $order->id }})" class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1 rounded border border-error text-error text-xs font-medium hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors">
                                         Refund
                                     </button>
                                 @endif
@@ -212,10 +217,14 @@
                 </div>
 
                 <div class="flex-1 overflow-y-auto p-6 space-y-5 text-sm">
-                    <!-- Status Strip -->
+                    @php
+                        $detailIsCodPayOnDelivery = $detailOrder->payment_method === 'cod'
+                            && $detailOrder->payment_status === 'unpaid'
+                            && ! in_array($detailOrder->order_status, ['expired', 'cancelled'], true);
+                    @endphp
                     <div class="flex flex-wrap items-center gap-2">
-                        <x-status-badge :tone="$detailOrder->payment_status === 'paid' ? 'emerald' : (in_array($detailOrder->payment_status, ['refunded', 'expired'], true) ? 'crimson' : 'amber')">
-                            {{ strtoupper($detailOrder->payment_method) }} · {{ ucfirst($detailOrder->payment_status) }}
+                        <x-status-badge :tone="$detailOrder->payment_status === 'paid' ? 'emerald' : ($detailIsCodPayOnDelivery ? 'neutral' : (in_array($detailOrder->payment_status, ['refunded', 'expired'], true) ? 'crimson' : 'amber'))">
+                            {{ $detailIsCodPayOnDelivery ? 'COD · Pay on delivery' : strtoupper($detailOrder->payment_method) . ' · ' . ucfirst($detailOrder->payment_status) }}
                         </x-status-badge>
                         <x-status-badge :tone="in_array($detailOrder->order_status, ['confirmed', 'processing', 'dispatched', 'delivered'], true) ? 'emerald' : (in_array($detailOrder->order_status, ['expired', 'cancelled'], true) ? 'crimson' : 'amber')">
                             Fulfillment: {{ ucwords(str_replace('_', ' ', $detailOrder->order_status)) }}
@@ -277,7 +286,7 @@
                                             <td class="px-3.5 py-2.5">
                                                 <p class="font-semibold text-ink">{{ $item->product_name_snapshot }}</p>
                                                 @if ($item->product?->sku)
-                                                    <p class="text-[11px] text-muted tabular-nums">SKU: {{ $item->product->sku }}</p>
+                                                    <p class="text-xs text-muted tabular-nums whitespace-nowrap">SKU: {{ $item->product->sku }}</p>
                                                 @endif
                                             </td>
                                             <td class="px-3 py-2.5 text-center font-medium text-ink tabular-nums">{{ $item->quantity }}</td>
@@ -496,8 +505,10 @@
                 <form wire:submit="processRefund" class="space-y-3">
                     <div>
                         <label for="refund-reason-input" class="block text-xs font-semibold text-ink mb-1">Refund Reason</label>
-                        <textarea id="refund-reason-input" rows="3" wire:model="refundReason" class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
-                        @error('refundReason') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        <textarea id="refund-reason-input" rows="3" wire:model="refundReason"
+                                  @error('refundReason') aria-invalid="true" aria-describedby="refund-reason-error" @enderror
+                                  class="w-full px-3 py-2 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none"></textarea>
+                        @error('refundReason') <p id="refund-reason-error" role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div class="flex justify-end gap-2">
                         <button type="button" wire:click="$set('showRefundModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm text-ink hover:bg-surface-soft">Cancel</button>

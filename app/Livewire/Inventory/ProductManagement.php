@@ -72,6 +72,12 @@ class ProductManagement extends Component
         $this->resetPage();
     }
 
+    public function clearFilters(): void
+    {
+        $this->reset(['search', 'categoryFilter', 'lowStockOnly']);
+        $this->resetPage();
+    }
+
     public function openCreateProduct(): void
     {
         $this->reset([

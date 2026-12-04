@@ -31,15 +31,18 @@
 
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
             <!-- Type Tabs -->
-            <div class="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-surface-soft border border-hairline-soft">
+            <div role="tablist" aria-label="Filter vouchers by type" class="flex flex-wrap items-center gap-1 p-1 rounded-lg bg-surface-soft border border-hairline-soft">
                 @foreach ([
                     '' => 'All Vouchers',
                     'CTV' => 'CTV (Transfer)',
                     'RECEIVAL' => 'Cattle Receival',
                     'SIV' => 'SIV (Sales Issue)',
                 ] as $tabKey => $tabLabel)
-                    <button type="button" wire:click="$set('typeTab', '{{ $tabKey }}')"
-                            class="px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ $typeTab === $tabKey ? 'bg-canvas text-ink border border-hairline' : 'text-muted hover:text-ink' }}">
+                    <button type="button"
+                            role="tab"
+                            aria-selected="{{ $typeTab === $tabKey ? 'true' : 'false' }}"
+                            wire:click="$set('typeTab', '{{ $tabKey }}')"
+                            class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-md text-xs font-medium transition-colors {{ $typeTab === $tabKey ? 'bg-canvas text-ink border border-hairline' : 'text-muted hover:text-ink' }}">
                         {{ $tabLabel }}
                     </button>
                 @endforeach
@@ -105,10 +108,10 @@
                                 </p>
                             </td>
                             <td class="px-5 py-3.5 text-xs text-body">
-                                <p class="font-semibold text-ink tabular-nums">{{ $voucher->vehicle_plate }}</p>
+                                <p class="font-semibold text-ink tabular-nums whitespace-nowrap">{{ $voucher->vehicle_plate }}</p>
                                 <p>{{ $voucher->driver_name }}</p>
                             </td>
-                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums">
+                            <td class="px-5 py-3.5 font-semibold text-ink tabular-nums whitespace-nowrap">
                                 {{ $voucher->items_count }} head
                             </td>
                             <td class="px-5 py-3.5">
@@ -126,11 +129,11 @@
                             </td>
                             <td class="px-5 py-3.5 text-right space-x-2 whitespace-nowrap">
                                 <a href="{{ route('logistics.vouchers.show', $voucher) }}"
-                                   class="px-3 py-1.5 rounded-lg border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-on-dark transition-colors">
+                                   class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink hover:bg-surface-soft transition-colors">
                                     Open &amp; Endorse
                                 </a>
                                 <a href="{{ route('logistics.vouchers.pdf', $voucher) }}"
-                                   class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                                   class="min-h-[44px] sm:min-h-0 inline-flex items-center px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
                                     PDF
                                 </a>
                             </td>
