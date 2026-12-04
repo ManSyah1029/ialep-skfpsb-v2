@@ -5,20 +5,20 @@
             <p class="text-sm text-muted">Manage your saved shipping addresses across Sabah and Malaysia.</p>
         </div>
         <button type="button" wire:click="openCreateModal"
-                class="h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium">
+                class="min-h-[44px] sm:h-10 px-4 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium flex-shrink-0">
             Add Address
         </button>
     </div>
 
     @if (session('status'))
-        <div class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
+        <div role="status" aria-live="polite" class="px-4 py-3 rounded-lg bg-surface-soft border border-hairline text-sm font-medium text-ink">
             {{ session('status') }}
         </div>
     @endif
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         @forelse ($addresses as $address)
-            <div class="bg-canvas border {{ $address->is_default ? 'border-ink' : 'border-hairline' }} rounded-card p-5 space-y-2">
+            <div class="bg-surface-card border {{ $address->is_default ? 'border-ink' : 'border-hairline' }} rounded-card p-5 space-y-2">
                 <div class="flex items-center justify-between">
                     <p class="font-semibold text-ink">{{ $address->recipient_name }}</p>
                     @if ($address->is_default)
@@ -31,15 +31,15 @@
                     @if ($address->address_line_2), {{ $address->address_line_2 }} @endif<br>
                     {{ $address->postal_code }} {{ $address->city }}, {{ $address->state }}
                 </p>
-                <div class="pt-2 flex items-center gap-3 text-xs font-medium">
-                    <button type="button" wire:click="openEditModal({{ $address->id }})" class="text-ink underline">Edit</button>
+                <div class="pt-2 flex flex-wrap items-center gap-2 text-xs font-medium">
+                    <button type="button" wire:click="openEditModal({{ $address->id }})" class="min-h-[44px] min-w-[44px] sm:min-h-0 sm:min-w-0 px-3 inline-flex items-center justify-center text-ink underline">Edit</button>
                     @if (!$address->is_default)
-                        <button type="button" wire:click="setDefault({{ $address->id }})" class="text-ink underline">Set Default</button>
+                        <button type="button" wire:click="setDefault({{ $address->id }})" class="min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-ink underline">Set Default</button>
                     @endif
                     <button type="button"
                             wire:click="deleteAddress({{ $address->id }})"
                             wire:confirm="Delete this delivery address?"
-                            class="text-error underline">Delete</button>
+                            class="min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-error underline">Delete</button>
                 </div>
             </div>
         @empty
@@ -60,7 +60,7 @@
             <div class="w-full max-w-lg max-h-[90vh] overflow-y-auto my-auto bg-canvas border border-hairline rounded-card p-6 shadow-xl space-y-4">
                 <div class="flex items-center justify-between">
                     <h2 id="addr-modal-title" class="text-lg font-semibold text-ink">{{ $editingId ? 'Edit Address' : 'Add Delivery Address' }}</h2>
-                    <button type="button" wire:click="$set('showModal', false)" class="p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
+                    <button type="button" wire:click="$set('showModal', false)" class="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft" aria-label="Close modal">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
                         </svg>
@@ -70,47 +70,61 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
                             <label for="book-name" class="block text-xs font-semibold text-ink mb-1">Recipient Name</label>
-                            <input id="book-name" type="text" autocomplete="name" wire:model="recipient_name" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                            @error('recipient_name') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                            <input id="book-name" type="text" autocomplete="name" wire:model="recipient_name"
+                                   @error('recipient_name') aria-invalid="true" @enderror
+                                   class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('recipient_name') ? 'border-error' : 'border-hairline' }} bg-surface-card text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                            @error('recipient_name') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="book-phone" class="block text-xs font-semibold text-ink mb-1">Phone</label>
-                            <input id="book-phone" type="text" autocomplete="tel" wire:model="phone" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                            @error('phone') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                            <input id="book-phone" type="tel" inputmode="tel" autocomplete="tel" wire:model="phone" placeholder="+60 12-345 6789"
+                                   @error('phone') aria-invalid="true" @enderror
+                                   class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('phone') ? 'border-error' : 'border-hairline' }} bg-surface-card text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                            @error('phone') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
                     <div>
                         <label for="book-line1" class="block text-xs font-semibold text-ink mb-1">Address Line 1</label>
-                        <input id="book-line1" type="text" autocomplete="address-line1" wire:model="address_line_1" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                        @error('address_line_1') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        <input id="book-line1" type="text" autocomplete="address-line1" wire:model="address_line_1" placeholder="Street, estate, or lot number"
+                               @error('address_line_1') aria-invalid="true" @enderror
+                               class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('address_line_1') ? 'border-error' : 'border-hairline' }} bg-surface-card text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                        @error('address_line_1') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                     </div>
                     <div>
                         <label for="book-line2" class="block text-xs font-semibold text-ink mb-1">Address Line 2 (Optional)</label>
-                        <input id="book-line2" type="text" autocomplete="address-line2" wire:model="address_line_2" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
+                        <input id="book-line2" type="text" autocomplete="address-line2" wire:model="address_line_2" placeholder="Unit, building, or landmark"
+                               class="w-full h-11 sm:h-10 px-3 rounded-lg border border-hairline bg-surface-card text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
+                            <label for="book-postcode" class="block text-xs font-semibold text-ink mb-1">Postal Code</label>
+                            <input id="book-postcode" type="text" inputmode="numeric" maxlength="5" autocomplete="postal-code" wire:model="postal_code" placeholder="88000"
+                                   @error('postal_code') aria-invalid="true" @enderror
+                                   class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('postal_code') ? 'border-error' : 'border-hairline' }} bg-surface-card text-ink text-sm tabular-nums focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                            @error('postal_code') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
                             <label for="book-city" class="block text-xs font-semibold text-ink mb-1">City</label>
-                            <input id="book-city" type="text" autocomplete="address-level2" wire:model="city" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                            @error('city') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                            <input id="book-city" type="text" autocomplete="address-level2" wire:model="city" placeholder="e.g. Kota Kinabalu"
+                                   @error('city') aria-invalid="true" @enderror
+                                   class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('city') ? 'border-error' : 'border-hairline' }} bg-surface-card text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                            @error('city') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="book-state" class="block text-xs font-semibold text-ink mb-1">State</label>
-                            <input id="book-state" type="text" autocomplete="address-level1" wire:model="state" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm focus:border-ink focus:outline-none">
-                        </div>
-                        <div>
-                            <label for="book-postcode" class="block text-xs font-semibold text-ink mb-1">Postal Code</label>
-                            <input id="book-postcode" type="text" autocomplete="postal-code" wire:model="postal_code" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-ink text-sm tabular-nums focus:border-ink focus:outline-none">
-                            @error('postal_code') <p class="text-xs text-error mt-1">{{ $message }}</p> @enderror
+                            <input id="book-state" type="text" autocomplete="address-level1" wire:model="state"
+                                   @error('state') aria-invalid="true" @enderror
+                                   class="w-full h-11 sm:h-10 px-3 rounded-lg border {{ $errors->has('state') ? 'border-error' : 'border-hairline' }} bg-surface-card text-ink text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                            @error('state') <p role="alert" class="text-xs text-error mt-1">{{ $message }}</p> @enderror
                         </div>
                     </div>
-                    <label for="book-default" class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
-                        <input id="book-default" type="checkbox" wire:model="is_default" class="rounded border-hairline text-primary">
+                    <label for="book-default" class="min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
+                        <input id="book-default" type="checkbox" wire:model="is_default" class="w-4 h-4 rounded border-hairline accent-[#047857] dark:accent-emerald-400">
                         <span>Set as default delivery address</span>
                     </label>
                     <div class="flex justify-end gap-2 pt-2">
-                        <button type="button" wire:click="$set('showModal', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
-                        <button type="submit" wire:loading.attr="disabled" wire:target="saveAddress" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
+                        <button type="button" wire:click="$set('showModal', false)" class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">Cancel</button>
+                        <button type="submit" wire:loading.attr="disabled" wire:target="saveAddress" class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium disabled:opacity-60">
                             <span wire:loading.remove wire:target="saveAddress">Save Address</span>
                             <span wire:loading wire:target="saveAddress">Saving...</span>
                         </button>

@@ -33,12 +33,12 @@
         <aside aria-label="Order {{ $product->name }}" class="lg:col-span-5 lg:row-span-2 bg-surface-card border border-hairline rounded-card p-5 sm:p-6 space-y-4 lg:sticky lg:top-28 shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0]">
             <div>
                 <p class="text-3xl font-bold text-ink tabular-nums leading-tight">
-                    RM {{ number_format($unitPrice, 2) }}
+                    <span class="whitespace-nowrap">RM {{ number_format($unitPrice, 2) }}</span>
                     <span class="text-sm font-normal text-muted">per {{ $product->pack_label }}</span>
                 </p>
                 <p class="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-sm tabular-nums">
-                    @if ($product->price_per_kg !== null)
-                        <span class="text-body">RM {{ number_format($product->price_per_kg, 2) }}/kg</span>
+                    @if ($product->show_price_per_kg)
+                        <span class="text-body whitespace-nowrap">RM {{ number_format($product->price_per_kg, 2) }}/kg</span>
                     @endif
                     <span class="font-semibold {{ $stockTone }}">{{ $product->stock_label }}</span>
                 </p>
@@ -104,7 +104,7 @@
 
                     <div class="pt-3 border-t border-hairline-soft flex items-baseline justify-between gap-4 text-sm">
                         <span class="text-muted">Total @if ($netWeight) <span class="tabular-nums">(<span x-text="weight(qty * unitWeight)">{{ $netWeight }}</span> kg)</span> @endif</span>
-                        <span class="text-base font-bold text-ink tabular-nums">RM <span x-text="money(qty * unitPrice)">{{ number_format($unitPrice, 2) }}</span></span>
+                        <span class="text-base font-bold text-ink tabular-nums whitespace-nowrap">RM <span x-text="money(qty * unitPrice)">{{ number_format($unitPrice, 2) }}</span></span>
                     </div>
                 @endif
 

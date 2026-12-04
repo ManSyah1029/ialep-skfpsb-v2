@@ -53,6 +53,26 @@ class GeneralSetting extends Model
         return trim((string) self::getValue('company_email', ''));
     }
 
+    public static function deliveryCoverage(): string
+    {
+        return trim((string) self::getValue('delivery_coverage', ''));
+    }
+
+    public static function operatingHours(): string
+    {
+        return trim((string) self::getValue('operating_hours', ''));
+    }
+
+    public static function deliveryLeadTime(): string
+    {
+        return trim((string) self::getValue('delivery_lead_time', ''));
+    }
+
+    public static function returnPolicySummary(): string
+    {
+        return trim((string) self::getValue('return_policy_summary', ''));
+    }
+
     public static function setValue(string $key, mixed $value, ?string $group = null, ?string $description = null): self
     {
         $attributes = ['value' => $value !== null ? (string) $value : null];

@@ -19,6 +19,12 @@ class OrderReceiptPdfController extends Controller
             403
         );
 
+        abort_unless(
+            $order->canDownloadReceipt(),
+            403,
+            'A receipt is only available for paid or confirmed Cash on Delivery orders.'
+        );
+
         $order->load(['user', 'items.product', 'coupon', 'payment']);
 
         $pdf = Pdf::loadView('pdfs.order-receipt', [

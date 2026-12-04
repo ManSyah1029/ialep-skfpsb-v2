@@ -14,7 +14,7 @@
             @if (isset($order) && $order)
                 <p class="text-sm text-body">
                     Order <strong class="tabular-nums text-ink">{{ $order->order_no }}</strong>
-                    (RM {{ number_format((float) $order->total_amount, 2) }}) was not paid online.
+                    (<span class="whitespace-nowrap">RM {{ number_format((float) $order->total_amount, 2) }}</span>) was not paid online.
                     @if ($canPayNow)
                         Reserved stock stays held until {{ $order->reservation_expires_at?->timezone('Asia/Kuala_Lumpur')->format('H:i') }} MYT.
                     @else

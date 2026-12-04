@@ -31,7 +31,7 @@
     class="max-w-[1140px] mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12 space-y-6">
     <div class="flex items-center justify-between">
         <h1 class="text-[28px] font-bold tracking-tight text-ink">Checkout</h1>
-        <a href="{{ route('cart.index') }}" class="text-sm font-medium text-muted hover:text-ink underline">Back to Cart</a>
+        <a href="{{ route('cart.index') }}" class="min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-sm font-medium text-muted hover:text-ink underline">Back to Cart</a>
     </div>
 
     @if (session('error') || $checkoutError)
@@ -41,9 +41,9 @@
     @endif
 
     @if ($items->isEmpty())
-        <div class="bg-surface-card border border-hairline rounded-card p-10 text-center space-y-3">
+        <div class="bg-surface-card border border-hairline rounded-card p-10 text-center space-y-4">
             <p class="text-base font-semibold text-ink">Your cart is empty</p>
-            <a href="{{ route('catalog.index') }}" class="inline-flex px-5 py-2.5 rounded-lg bg-primary text-on-primary text-sm font-semibold">Browse Catalog</a>
+            <a href="{{ route('catalog.index') }}" class="inline-flex items-center min-h-[44px] px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold">Browse Catalog</a>
         </div>
     @else
         <form wire:submit="placeOrder" novalidate class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
@@ -52,29 +52,36 @@
                 <section id="checkout-address-section" tabindex="-1" class="bg-surface-card border border-hairline rounded-card p-6 space-y-4 focus:outline-none">
                     <div class="flex items-center justify-between gap-2">
                         <h2 class="text-base font-semibold text-ink">1. Delivery Address</h2>
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2">
                             @if ($addresses->isNotEmpty())
-                                <button type="button" wire:click="$toggle('showInlineAddressForm')" class="text-xs font-semibold text-primary dark:text-emerald-400 underline">
+                                <button type="button" wire:click="$toggle('showInlineAddressForm')" class="min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-xs font-semibold text-primary dark:text-emerald-400 underline">
                                     {{ $showInlineAddressForm ? 'Use Saved Address' : '+ Add New Address' }}
                                 </button>
                             @endif
-                            <a href="{{ route('addresses.index') }}" class="text-xs font-semibold text-muted hover:text-ink underline">Manage</a>
+                            <a href="{{ route('addresses.index') }}" class="min-h-[44px] sm:min-h-0 px-2 inline-flex items-center text-xs font-semibold text-muted hover:text-ink underline">Manage</a>
                         </div>
                     </div>
 
                     @if ($addresses->isNotEmpty() && !$showInlineAddressForm)
-                        @foreach ($addresses as $addr)
-                            <label class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors {{ $selectedAddressId === $addr->id ? 'border-ink bg-surface-soft' : 'border-hairline' }}">
-                                <input type="radio" wire:model="selectedAddressId" value="{{ $addr->id }}" class="mt-1 text-primary">
-                                <div class="text-sm">
-                                    <p class="font-semibold text-ink">{{ $addr->recipient_name }} &middot; {{ $addr->phone }}</p>
-                                    <p class="text-xs text-body mt-0.5">
-                                        {{ $addr->address_line_1 }}@if($addr->address_line_2), {{ $addr->address_line_2 }}@endif,
-                                        {{ $addr->postal_code }} {{ $addr->city }}, {{ $addr->state }}
-                                    </p>
-                                </div>
-                            </label>
-                        @endforeach
+                        <div x-data="{ selected: $wire.entangle('selectedAddressId') }" class="space-y-3">
+                            @foreach ($addresses as $addr)
+                                <label :class="Number(selected) === {{ $addr->id }} ? 'border-ink bg-surface-soft ring-1 ring-ink/15' : 'border-hairline hover:border-border-strong'"
+                                       class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors">
+                                    <input type="radio"
+                                           name="selectedAddressId"
+                                           x-model.number="selected"
+                                           value="{{ $addr->id }}"
+                                           class="mt-1 w-4 h-4 accent-[#047857] dark:accent-emerald-400">
+                                    <div class="text-sm">
+                                        <p class="font-semibold text-ink">{{ $addr->recipient_name }} &middot; {{ $addr->phone }}</p>
+                                        <p class="text-xs text-body mt-0.5">
+                                            {{ $addr->address_line_1 }}@if($addr->address_line_2), {{ $addr->address_line_2 }}@endif,
+                                            {{ $addr->postal_code }} {{ $addr->city }}, {{ $addr->state }}
+                                        </p>
+                                    </div>
+                                </label>
+                            @endforeach
+                        </div>
                     @else
                         <div class="p-4 rounded-lg bg-surface-soft border border-hairline space-y-3">
                             <p class="text-xs text-muted">Enter your Sabah delivery address below. It will be saved to your account automatically.</p>
@@ -145,11 +152,12 @@
                 </section>
 
                 <!-- Payment Method -->
-                <section class="bg-surface-card border border-hairline rounded-card p-6 space-y-4">
+                <section x-data="{ method: $wire.entangle('payment_method') }" class="bg-surface-card border border-hairline rounded-card p-6 space-y-4">
                     <h2 class="text-base font-semibold text-ink">2. Payment Method</h2>
 
-                    <label class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors {{ $payment_method === 'stripe' ? 'border-ink bg-surface-soft' : 'border-hairline' }}">
-                        <input type="radio" wire:model.live="payment_method" value="stripe" class="mt-1 text-primary">
+                    <label :class="method === 'stripe' ? 'border-ink bg-surface-soft ring-1 ring-ink/15' : 'border-hairline hover:border-border-strong'"
+                           class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors">
+                        <input type="radio" name="payment_method" x-model="method" value="stripe" class="mt-1 w-4 h-4 accent-[#047857] dark:accent-emerald-400">
                         <div>
                             <p class="text-sm font-semibold text-ink">Online Banking (FPX) / Credit &amp; Debit Card (Stripe)</p>
                             <p class="text-xs text-muted mt-0.5">
@@ -158,8 +166,9 @@
                         </div>
                     </label>
 
-                    <label class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors {{ $payment_method === 'cod' ? 'border-ink bg-surface-soft' : 'border-hairline' }}">
-                        <input type="radio" wire:model.live="payment_method" value="cod" class="mt-1 text-primary">
+                    <label :class="method === 'cod' ? 'border-ink bg-surface-soft ring-1 ring-ink/15' : 'border-hairline hover:border-border-strong'"
+                           class="flex items-start gap-3 p-4 rounded-lg border cursor-pointer transition-colors">
+                        <input type="radio" name="payment_method" x-model="method" value="cod" class="mt-1 w-4 h-4 accent-[#047857] dark:accent-emerald-400">
                         <div>
                             <p class="text-sm font-semibold text-ink">Cash on Delivery (COD)</p>
                             <p class="text-xs text-muted mt-0.5">
@@ -183,7 +192,7 @@
                     @foreach ($items as $item)
                         <div class="py-2.5 flex justify-between gap-2">
                             <span class="text-body">{{ $item->quantity }}x {{ $item->product->name }}</span>
-                            <span class="font-medium text-ink tabular-nums">RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}</span>
+                            <span class="font-medium text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}</span>
                         </div>
                     @endforeach
                 </div>
@@ -191,29 +200,29 @@
                 <dl class="space-y-2 pt-3 border-t border-hairline-soft text-sm">
                     <div class="flex justify-between">
                         <dt class="text-muted">Subtotal</dt>
-                        <dd class="tabular-nums text-ink">RM {{ number_format($subtotal, 2) }}</dd>
+                        <dd class="tabular-nums whitespace-nowrap text-ink">RM {{ number_format($subtotal, 2) }}</dd>
                     </div>
                     @if ($discount > 0)
                         <div class="flex justify-between text-primary dark:text-emerald-400">
                             <dt>Discount ({{ $coupon?->code }})</dt>
-                            <dd class="font-semibold tabular-nums">- RM {{ number_format($discount, 2) }}</dd>
+                            <dd class="font-semibold tabular-nums whitespace-nowrap">- RM {{ number_format($discount, 2) }}</dd>
                         </div>
                     @endif
                     @if ($totalWeight)
                         <div class="flex justify-between gap-6">
                             <dt class="text-muted">Weight</dt>
-                            <dd class="text-ink text-right tabular-nums">{{ $totalWeight }}</dd>
+                            <dd class="text-ink text-right tabular-nums whitespace-nowrap">{{ $totalWeight }}</dd>
                         </div>
                     @endif
-                    <div class="flex justify-between gap-6">
-                        <dt class="text-muted">Delivery</dt>
-                        <dd class="text-ink text-right text-pretty">{{ $deliveryNote }}</dd>
-                    </div>
                     <div class="flex justify-between pt-2 border-t border-hairline-soft text-base font-bold text-ink">
                         <dt>Total</dt>
-                        <dd class="tabular-nums">RM {{ number_format($total, 2) }}</dd>
+                        <dd class="tabular-nums whitespace-nowrap">RM {{ number_format($total, 2) }}</dd>
                     </div>
                 </dl>
+
+                <p class="pt-2 border-t border-hairline-soft text-xs text-muted text-pretty">
+                    <strong class="font-medium text-ink">Delivery:</strong> {{ $deliveryNote }}
+                </p>
 
                 @if ($errors->any() || $checkoutError)
                     <div role="alert" class="px-3.5 py-2.5 rounded-lg bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 text-xs text-error space-y-1">
@@ -235,6 +244,20 @@
                     <span wire:loading.remove wire:target="placeOrder">Place Order</span>
                     <span wire:loading wire:target="placeOrder">Processing...</span>
                 </button>
+                @php
+                    $checkoutLeadTime = \App\Models\GeneralSetting::deliveryLeadTime();
+                    $checkoutReturnPolicy = \App\Models\GeneralSetting::returnPolicySummary();
+                @endphp
+                @if ($checkoutLeadTime !== '' || $checkoutReturnPolicy !== '')
+                    <div class="pt-2 border-t border-hairline-soft space-y-1 text-xs text-muted text-pretty">
+                        @if ($checkoutLeadTime !== '')
+                            <p><strong class="font-medium text-ink">Lead time:</strong> {{ $checkoutLeadTime }}</p>
+                        @endif
+                        @if ($checkoutReturnPolicy !== '')
+                            <p><strong class="font-medium text-ink">Returns:</strong> {{ $checkoutReturnPolicy }}</p>
+                        @endif
+                    </div>
+                @endif
                 <x-support-contact class="text-xs text-muted text-center" lead="Questions before you order?" />
             </aside>
         </form>

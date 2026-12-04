@@ -7,7 +7,6 @@ use App\Models\Coupon;
 use App\Models\CustomerAddress;
 use App\Models\GeneralSetting;
 use App\Services\OrderService;
-use Closure;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -52,27 +51,7 @@ class CheckoutPage extends Component
      */
     private function addressValidationRules(): array
     {
-        return [
-            'recipient_name' => ['required', 'string', 'max:255'],
-            'phone' => [
-                'bail',
-                'required',
-                'string',
-                'max:30',
-                'regex:/^(\+?60|0)[\d\s\-]{8,14}$/',
-                function (string $attribute, mixed $value, Closure $fail): void {
-                    $digits = preg_replace('/\D+/', '', (string) $value) ?? '';
-                    if (strlen($digits) < 9 || strlen($digits) > 13) {
-                        $fail('Enter a valid Malaysian phone number with 9 to 13 digits (e.g. +60 12-345 6789).');
-                    }
-                },
-            ],
-            'address_line_1' => ['required', 'string', 'max:255'],
-            'address_line_2' => ['nullable', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'state' => ['required', 'string', 'max:100'],
-            'postal_code' => ['required', 'string', 'regex:/^\d{5}$/'],
-        ];
+        return CustomerAddress::validationRules();
     }
 
     /**
@@ -80,10 +59,7 @@ class CheckoutPage extends Component
      */
     private function addressValidationMessages(): array
     {
-        return [
-            'phone.regex' => 'Enter a valid Malaysian phone number (e.g. +60 12-345 6789 or 012-345 6789).',
-            'postal_code.regex' => 'Enter a valid 5-digit Malaysian postcode (e.g. 88000).',
-        ];
+        return CustomerAddress::validationMessages();
     }
 
     public function saveInlineAddress(): CustomerAddress

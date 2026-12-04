@@ -55,6 +55,36 @@
                     <p id="delivery-note-hint" class="mt-1 text-xs text-muted">Shown on product, cart, and checkout pages. State the areas, cost, and time. If blank, customers see "No delivery fee is added at checkout."</p>
                     @error('delivery_note') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                 </div>
+
+                <div>
+                    <label for="delivery-coverage" class="block text-sm font-medium text-ink mb-1.5">Delivery coverage</label>
+                    <input id="delivery-coverage" type="text" maxlength="300" wire:model="delivery_coverage"
+                           class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                    @error('delivery_coverage') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="operating-hours" class="block text-sm font-medium text-ink mb-1.5">Support hours</label>
+                        <input id="operating-hours" type="text" maxlength="150" wire:model="operating_hours"
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                        @error('operating_hours') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+
+                    <div>
+                        <label for="delivery-lead-time" class="block text-sm font-medium text-ink mb-1.5">Delivery lead time</label>
+                        <input id="delivery-lead-time" type="text" maxlength="300" wire:model="delivery_lead_time"
+                               class="w-full h-11 px-3.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                        @error('delivery_lead_time') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                    </div>
+                </div>
+
+                <div>
+                    <label for="return-policy-summary" class="block text-sm font-medium text-ink mb-1.5">Return &amp; refund policy summary</label>
+                    <textarea id="return-policy-summary" rows="2" maxlength="300" wire:model="return_policy_summary"
+                              class="w-full px-3.5 py-2.5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none"></textarea>
+                    @error('return_policy_summary') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                </div>
             </div>
 
             <div class="space-y-4">

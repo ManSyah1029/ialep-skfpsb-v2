@@ -70,6 +70,11 @@
         cursor: not-allowed;
     }
 
+    input[type="checkbox"],
+    input[type="radio"] {
+        accent-color: #047857;
+    }
+
     input[type="number"].no-spinner::-webkit-inner-spin-button,
     input[type="number"].no-spinner::-webkit-outer-spin-button {
         -webkit-appearance: none;
@@ -86,6 +91,7 @@
         -moz-appearance: none !important;
         appearance: none !important;
         background-image: none;
+        line-height: 1.5;
     }
 
     select.select-clean::-ms-expand,
@@ -123,8 +129,17 @@
         color-scheme: dark;
     }
 
-    /* Softer corners for customers; the ERP keeps the tighter defaults. */
+    .dark input[type="checkbox"],
+    .dark input[type="radio"] {
+        accent-color: #34d399;
+    }
+
+    /* Warm neutral backdrop separates white storefront cards from the page canvas cleanly. */
     .storefront {
+        --color-canvas: #f8f8f5;
+        --color-surface-card: #ffffff;
+        --color-surface-soft: #f1f1ec;
+        --color-surface-strong: #eaeae4;
         --radius-md: 10px;
         --radius-lg: 12px;
         --radius-card: 20px;
@@ -132,7 +147,10 @@
 
     /* Storefront cards sit on surface-card, which matches the ERP's dark soft and divider colors. */
     .dark .storefront {
+        --color-canvas: #0f172a;
+        --color-surface-card: #1e293b;
         --color-surface-soft: #273549;
+        --color-surface-strong: #334155;
         --color-hairline-soft: #334155;
         --color-hairline: #3f4e65;
     }
@@ -146,18 +164,6 @@
     .storefront ::placeholder {
         color: var(--color-muted);
         opacity: 1;
-    }
-
-    /* Shows the intro text anyway if storefront.js never arrives. */
-    .intro-pending [data-intro] {
-        opacity: 0;
-        animation: intro-fallback 1ms linear 1500ms forwards;
-    }
-
-    @keyframes intro-fallback {
-        to {
-            opacity: 1;
-        }
     }
 }
 

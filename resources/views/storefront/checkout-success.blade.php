@@ -36,18 +36,25 @@
             @if ($order)
                 <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
                     @php
-                        $paymentTone = match ($order->payment_status) {
-                            'paid' => 'emerald',
-                            'unpaid' => 'amber',
+                        $isCodPayOnDelivery = $order->payment_method === 'cod'
+                            && $order->payment_status === 'unpaid'
+                            && ! in_array($order->order_status, ['cancelled', 'expired'], true);
+                        $paymentTone = match (true) {
+                            $order->payment_status === 'paid' => 'emerald',
+                            $isCodPayOnDelivery => 'neutral',
+                            $order->payment_status === 'unpaid' => 'amber',
                             default => 'crimson',
                         };
+                        $paymentLabel = $isCodPayOnDelivery
+                            ? 'Pay on delivery'
+                            : 'Payment: ' . ucfirst($order->payment_status);
                         $orderTone = match ($order->order_status) {
                             'confirmed', 'delivered' => 'emerald',
                             'cancelled', 'expired' => 'crimson',
                             default => 'amber',
                         };
                     @endphp
-                    <x-status-badge :tone="$paymentTone" class="py-1">Payment: {{ ucfirst($order->payment_status) }}</x-status-badge>
+                    <x-status-badge :tone="$paymentTone" class="py-1">{{ $paymentLabel }}</x-status-badge>
                     <x-status-badge :tone="$orderTone" class="py-1">{{ ucwords(str_replace('_', ' ', $order->order_status)) }}</x-status-badge>
                 </div>
             @endif
@@ -66,7 +73,7 @@
                                         @if ($item->product?->sku)
                                             {{ $item->product->sku }} &middot;
                                         @endif
-                                        RM {{ number_format((float) $item->unit_price, 2) }} each
+                                        <span class="whitespace-nowrap">RM {{ number_format((float) $item->unit_price, 2) }}</span> each
                                     </p>
                                 </div>
                                 <span class="font-semibold text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $item->line_total, 2) }}</span>
@@ -77,12 +84,12 @@
                     <dl class="space-y-2 pt-3 border-t border-hairline-soft text-sm">
                         <div class="flex justify-between">
                             <dt class="text-muted">Subtotal</dt>
-                            <dd class="text-ink tabular-nums">RM {{ number_format((float) $order->subtotal, 2) }}</dd>
+                            <dd class="text-ink tabular-nums whitespace-nowrap">RM {{ number_format((float) $order->subtotal, 2) }}</dd>
                         </div>
                         @if ((float) $order->discount_amount > 0)
                             <div class="flex justify-between text-primary dark:text-emerald-400">
                                 <dt>Discount @if($order->coupon) ({{ $order->coupon->code }}) @endif</dt>
-                                <dd class="font-semibold tabular-nums">- RM {{ number_format((float) $order->discount_amount, 2) }}</dd>
+                                <dd class="font-semibold tabular-nums whitespace-nowrap">- RM {{ number_format((float) $order->discount_amount, 2) }}</dd>
                             </div>
                         @endif
                         <div class="flex justify-between gap-6">
@@ -91,7 +98,7 @@
                         </div>
                         <div class="flex justify-between pt-2 border-t border-hairline-soft text-base font-bold text-ink">
                             <dt>Total Amount</dt>
-                            <dd class="tabular-nums">RM {{ number_format((float) $order->total_amount, 2) }}</dd>
+                            <dd class="tabular-nums whitespace-nowrap">RM {{ number_format((float) $order->total_amount, 2) }}</dd>
                         </div>
                     </dl>
                 </div>
@@ -124,9 +131,11 @@
                     View My Orders
                 </a>
             @elseif ($order)
-                <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center">
-                    Download Receipt PDF
-                </a>
+                @if ($order->canDownloadReceipt())
+                    <a href="{{ route('orders.receipt.pdf', $order) }}" class="min-h-[44px] px-5 py-2.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center">
+                        Download Receipt PDF
+                    </a>
+                @endif
                 <a href="{{ route('customer.orders') }}" class="min-h-[44px] px-5 py-2.5 rounded-lg border border-ink text-sm font-semibold text-ink hover:bg-surface-soft inline-flex items-center">
                     View My Orders
                 </a>

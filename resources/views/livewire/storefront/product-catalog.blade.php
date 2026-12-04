@@ -1,14 +1,14 @@
-<section class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-14 space-y-5 sm:space-y-6">
+<section class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8 space-y-4 sm:space-y-5">
     <!-- Hero & Pill Search -->
-    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-4 sm:gap-6">
-        <div class="max-w-2xl space-y-2 sm:space-y-3">
-            <h1 data-intro class="text-2xl sm:text-[32px] font-bold tracking-tight text-ink leading-tight text-balance">
+    <div class="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-3 sm:gap-5">
+        <div class="max-w-2xl space-y-1.5">
+            <h1 class="text-xl sm:text-[30px] font-bold tracking-tight text-ink leading-tight text-balance">
                 SKFPSB Commercial Agro-Livestock Catalog
             </h1>
-            <p data-intro class="text-sm sm:text-base text-body leading-relaxed max-w-[65ch]">
-                Direct estate distribution for animal feed, commercial fertilizers, palm-based products, and halal-certified processed beef across Sabah.
+            <p class="text-xs sm:text-sm text-body leading-relaxed max-w-[65ch] text-pretty">
+                Direct Sabah supply for animal feed, fertilizers, palm byproducts, and chilled or frozen estate beef cuts.
             </p>
-            <div data-intro class="hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-1 text-xs font-medium text-muted">
+            <div class="hidden sm:flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs font-medium text-muted">
                 <span class="inline-flex items-center gap-1.5 text-ink">
                     <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
                     Live Sabah Warehouse Stock
@@ -18,19 +18,36 @@
             </div>
         </div>
 
-        <div data-intro class="w-full lg:w-[420px] relative">
+        <div class="w-full lg:w-[400px] relative">
             <input type="search"
                    wire:model.live.debounce.300ms="search"
                    placeholder="Search feed, fertilizer, beef, or SKU..."
                    aria-label="Search commercial products"
-                   class="w-full h-12 sm:h-14 pl-5 sm:pl-6 pr-14 rounded-full border border-hairline bg-surface-card text-sm text-ink placeholder:text-muted shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
-            <span class="absolute right-1 sm:right-2 top-1 sm:top-2 w-10 h-10 rounded-full bg-primary text-on-primary flex items-center justify-center pointer-events-none" aria-hidden="true">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                   class="w-full h-11 sm:h-12 pl-4 sm:pl-5 pr-11 rounded-full border border-hairline bg-surface-card text-sm text-ink placeholder:text-muted shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+            <span class="absolute right-4 top-1/2 -translate-y-1/2 text-muted pointer-events-none" aria-hidden="true">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                     <circle cx="11" cy="11" r="7"/>
                     <path stroke-linecap="round" d="m20 20-3.5-3.5"/>
                 </svg>
             </span>
         </div>
+    </div>
+
+    <!-- Compact Live Cattle Direct Herd Strip -->
+    <div class="bg-surface-soft border border-hairline rounded-lg px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs min-w-0">
+            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums whitespace-nowrap">
+                {{ $marketReadyCattleCount }} head market-ready
+            </span>
+            <span class="text-body text-pretty">
+                Ear-tagged Sabah estate cattle with lineage and live weight records.
+            </span>
+        </div>
+        <a href="{{ route('live-cattle.request') }}"
+           class="min-h-[44px] sm:min-h-0 sm:h-9 px-3.5 rounded-lg border border-primary dark:border-emerald-500/80 text-primary dark:text-emerald-400 hover:bg-primary hover:text-on-primary dark:hover:bg-primary dark:hover:text-on-primary text-xs font-semibold inline-flex items-center justify-center gap-1.5 flex-shrink-0 transition-colors">
+            <span>Browse Live Cattle</span>
+            <span aria-hidden="true">&rarr;</span>
+        </a>
     </div>
 
     <!-- Category Strip: one swipeable row on phones, so prices show without scrolling far -->
@@ -67,13 +84,13 @@
 
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
             <label for="catalog-in-stock" class="min-h-[44px] sm:min-h-0 inline-flex items-center gap-2 text-sm font-medium text-ink">
-                <input id="catalog-in-stock" type="checkbox" wire:model.live="inStockOnly" class="w-4 h-4 rounded border-hairline text-primary">
+                <input id="catalog-in-stock" type="checkbox" wire:model.live="inStockOnly" class="w-4 h-4 rounded border-hairline accent-[#047857] dark:accent-emerald-400">
                 <span>In stock only</span>
             </label>
 
             <div class="relative">
                 <select id="catalog-sort" wire:model.live="sort" aria-label="Sort products"
-                        class="select-clean appearance-none h-11 sm:h-10 pl-3 pr-9 leading-5 rounded-lg border border-hairline bg-surface-card text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                        class="select-clean appearance-none py-[9px] sm:py-[7px] pl-3 pr-9 leading-6 rounded-lg border border-hairline bg-surface-card text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                     <option value="name_asc">Name (A-Z)</option>
                     <option value="price_asc">Price: Low to High</option>
                     <option value="price_desc">Price: High to Low</option>
@@ -127,9 +144,17 @@
                         {{-- Lines this card up with cards in the same row that have a photo. --}}
                         <div class="hidden sm:flex w-full aspect-[4/3] items-center justify-center bg-surface-strong text-xs text-body">No photo yet</div>
                     @endif
+                    @php
+                        $categoryAccent = match ($product->category->slug) {
+                            'animal-feed' => 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-200 dark:border-emerald-800/60 text-emerald-700 dark:text-emerald-300',
+                            'commercial-fertilizers' => 'bg-amber-50 dark:bg-amber-950/50 border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300',
+                            'processed-beef' => 'bg-rose-50 dark:bg-rose-950/50 border-rose-200 dark:border-rose-800/60 text-rose-700 dark:text-rose-300',
+                            default => 'bg-canvas border-hairline text-ink',
+                        };
+                    @endphp
                     <div class="px-4 py-3 bg-surface-soft flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
-                            <span class="w-7 h-7 rounded-full bg-canvas border border-hairline flex items-center justify-center text-ink flex-shrink-0" aria-hidden="true">
+                            <span class="w-7 h-7 rounded-full border flex items-center justify-center flex-shrink-0 {{ $categoryAccent }}" aria-hidden="true">
                                 @if ($product->category->slug === 'animal-feed')
                                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M8 7l4 4 4-4M7 12l5 5 5-5M8 17l4 4 4-4"/>
@@ -166,17 +191,28 @@
                 <div class="p-4 flex-1 flex flex-col justify-between gap-4">
                     <div class="space-y-2">
                         {{-- This one link covers the whole card; the order controls sit above it. --}}
-                        <h2 class="text-base font-semibold text-ink leading-snug line-clamp-2">
+                        <h2 class="text-base font-semibold text-ink leading-snug line-clamp-2 text-balance">
                             <a href="{{ route('catalog.show', $product->slug) }}" class="group-hover:text-primary dark:group-hover:text-emerald-400 transition-colors outline-none after:absolute after:inset-0">
                                 {{ $product->name }}
                             </a>
                         </h2>
 
-                        @if ($product->is_feed_item || $inCartQty > 0)
+                        @if ($product->description)
+                            <p class="text-xs text-muted leading-relaxed line-clamp-2">
+                                {{ $product->description }}
+                            </p>
+                        @endif
+
+                        @if ($product->is_feed_item || $product->storage_type || $inCartQty > 0)
                             <div class="flex flex-wrap items-center gap-1.5">
                                 @if ($product->is_feed_item)
                                     <span class="px-2 py-0.5 rounded-full bg-surface-strong text-[11px] font-semibold text-ink whitespace-nowrap">
                                         Estate Feed
+                                    </span>
+                                @endif
+                                @if (in_array($product->storage_type, ['chilled', 'frozen'], true))
+                                    <span class="px-2 py-0.5 rounded-full bg-surface-strong text-[11px] font-semibold text-body whitespace-nowrap">
+                                        {{ ucfirst($product->storage_type) }}
                                     </span>
                                 @endif
                                 @if ($inCartQty > 0)
@@ -199,10 +235,10 @@
                     <div class="space-y-3 pt-3 border-t border-hairline-soft">
                         <div class="flex items-end justify-between gap-2">
                             <div>
-                                <p class="text-lg font-bold text-ink tabular-nums leading-tight">RM {{ number_format((float) $product->price, 2) }}</p>
+                                <p class="text-lg font-bold text-ink tabular-nums leading-tight whitespace-nowrap">RM {{ number_format((float) $product->price, 2) }}</p>
                                 <p class="text-xs text-muted">per {{ $product->pack_label }}</p>
                             </div>
-                            @if ($product->price_per_kg !== null)
+                            @if ($product->show_price_per_kg)
                                 <p class="text-sm font-medium text-body tabular-nums whitespace-nowrap">RM {{ number_format($product->price_per_kg, 2) }}/kg</p>
                             @endif
                         </div>
@@ -239,7 +275,7 @@
                                     wire:loading.attr="disabled"
                                     wire:target="addToCart({{ $product->id }})"
                                     @disabled($product->available_stock < 1)
-                                    class="flex-1 h-11 sm:h-10 px-3 rounded-lg text-sm sm:text-xs font-semibold motion-safe:transition duration-150 active:scale-[0.98] {{ $product->available_stock > 0 ? 'bg-primary hover:bg-primary-active text-on-primary' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
+                                    class="flex-1 h-11 sm:h-10 px-3 rounded-lg text-sm sm:text-xs font-semibold motion-safe:transition duration-150 active:scale-[0.98] {{ $product->available_stock > 0 ? 'border border-primary dark:border-emerald-500/80 text-primary dark:text-emerald-400 hover:bg-primary hover:text-on-primary dark:hover:bg-primary dark:hover:text-on-primary' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
                                 <span wire:loading.remove wire:target="addToCart({{ $product->id }})">{{ $product->available_stock > 0 ? 'Add to Cart' : 'Out of Stock' }}<span class="sr-only">: {{ $product->name }}</span></span>
                                 <span wire:loading wire:target="addToCart({{ $product->id }})">Adding...</span>
                             </button>

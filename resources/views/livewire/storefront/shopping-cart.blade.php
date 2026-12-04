@@ -51,7 +51,7 @@
                                 <a href="{{ route('catalog.show', $item->product->slug) }}" class="text-base font-semibold text-ink hover:text-primary dark:hover:text-emerald-400 transition-colors">
                                     {{ $item->product->name }}
                                 </a>
-                                <p class="text-xs text-muted">{{ $item->product->category->name }} &middot; RM {{ number_format((float) $item->product->price, 2) }} per {{ $item->product->pack_label }}</p>
+                                <p class="text-xs text-muted">{{ $item->product->category->name }} &middot; <span class="whitespace-nowrap">RM {{ number_format((float) $item->product->price, 2) }}</span> per {{ $item->product->pack_label }}</p>
                             </div>
 
                             <div class="flex items-center justify-between sm:justify-end gap-4">
@@ -78,7 +78,7 @@
                                             aria-label="Increase quantity for {{ $item->product->name }}">+</button>
                                 </div>
 
-                                <p class="w-24 text-right text-sm font-bold text-ink tabular-nums">
+                                <p class="w-24 text-right text-sm font-bold text-ink tabular-nums whitespace-nowrap">
                                     RM {{ number_format((float) $item->product->price * $item->quantity, 2) }}
                                 </p>
 
@@ -134,39 +134,37 @@
                 <dl class="space-y-2 pt-3 border-t border-hairline-soft text-sm">
                     <div class="flex justify-between">
                         <dt class="text-muted">Subtotal</dt>
-                        <dd class="font-medium text-ink tabular-nums">RM {{ number_format($subtotal, 2) }}</dd>
+                        <dd class="font-medium text-ink tabular-nums whitespace-nowrap">RM {{ number_format($subtotal, 2) }}</dd>
                     </div>
                     @if ($discount > 0)
                         <div class="flex justify-between text-primary dark:text-emerald-400">
                             <dt>Discount ({{ $appliedCoupon?->code }})</dt>
-                            <dd class="font-semibold tabular-nums">- RM {{ number_format($discount, 2) }}</dd>
+                            <dd class="font-semibold tabular-nums whitespace-nowrap">- RM {{ number_format($discount, 2) }}</dd>
                         </div>
                     @endif
                     @if ($totalWeight)
                         <div class="flex justify-between gap-6">
                             <dt class="text-muted">Weight</dt>
-                            <dd class="text-ink text-right tabular-nums">{{ $totalWeight }}</dd>
+                            <dd class="text-ink text-right tabular-nums whitespace-nowrap">{{ $totalWeight }}</dd>
                         </div>
                     @endif
-                    <div class="flex justify-between gap-6">
-                        <dt class="text-muted">Delivery</dt>
-                        <dd class="text-ink text-right text-pretty">{{ $deliveryNote }}</dd>
-                    </div>
                     <div class="flex justify-between pt-2 border-t border-hairline-soft text-base font-bold text-ink">
                         <dt>Total</dt>
-                        <dd class="tabular-nums">RM {{ number_format($total, 2) }}</dd>
+                        <dd class="tabular-nums whitespace-nowrap">RM {{ number_format($total, 2) }}</dd>
                     </div>
                 </dl>
 
+                <p class="pt-2 border-t border-hairline-soft text-xs text-muted text-pretty">
+                    <strong class="font-medium text-ink">Delivery:</strong> {{ $deliveryNote }}
+                </p>
+
                 @guest
-                    <div class="px-3.5 py-2.5 rounded-lg bg-surface-soft border border-hairline text-xs text-body text-pretty space-y-1">
-                        <p>
-                            <a href="{{ route('login', ['intended' => 'checkout']) }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4">Log in</a>
-                            or
-                            <a href="{{ route('register', ['intended' => 'checkout']) }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4">register</a>
-                            to complete checkout. Your cart items will be saved.
-                        </p>
-                    </div>
+                    <p class="pt-3 border-t border-hairline-soft text-xs text-body text-pretty">
+                        <a href="{{ route('login', ['intended' => 'checkout']) }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4">Log in</a>
+                        or
+                        <a href="{{ route('register', ['intended' => 'checkout']) }}" class="font-semibold text-primary dark:text-emerald-400 underline underline-offset-4">register</a>
+                        to complete checkout. Your cart items will be saved.
+                    </p>
                 @endguest
 
                 <div data-magnetic wire:ignore.self x-intersect:enter="inlineCtaVisible = true" x-intersect:leave="inlineCtaVisible = false">
@@ -197,7 +195,7 @@
              class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-canvas border-t border-hairline px-4 py-3 flex items-center justify-between gap-4 shadow-[0_-4px_12px_rgba(0,0,0,0.06)]">
             <div>
                 <p class="text-[11px] text-muted">Total</p>
-                <p class="text-base font-bold text-ink tabular-nums">RM {{ number_format($total, 2) }}</p>
+                <p class="text-base font-bold text-ink tabular-nums whitespace-nowrap">RM {{ number_format($total, 2) }}</p>
             </div>
             <a href="{{ route('checkout.index') }}"
                class="h-11 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center justify-center transition-colors">

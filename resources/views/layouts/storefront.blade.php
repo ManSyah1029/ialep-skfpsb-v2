@@ -5,12 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>{{ $title ?? 'Storefront' }} | {{ config('app.name', 'iALEP') }} | SKFPSB</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @include('partials.theme-head')
-    <script>
-        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
-            document.documentElement.classList.add('intro-pending');
-        }
-    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js', 'resources/js/storefront.js'])
     @livewireStyles
 </head>
@@ -24,7 +20,7 @@
     <header x-data="{ mobileMenuOpen: false }" class="border-b border-hairline sticky top-0 z-50 glass dark:shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)]">
         <div class="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-4">
             <!-- Brand Wordmark -->
-            <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-2.5 min-w-0" aria-label="SKFPSB iALEP Home">
+            <a href="{{ route('home') }}" class="flex items-center gap-2 sm:gap-2.5 min-w-0 min-h-[44px] py-1" aria-label="SKFPSB iALEP Home">
                 <span class="w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
                     <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z"/>
@@ -65,19 +61,19 @@
                 @include('partials.theme-toggle')
                 @livewire('storefront.cart-badge')
 
-                <!-- Auth Dropdown / Login & Register -->
+                <!-- Auth Dropdown / Login & Register (desktop & lg+; phones use hamburger drawer so navigation never duplicates) -->
                 @auth
-                    <div x-data="{ open: false }" class="relative" @click.outside="open = false">
+                    <div x-data="{ open: false }" class="relative hidden lg:block" @click.outside="open = false">
                         <button @click="open = !open"
                                 type="button"
                                 aria-label="Account menu"
-                                class="flex items-center gap-1.5 sm:gap-2 pl-1.5 pr-2 sm:pl-2 sm:pr-3 py-1.5 rounded-full border border-hairline hover:shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] transition-shadow"
+                                class="flex items-center gap-2 pl-2 pr-3 min-h-[44px] py-1.5 rounded-full border border-hairline bg-surface-card hover:shadow-[rgba(0,0,0,0.02)_0_0_0_1px,rgba(0,0,0,0.04)_0_2px_6px_0,rgba(0,0,0,0.1)_0_4px_8px_0] transition-shadow"
                                 :aria-expanded="open.toString()"
                                 aria-haspopup="true">
                             <span class="w-7 h-7 rounded-full bg-ink text-on-dark text-xs font-semibold flex items-center justify-center">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </span>
-                            <span class="hidden sm:block text-sm font-medium text-ink max-w-[120px] truncate">{{ auth()->user()->name }}</span>
+                            <span class="text-sm font-medium text-ink max-w-[120px] truncate">{{ auth()->user()->name }}</span>
                             <svg class="w-4 h-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
                             </svg>
@@ -129,19 +125,15 @@
                 @endauth
 
                 <!-- Mobile Menu Button -->
-                <button @click="mobileMenuOpen = !mobileMenuOpen"
+                <button @click="mobileMenuOpen = true"
                         type="button"
                         class="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-surface-soft transition-colors"
-                        aria-label="Toggle menu"
+                        aria-label="Open menu"
                         :aria-expanded="mobileMenuOpen.toString()">
-                    <svg x-show="!mobileMenuOpen" class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6"/>
                         <line x1="3" y1="12" x2="21" y2="12"/>
                         <line x1="3" y1="18" x2="21" y2="18"/>
-                    </svg>
-                    <svg x-show="mobileMenuOpen" x-cloak class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <line x1="18" y1="6" x2="6" y2="18"/>
-                        <line x1="6" y1="6" x2="18" y2="18"/>
                     </svg>
                 </button>
             </div>
@@ -162,6 +154,18 @@
              role="dialog"
              aria-modal="true"
              aria-label="Mobile navigation">
+            <div class="px-4 pt-3 pb-1 flex items-center justify-between border-b border-hairline-soft">
+                <span class="text-xs font-semibold uppercase tracking-wider text-muted">Navigation</span>
+                <button type="button"
+                        @click="mobileMenuOpen = false"
+                        aria-label="Close navigation menu"
+                        class="w-11 h-11 inline-flex items-center justify-center rounded-full text-ink hover:bg-surface-soft transition-colors">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <line x1="18" y1="6" x2="6" y2="18"/>
+                        <line x1="6" y1="6" x2="18" y2="18"/>
+                    </svg>
+                </button>
+            </div>
             <nav class="px-4 py-4 space-y-1">
                 <a href="{{ Route::has('catalog.index') ? route('catalog.index') : '#catalog' }}"
                    @if (request()->routeIs('home', 'catalog.*')) aria-current="page" @endif
@@ -209,9 +213,13 @@
 
     <!-- Footer -->
     @php
-        $supportAddress = \App\Models\GeneralSetting::getValue('company_address', 'Kota Kinabalu & Tawau Distribution Hubs, Sabah');
+        $supportAddress = trim((string) \App\Models\GeneralSetting::getValue('company_address', ''));
         $supportPhone = \App\Models\GeneralSetting::supportPhone();
         $supportEmail = \App\Models\GeneralSetting::supportEmail();
+        $deliveryCoverage = \App\Models\GeneralSetting::deliveryCoverage();
+        $operatingHours = \App\Models\GeneralSetting::operatingHours();
+        $deliveryLeadTime = \App\Models\GeneralSetting::deliveryLeadTime();
+        $returnPolicySummary = \App\Models\GeneralSetting::returnPolicySummary();
         $cattleUnits = \App\Models\OperatingUnit::query()
             ->where('is_active', true)
             ->whereIn('type', ['estate', 'breedlot', 'feedlot'])
@@ -222,47 +230,59 @@
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 py-12">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
                 <div>
-                    <h2 class="text-base font-medium text-ink mb-4">Commercial Catalog</h2>
-                    <ul class="space-y-2.5 text-sm text-body">
-                        <li><a href="{{ route('catalog.index', ['category' => 'animal-feed']) }}" class="hover:underline">Animal Feed</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'commercial-fertilizers']) }}" class="hover:underline">Commercial Fertilizers</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'palm-based-products']) }}" class="hover:underline">Palm-Based Products</a></li>
-                        <li><a href="{{ route('catalog.index', ['category' => 'processed-beef']) }}" class="hover:underline">Processed Beef</a></li>
+                    <h2 class="text-base font-medium text-ink mb-3">Commercial Catalog</h2>
+                    <ul class="space-y-1 text-sm text-body">
+                        <li><a href="{{ route('catalog.index', ['category' => 'animal-feed']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Animal Feed</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'commercial-fertilizers']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Commercial Fertilizers</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'palm-based-products']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Palm-Based Products</a></li>
+                        <li><a href="{{ route('catalog.index', ['category' => 'processed-beef']) }}" class="py-2.5 sm:py-1 inline-block hover:underline">Processed Beef</a></li>
                     </ul>
                 </div>
 
                 <div>
-                    <h2 class="text-base font-medium text-ink mb-4">Livestock &amp; Orders</h2>
-                    <ul class="space-y-2.5 text-sm text-body">
-                        <li><a href="{{ route('live-cattle.request') }}" class="hover:underline">Live Cattle Purchase Requests</a></li>
-                        <li><a href="{{ route('cart.index') }}" class="hover:underline">Shopping Cart</a></li>
-                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="hover:underline">Order Tracking @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
-                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="hover:underline">Delivery Addresses @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
+                    <h2 class="text-base font-medium text-ink mb-3">Livestock &amp; Orders</h2>
+                    <ul class="space-y-1 text-sm text-body">
+                        <li><a href="{{ route('live-cattle.request') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Live Cattle Purchase Requests</a></li>
+                        <li><a href="{{ route('cart.index') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Shopping Cart</a></li>
+                        <li><a href="{{ auth()->check() ? route('customer.orders') : route('login') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Order Tracking @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
+                        <li><a href="{{ auth()->check() ? route('addresses.index') : route('login') }}" class="py-2.5 sm:py-1 inline-block hover:underline">Delivery Addresses @guest <span class="text-xs text-muted">(Log in)</span> @endguest</a></li>
                     </ul>
                 </div>
 
                 @if ($cattleUnits->isNotEmpty())
                     <div>
-                        <h2 class="text-base font-medium text-ink mb-4">Cattle by Operating Unit</h2>
-                        <ul class="space-y-2.5 text-sm text-body">
+                        <h2 class="text-base font-medium text-ink mb-3">Cattle by Operating Unit</h2>
+                        <ul class="space-y-1 text-sm text-body">
                             @foreach ($cattleUnits as $cattleUnit)
-                                <li><a href="{{ route('live-cattle.request', ['unitFilter' => $cattleUnit->id]) }}" class="hover:underline">{{ $cattleUnit->name }}</a></li>
+                                <li><a href="{{ route('live-cattle.request', ['unitFilter' => $cattleUnit->id]) }}" class="py-2.5 sm:py-1 inline-block hover:underline">{{ $cattleUnit->name }}</a></li>
                             @endforeach
                         </ul>
                     </div>
                 @endif
 
                 <div>
-                    <h2 class="text-base font-medium text-ink mb-4">Sabah Delivery &amp; Support</h2>
+                    <h2 class="text-base font-medium text-ink mb-3">Sabah Delivery &amp; Support</h2>
                     <ul class="space-y-2 text-sm text-muted">
-                        <li class="text-body">Direct commercial dispatch across Tawau, Sandakan, Lahad Datu, and Kota Kinabalu.</li>
-                        <li>Hours: Mon-Fri, 08:00-17:00 MYT</li>
-                        <li>{{ $supportAddress }}</li>
+                        @if ($deliveryCoverage !== '')
+                            <li class="text-body text-pretty">{{ $deliveryCoverage }}</li>
+                        @endif
+                        @if ($deliveryLeadTime !== '')
+                            <li class="text-body text-pretty">Lead time: {{ $deliveryLeadTime }}</li>
+                        @endif
+                        @if ($operatingHours !== '')
+                            <li>Hours: {{ $operatingHours }}</li>
+                        @endif
+                        @if ($supportAddress !== '')
+                            <li class="text-pretty">{{ $supportAddress }}</li>
+                        @endif
                         @if ($supportPhone !== '')
-                            <li>Tel: <a href="tel:{{ preg_replace('/[^\d+]/', '', $supportPhone) }}" class="text-ink underline underline-offset-4 tabular-nums">{{ $supportPhone }}</a></li>
+                            <li>Tel: <a href="tel:{{ preg_replace('/[^\d+]/', '', $supportPhone) }}" class="py-2.5 sm:py-1 inline-block text-ink underline underline-offset-4 tabular-nums whitespace-nowrap">{{ $supportPhone }}</a></li>
                         @endif
                         @if ($supportEmail !== '')
-                            <li>Email: <a href="mailto:{{ $supportEmail }}" class="text-ink underline underline-offset-4 break-all">{{ $supportEmail }}</a></li>
+                            <li>Email: <a href="mailto:{{ $supportEmail }}" class="py-2.5 sm:py-1 inline-block text-ink underline underline-offset-4 whitespace-nowrap">{{ $supportEmail }}</a></li>
+                        @endif
+                        @if ($returnPolicySummary !== '')
+                            <li class="pt-1 text-xs text-muted text-pretty">{{ $returnPolicySummary }}</li>
                         @endif
                     </ul>
                 </div>

@@ -71,6 +71,16 @@ class Order extends Model
         return $this->hasMany(Payment::class);
     }
 
+    public function canDownloadReceipt(): bool
+    {
+        if ($this->payment_status === 'paid') {
+            return true;
+        }
+
+        return $this->payment_method === 'cod'
+            && in_array($this->order_status, ['confirmed', 'processing', 'dispatched', 'delivered'], true);
+    }
+
     public static function generateOrderNo(?int $year = null): string
     {
         $year = $year ?? (int) now()->format('Y');

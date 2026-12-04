@@ -1,24 +1,24 @@
-<section x-data="{ formVisible: false }" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-14 pb-24 lg:pb-14 space-y-6 sm:space-y-8">
+<section x-data="{ formVisible: false }" class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-12 pb-24 lg:pb-14 space-y-6 sm:space-y-8">
     <div class="space-y-4">
-        <div data-intro class="max-w-2xl">
+        <div class="max-w-2xl">
             <h1 class="text-2xl sm:text-[32px] font-bold tracking-tight text-ink leading-tight">Live Cattle Purchase Requests</h1>
-            <p class="mt-2 sm:mt-2.5 text-sm sm:text-base text-body leading-relaxed">
+            <p class="mt-2 sm:mt-2.5 text-sm sm:text-base text-body leading-relaxed text-pretty">
                 Browse market-ready cattle across SKFPSB estates and submit a formal B2B or retail purchase inquiry for custom quotation.
             </p>
         </div>
 
-        <ol data-intro class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <ol class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <li class="px-4 py-3 rounded-[10px] bg-surface-soft border border-hairline">
                 <span class="font-semibold text-ink block">1. Choose Animal or Herd</span>
-                <span class="text-muted">Select an ear-tagged animal below or request by category.</span>
+                <span class="text-muted text-pretty">Select an ear-tagged animal below or request by category.</span>
             </li>
             <li class="px-4 py-3 rounded-[10px] bg-surface-soft border border-hairline">
                 <span class="font-semibold text-ink block">2. Submit Inquiry</span>
-                <span class="text-muted">Specify headcount, target delivery date, and notes.</span>
+                <span class="text-muted text-pretty">Specify headcount, target delivery date, and notes.</span>
             </li>
             <li class="px-4 py-3 rounded-[10px] bg-surface-soft border border-hairline">
                 <span class="font-semibold text-ink block">3. Review &amp; Accept Quote</span>
-                <span class="text-muted">Updates and price quotes appear in your Live Cattle Requests tracker below within 1-2 working days.</span>
+                <span class="text-muted text-pretty">Updates and price quotes appear in your Live Cattle Requests tracker below within 1-2 working days.</span>
             </li>
         </ol>
     </div>
@@ -40,7 +40,7 @@
 
                     <div class="relative">
                         <select wire:model.live="unitFilter" aria-label="Filter by estate"
-                                class="select-clean appearance-none w-full h-11 sm:h-10 pl-3 pr-8 leading-5 rounded-lg border border-hairline bg-canvas text-sm sm:text-xs text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                class="select-clean appearance-none w-full py-[10px] sm:py-[8px] pl-3 pr-8 leading-6 rounded-lg border border-hairline bg-canvas text-sm sm:text-xs text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                             <option value="">All Estates</option>
                             @foreach ($units as $unit)
                                 <option value="{{ $unit->id }}">{{ $unit->name }}</option>
@@ -53,7 +53,7 @@
 
                     <div class="relative">
                         <select wire:model.live="categoryFilter" aria-label="Filter by cattle category"
-                                class="select-clean appearance-none w-full h-11 sm:h-10 pl-3 pr-8 leading-5 rounded-lg border border-hairline bg-canvas text-sm sm:text-xs text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                class="select-clean appearance-none w-full py-[10px] sm:py-[8px] pl-3 pr-8 leading-6 rounded-lg border border-hairline bg-canvas text-sm sm:text-xs text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
                             <option value="">All Categories</option>
                             <option value="bull">Bull</option>
                             <option value="cow">Cow</option>
@@ -78,6 +78,7 @@
                             <p class="font-semibold text-sm text-ink tabular-nums">{{ $animal->tag_number }}</p>
                             <p class="text-xs text-body">{{ ucfirst($animal->category) }} &middot; {{ $animal->breed }}</p>
                             <p class="text-xs text-body tabular-nums">{{ ucfirst($animal->gender) }}, {{ $animal->age_label ?? 'age not recorded' }}</p>
+                            <p class="text-xs text-muted tabular-nums">{{ $animal->lineage_label }}</p>
                             <p class="text-xs text-muted tabular-nums">
                                 {{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : 'Weight not recorded' }} &middot; {{ $animal->operatingUnit->name }}
                             </p>
@@ -112,7 +113,11 @@
                         @forelse ($availableCattle as $animal)
                             <tr wire:key="cattle-{{ $animal->id }}" class="transition-colors {{ $cattle_id === $animal->id ? 'bg-primary/5 dark:bg-primary/10' : 'hover:bg-surface-soft/50' }}">
                                 <td class="px-4 py-3 font-semibold text-ink tabular-nums whitespace-nowrap">{{ $animal->tag_number }}</td>
-                                <td class="px-4 py-3 text-body">{{ ucfirst($animal->category) }} <span class="block text-xs text-muted">{{ $animal->breed }}</span></td>
+                                <td class="px-4 py-3 text-body">
+                                    {{ ucfirst($animal->category) }}
+                                    <span class="block text-xs text-muted">{{ $animal->breed }}</span>
+                                    <span class="block text-[11px] text-muted tabular-nums">{{ $animal->lineage_label }}</span>
+                                </td>
                                 <td class="px-4 py-3 text-body whitespace-nowrap">{{ ucfirst($animal->gender) }} <span class="block text-xs text-muted tabular-nums">{{ $animal->age_label ?? 'Not recorded' }}</span></td>
                                 <td class="px-4 py-3 tabular-nums text-ink whitespace-nowrap">{{ $animal->current_weight_kg ? number_format((float) $animal->current_weight_kg, 0) . ' kg' : '-' }}</td>
                                 <td class="px-4 py-3 text-xs text-muted">{{ $animal->operatingUnit->name }}</td>
@@ -177,7 +182,7 @@
                         <div>
                             <span class="block text-xs font-semibold text-ink mb-1">Request Scope</span>
                             @if ($selectedAnimal)
-                                <div class="px-3.5 py-2 rounded-lg bg-primary/5 dark:bg-primary/10 border border-primary/25 flex items-center justify-between gap-2 text-xs">
+                                <div class="px-3.5 py-2.5 rounded-lg bg-primary/5 dark:bg-primary/10 flex items-center justify-between gap-2 text-xs">
                                     <div class="min-w-0">
                                         <p class="font-semibold text-ink tabular-nums">{{ $selectedAnimal->tag_number }}</p>
                                         <p class="text-muted">{{ ucfirst($selectedAnimal->category) }} &middot; {{ $selectedAnimal->breed }}</p>
@@ -188,7 +193,7 @@
                                     </button>
                                 </div>
                             @else
-                                <div class="px-3.5 py-2.5 rounded-lg bg-surface-soft border border-hairline text-xs text-body">
+                                <div class="px-3.5 py-2.5 rounded-lg bg-surface-soft text-xs text-body">
                                     <span class="font-semibold text-ink">General Herd Request</span> (any matching animal). To request one animal, choose Select next to its ear tag.
                                 </div>
                             @endif
@@ -199,8 +204,10 @@
                             <div>
                                 <label for="lcr-cat" class="block text-xs font-semibold text-ink mb-1">Category</label>
                                 <div class="relative">
-                                    <select id="lcr-cat" wire:model="requested_category"
-                                            class="select-clean appearance-none w-full h-11 pl-3 pr-8 leading-5 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                                    <select id="lcr-cat"
+                                            wire:model="requested_category"
+                                            @disabled((bool) $cattle_id)
+                                            class="select-clean appearance-none w-full py-[10px] pl-3 pr-8 leading-6 rounded-lg border border-hairline text-sm focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none {{ $cattle_id ? 'bg-surface-soft text-muted cursor-not-allowed' : 'bg-canvas text-ink' }}">
                                         <option value="bull">Bull</option>
                                         <option value="cow">Cow</option>
                                         <option value="heifer">Heifer</option>
@@ -210,6 +217,9 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6"/>
                                     </svg>
                                 </div>
+                                @if ($cattle_id)
+                                    <p class="mt-1 text-[11px] text-muted">Locked to selected animal's category.</p>
+                                @endif
                                 @error('requested_category') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
@@ -231,6 +241,7 @@
                         <div>
                             <label for="lcr-date" class="block text-xs font-semibold text-ink mb-1">Preferred Delivery / Pickup Date</label>
                             <input id="lcr-date" type="date" min="{{ date('Y-m-d') }}" wire:model="preferred_delivery_date" class="w-full h-11 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:ring-1 focus:ring-ink focus:outline-none">
+                            <p class="mt-1 text-[11px] text-muted">Preferred format: DD/MM/YYYY</p>
                             @error('preferred_delivery_date') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
 
@@ -251,7 +262,7 @@
             @else
                 <div class="border-t border-hairline-soft pt-4 space-y-3">
                     @if ($selectedAnimal)
-                        <div class="pl-3 pr-1 py-1 rounded-lg bg-primary/5 dark:bg-primary/10 border border-primary/20 text-xs text-ink flex items-center justify-between gap-2">
+                        <div class="px-3 py-2 rounded-lg bg-primary/5 dark:bg-primary/10 text-xs text-ink flex items-center justify-between gap-2">
                             <p>Selected animal: <strong class="tabular-nums">{{ $selectedAnimal->tag_number }}</strong> ({{ ucfirst($selectedAnimal->category) }} &middot; {{ $selectedAnimal->breed }})</p>
                             <button type="button" wire:click="clearAnimalSelection" class="min-h-[44px] sm:min-h-0 sm:h-8 px-2.5 rounded-md font-medium text-muted hover:text-ink flex-shrink-0">Clear</button>
                         </div>
@@ -298,7 +309,7 @@
                                     <p class="text-xs text-body">
                                         {{ ucfirst($req->requested_category) }}
                                         {{ $req->cattle ? "({$req->cattle->tag_number})" : '(General Herd)' }}
-                                        &middot; {{ $req->quantity }} {{ \Illuminate\Support\Str::plural('head', $req->quantity) }}
+                                        &middot; {{ $req->quantity }} head
                                     </p>
                                 </div>
                                 <x-status-badge :tone="match($req->status) { 'approved', 'completed' => 'emerald', 'rejected', 'cancelled' => 'crimson', default => 'amber' }">
@@ -308,7 +319,7 @@
 
                             <div class="flex items-baseline justify-between text-xs pt-1">
                                 <span class="text-muted">Quoted Price</span>
-                                <span class="font-bold text-ink tabular-nums">
+                                <span class="font-bold text-ink tabular-nums whitespace-nowrap">
                                     {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : 'Pending quote' }}
                                 </span>
                             </div>
@@ -320,8 +331,7 @@
                             @if ($req->status === 'quoted')
                                 <div class="grid grid-cols-2 gap-2 pt-1">
                                     <button type="button"
-                                            wire:click="acceptQuote({{ $req->id }})"
-                                            wire:confirm="Accept quoted price of RM {{ number_format((float) $req->quoted_price, 2) }} for {{ $req->request_no }}?"
+                                            wire:click="openAcceptQuoteModal({{ $req->id }})"
                                             wire:loading.attr="disabled"
                                             class="min-h-[44px] px-3 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
                                         Accept Quote
@@ -332,6 +342,16 @@
                                             wire:loading.attr="disabled"
                                             class="min-h-[44px] px-3 rounded-lg border border-error text-error hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold">
                                         Decline
+                                    </button>
+                                </div>
+                            @elseif ($req->status === 'pending')
+                                <div class="pt-1">
+                                    <button type="button"
+                                            wire:click="cancelRequest({{ $req->id }})"
+                                            wire:confirm="Cancel pending request {{ $req->request_no }}?"
+                                            wire:loading.attr="disabled"
+                                            class="min-h-[44px] px-3.5 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink">
+                                        Cancel Request
                                     </button>
                                 </div>
                             @endif
@@ -362,7 +382,7 @@
                                         {{ $req->cattle ? "({$req->cattle->tag_number})" : '' }}
                                     </td>
                                     <td class="px-5 py-3 tabular-nums text-ink">{{ $req->quantity }}</td>
-                                    <td class="px-5 py-3 tabular-nums font-semibold text-ink">
+                                    <td class="px-5 py-3 tabular-nums font-semibold text-ink whitespace-nowrap">
                                         {{ $req->quoted_price ? 'RM ' . number_format((float) $req->quoted_price, 2) : 'Pending quote' }}
                                     </td>
                                     <td class="px-5 py-3">
@@ -374,8 +394,7 @@
                                     <td class="px-5 py-3 text-right whitespace-nowrap space-x-2">
                                         @if ($req->status === 'quoted')
                                             <button type="button"
-                                                    wire:click="acceptQuote({{ $req->id }})"
-                                                    wire:confirm="Accept quoted price of RM {{ number_format((float) $req->quoted_price, 2) }} for {{ $req->request_no }}?"
+                                                    wire:click="openAcceptQuoteModal({{ $req->id }})"
                                                     wire:loading.attr="disabled"
                                                     class="px-3 py-1.5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-xs font-semibold">
                                                 Accept Quote
@@ -386,6 +405,14 @@
                                                     wire:loading.attr="disabled"
                                                     class="px-3 py-1.5 rounded-lg border border-error text-error hover:bg-red-50 dark:hover:bg-red-950/40 text-xs font-semibold">
                                                 Decline
+                                            </button>
+                                        @elseif ($req->status === 'pending')
+                                            <button type="button"
+                                                    wire:click="cancelRequest({{ $req->id }})"
+                                                    wire:confirm="Cancel pending request {{ $req->request_no }}?"
+                                                    wire:loading.attr="disabled"
+                                                    class="px-3 py-1.5 rounded-lg border border-hairline hover:border-ink text-xs font-semibold text-ink">
+                                                Cancel Request
                                             </button>
                                         @else
                                             <span class="text-xs text-muted">-</span>
@@ -399,6 +426,65 @@
             </section>
         @endif
     @endauth
+
+    @if ($confirmingQuote)
+        <div x-data
+             x-trap.noscroll="true"
+             @keydown.escape.window="$wire.closeAcceptQuoteModal()"
+             class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-[3px] overflow-y-auto"
+             role="dialog"
+             aria-modal="true"
+             aria-labelledby="accept-quote-modal-title">
+            <div class="w-full max-w-md max-h-[90vh] overflow-y-auto bg-surface-card border border-hairline rounded-card p-6 shadow-xl space-y-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <p class="text-xs font-semibold text-primary dark:text-emerald-400 uppercase tracking-wider">Quote Confirmation</p>
+                        <h3 id="accept-quote-modal-title" class="text-lg font-bold text-ink mt-0.5 tabular-nums">
+                            Accept Quote for {{ $confirmingQuote->request_no }}
+                        </h3>
+                    </div>
+                    <button type="button" wire:click="closeAcceptQuoteModal" aria-label="Close quote modal"
+                            class="w-11 h-11 sm:w-9 sm:h-9 inline-flex items-center justify-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft flex-shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="p-3.5 rounded-lg bg-surface-soft space-y-1 text-sm">
+                    <p class="text-ink font-semibold">
+                        {{ $confirmingQuote->quantity }} head &middot; {{ ucfirst($confirmingQuote->requested_category) }}
+                        @if ($confirmingQuote->cattle)
+                            ({{ $confirmingQuote->cattle->tag_number }})
+                        @endif
+                    </p>
+                    <p class="text-lg font-bold text-ink tabular-nums whitespace-nowrap">
+                        RM {{ number_format((float) $confirmingQuote->quoted_price, 2) }}
+                    </p>
+                </div>
+
+                <div class="space-y-2 text-xs text-body">
+                    <p class="font-semibold text-ink">What happens next after you confirm:</p>
+                    <ol class="list-decimal pl-4 space-y-1.5 text-pretty">
+                        <li>SKFPSB commercial staff will issue your quotation invoice and confirm deposit/payment arrangements.</li>
+                        <li>Our livestock operations team prepares veterinary health clearance alongside official Livestock Transfer &amp; Sales Issuance Vouchers (CTV / SIV).</li>
+                        <li>Collection or Sabah livestock haulage from the designated estate is scheduled with you directly.</li>
+                    </ol>
+                </div>
+
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
+                    <button type="button" wire:click="closeAcceptQuoteModal"
+                            class="min-h-[44px] sm:h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
+                        Cancel
+                    </button>
+                    <button type="button" wire:click="confirmAcceptQuote" wire:loading.attr="disabled"
+                            class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold disabled:opacity-60">
+                        Confirm &amp; Accept Quote
+                    </button>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <!-- On phones the form sits below the whole list, so the selection follows the customer down the page -->
     @if ($selectedAnimal)

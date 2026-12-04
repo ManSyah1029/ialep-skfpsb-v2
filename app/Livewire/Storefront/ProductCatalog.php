@@ -3,6 +3,7 @@
 namespace App\Livewire\Storefront;
 
 use App\Models\CartItem;
+use App\Models\Cattle;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use Illuminate\Support\Facades\Auth;
@@ -199,6 +200,7 @@ class ProductCatalog extends Component
             'categories' => $categories,
             'products' => $products,
             'cartQuantities' => $cartQuantities,
+            'marketReadyCattleCount' => Cattle::query()->marketReady()->count(),
         ]);
     }
 }

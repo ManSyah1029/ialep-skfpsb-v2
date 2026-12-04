@@ -51,16 +51,10 @@ class AddressBook extends Component
 
     public function saveAddress(): void
     {
-        $validated = $this->validate([
-            'recipient_name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'max:30'],
-            'address_line_1' => ['required', 'string', 'max:255'],
-            'address_line_2' => ['nullable', 'string', 'max:255'],
-            'city' => ['required', 'string', 'max:100'],
-            'state' => ['required', 'string', 'max:100'],
-            'postal_code' => ['required', 'string', 'max:20'],
-            'is_default' => ['boolean'],
-        ]);
+        $validated = $this->validate(
+            array_merge(CustomerAddress::validationRules(), ['is_default' => ['boolean']]),
+            CustomerAddress::validationMessages()
+        );
 
         DB::transaction(function () use ($validated): void {
             if ($validated['is_default']) {

@@ -16,16 +16,6 @@ document.addEventListener('livewire:init', () => {
 });
 window.addEventListener('beforeprint', () => settleCards());
 
-function playIntro() {
-    const items = gsap.utils.toArray('[data-intro]');
-    if (items.length === 0) {
-        return;
-    }
-    gsap.fromTo(items,
-        { opacity: 0, y: 16 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out', stagger: 0.08, clearProps: 'opacity,transform' });
-}
-
 function revealCards() {
     // Cards already on screen stay put: hiding them now would flash.
     const cards = gsap.utils.toArray('[data-reveal]')
@@ -122,7 +112,6 @@ function magneticButtons() {
 const media = gsap.matchMedia();
 
 media.add(MOTION_OK, () => {
-    playIntro();
     return revealCards();
 });
 

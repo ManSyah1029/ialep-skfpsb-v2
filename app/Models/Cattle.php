@@ -79,6 +79,23 @@ class Cattle extends Model
         };
     }
 
+    public function getLineageLabelAttribute(): string
+    {
+        if (! $this->sire && ! $this->dam) {
+            return 'Foundation stock';
+        }
+
+        $parts = [];
+        if ($this->sire) {
+            $parts[] = "Sire: {$this->sire->tag_number}";
+        }
+        if ($this->dam) {
+            $parts[] = "Dam: {$this->dam->tag_number}";
+        }
+
+        return implode(' / ', $parts);
+    }
+
     public function sire(): BelongsTo
     {
         return $this->belongsTo(self::class, 'sire_id');

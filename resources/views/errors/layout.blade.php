@@ -4,13 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('code') | @yield('title', 'Error') | {{ config('app.name', 'iALEP') }}</title>
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     @include('partials.theme-head')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-canvas text-ink antialiased min-h-screen flex flex-col">
-    <header class="border-b border-hairline bg-canvas/80 backdrop-blur-md">
+<body class="storefront bg-canvas text-ink antialiased min-h-screen flex flex-col">
+    <header class="border-b border-hairline glass">
         <div class="max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-            <a href="{{ url('/') }}" class="flex items-center gap-2.5" aria-label="SKFPSB iALEP Home">
+            <a href="{{ url('/') }}" class="flex items-center gap-2.5 min-h-[44px] py-1" aria-label="SKFPSB iALEP Home">
                 <span class="w-8 h-8 rounded-lg bg-primary text-on-primary flex items-center justify-center flex-shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.5 3-7 7-7 11a7 7 0 0 0 14 0c0-4-2.5-8-7-11Z"/>
@@ -23,7 +24,7 @@
             <button type="button"
                     id="error-theme-toggle"
                     onclick="(function(b){var d=document.documentElement.classList.toggle('dark');localStorage.setItem('theme',d?'dark':'light');b.setAttribute('aria-label',d?'Switch to light mode':'Switch to dark mode');document.getElementById('err-sun').classList.toggle('hidden',!d);document.getElementById('err-moon').classList.toggle('hidden',d);})(this)"
-                    class="p-2 rounded-full hover:bg-surface-soft text-ink transition-colors"
+                    class="w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-surface-soft text-ink transition-colors"
                     aria-label="Switch theme">
                 <svg id="err-sun" class="w-5 h-5 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <circle cx="12" cy="12" r="4"/>
@@ -48,7 +49,7 @@
     </script>
 
     <main id="main-content" class="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <section class="bg-surface-card border border-hairline rounded-[14px] p-8 sm:p-10 max-w-lg w-full text-center space-y-5 shadow-sm">
+        <section class="bg-surface-card border border-hairline rounded-card p-8 sm:p-10 max-w-lg w-full text-center space-y-5 shadow-sm">
             <p class="inline-flex items-center px-3 py-1 rounded-full bg-surface-soft border border-hairline text-xs font-bold tracking-wider uppercase text-muted tabular-nums">
                 Error @yield('code')
             </p>
@@ -70,11 +71,11 @@
                     }
                 @endphp
                 <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
-                    <a href="{{ url('/') }}" class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center transition-colors">
-                        Return to Storefront
+                    <a href="{{ url('/') }}" class="min-h-[44px] px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-semibold inline-flex items-center transition-colors">
+                        Back to Catalog
                     </a>
                     @if ($canOpenDashboard)
-                        <a href="{{ route('dashboard') }}" class="h-10 px-5 rounded-lg border border-hairline hover:border-ink text-ink text-sm font-medium inline-flex items-center transition-colors">
+                        <a href="{{ route('dashboard') }}" class="min-h-[44px] px-5 rounded-lg border border-hairline hover:border-ink text-ink text-sm font-medium inline-flex items-center transition-colors">
                             Open Operations Dashboard
                         </a>
                     @endif

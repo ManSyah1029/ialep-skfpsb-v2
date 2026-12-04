@@ -40,7 +40,7 @@ class LiveCattleRequestManager extends Component
     {
         $validated = $this->validate([
             'quoted_price' => ['nullable', 'numeric', 'min:0'],
-            'status' => ['required', Rule::in(['pending', 'quoted', 'approved', 'rejected', 'completed'])],
+            'status' => ['required', Rule::in(['pending', 'quoted', 'approved', 'rejected', 'cancelled', 'completed'])],
             'admin_notes' => ['nullable', 'string', 'max:1500'],
         ]);
 

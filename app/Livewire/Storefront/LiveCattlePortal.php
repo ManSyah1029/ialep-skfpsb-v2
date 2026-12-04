@@ -35,6 +35,7 @@ class LiveCattlePortal extends Component
 
     public ?string $submittedRequestNo = null;
     public ?string $submittedSummary = null;
+    public ?int $confirmingQuoteId = null;
 
     public function updatingSearch(): void
     {
@@ -134,13 +135,14 @@ class LiveCattlePortal extends Component
             $selectedCattle = Cattle::query()->marketReady()->findOrFail((int) $validated['cattle_id']);
         }
 
+        $requestedCategory = $selectedCattle ? $selectedCattle->category : $validated['requested_category'];
         $qty = $selectedCattle ? 1 : (int) $validated['quantity'];
 
         $req = LiveCattleRequest::query()->create([
             'request_no' => LiveCattleRequest::generateRequestNo(),
             'user_id' => Auth::id(),
             'cattle_id' => $selectedCattle?->id,
-            'requested_category' => $validated['requested_category'],
+            'requested_category' => $requestedCategory,
             'quantity' => $qty,
             'preferred_delivery_date' => $validated['preferred_delivery_date'] ?: null,
             'customer_notes' => $validated['customer_notes'] ?: null,
@@ -159,6 +161,32 @@ class LiveCattlePortal extends Component
         $this->reset(['cattle_id', 'preferred_delivery_date', 'customer_notes']);
         $this->quantity = 1;
         session()->flash('status', "Request {$req->request_no} submitted. Updates and price quotes appear in your Live Cattle Requests tracker below within 1-2 working days.");
+    }
+
+    public function openAcceptQuoteModal(int $requestId): void
+    {
+        LiveCattleRequest::query()
+            ->where('user_id', Auth::id())
+            ->where('status', 'quoted')
+            ->findOrFail($requestId);
+
+        $this->confirmingQuoteId = $requestId;
+    }
+
+    public function closeAcceptQuoteModal(): void
+    {
+        $this->confirmingQuoteId = null;
+    }
+
+    public function confirmAcceptQuote(): void
+    {
+        if (! $this->confirmingQuoteId) {
+            return;
+        }
+
+        $id = $this->confirmingQuoteId;
+        $this->confirmingQuoteId = null;
+        $this->acceptQuote($id);
     }
 
     public function acceptQuote(int $requestId): void
@@ -180,7 +208,23 @@ class LiveCattlePortal extends Component
             'quoted_price' => $req->quoted_price,
         ], Auth::id());
 
-        session()->flash('quote_status', "Quote for {$req->request_no} accepted. Our operations team will prepare your delivery documentation and contact you.");
+        session()->flash('quote_status', "Quote for {$req->request_no} accepted. Our operations team will prepare your invoice and transfer documentation and contact you.");
+    }
+
+    public function cancelRequest(int $requestId): void
+    {
+        $req = LiveCattleRequest::query()
+            ->where('user_id', Auth::id())
+            ->where('status', 'pending')
+            ->findOrFail($requestId);
+
+        $req->update(['status' => 'cancelled']);
+
+        AuditLog::record('live_cattle_request.cancelled_by_customer', $req, ['status' => 'pending'], [
+            'status' => 'cancelled',
+        ], Auth::id());
+
+        session()->flash('quote_status', "Request {$req->request_no} cancelled.");
     }
 
     public function declineQuote(int $requestId): void
@@ -203,7 +247,7 @@ class LiveCattlePortal extends Component
     public function render()
     {
         $availableCattle = Cattle::query()
-            ->with('operatingUnit:id,name')
+            ->with(['operatingUnit:id,name', 'sire:id,tag_number', 'dam:id,tag_number'])
             ->marketReady()
             ->when($this->search !== '', function ($q) {
                 $term = '%' . $this->search . '%';
@@ -212,10 +256,10 @@ class LiveCattlePortal extends Component
             ->when($this->categoryFilter !== '', fn ($q) => $q->where('category', $this->categoryFilter))
             ->when($this->unitFilter !== '', fn ($q) => $q->where('operating_unit_id', $this->unitFilter))
             ->orderBy('tag_number')
-            ->paginate(10, ['id', 'tag_number', 'category', 'gender', 'breed', 'date_of_birth', 'current_weight_kg', 'operating_unit_id']);
+            ->paginate(10, ['id', 'tag_number', 'category', 'gender', 'breed', 'date_of_birth', 'current_weight_kg', 'operating_unit_id', 'sire_id', 'dam_id']);
 
         $selectedAnimal = $this->cattle_id
-            ? Cattle::query()->marketReady()->find($this->cattle_id, ['id', 'tag_number', 'category', 'breed', 'current_weight_kg'])
+            ? Cattle::query()->with(['sire:id,tag_number', 'dam:id,tag_number'])->marketReady()->find($this->cattle_id, ['id', 'tag_number', 'category', 'breed', 'current_weight_kg', 'sire_id', 'dam_id'])
             : null;
 
         $units = OperatingUnit::query()
@@ -232,11 +276,20 @@ class LiveCattlePortal extends Component
                 ->get()
             : collect();
 
+        $confirmingQuote = ($this->confirmingQuoteId && Auth::check())
+            ? LiveCattleRequest::query()
+                ->with('cattle:id,tag_number,breed,current_weight_kg')
+                ->where('user_id', Auth::id())
+                ->where('status', 'quoted')
+                ->find($this->confirmingQuoteId)
+            : null;
+
         return view('livewire.storefront.live-cattle-portal', [
             'availableCattle' => $availableCattle,
             'selectedAnimal' => $selectedAnimal,
             'units' => $units,
             'myRequests' => $myRequests,
+            'confirmingQuote' => $confirmingQuote,
         ]);
     }
 }

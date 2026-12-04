@@ -76,7 +76,7 @@ class MyOrders extends Component
     public function render()
     {
         $orders = Order::query()
-            ->with(['items.product', 'payment'])
+            ->with(['items.product', 'payment', 'coupon'])
             ->where('user_id', Auth::id())
             ->orderByDesc('id')
             ->paginate(10);

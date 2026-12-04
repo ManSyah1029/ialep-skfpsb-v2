@@ -68,6 +68,21 @@ class Product extends Model
     }
 
     /**
+     * Avoid repeating "RM X/kg" when the product is already sold per 1kg pack or per kg.
+     */
+    public function getShowPricePerKgAttribute(): bool
+    {
+        if ($this->price_per_kg === null) {
+            return false;
+        }
+
+        $weight = (float) $this->net_weight_kg;
+        $unit = strtolower(trim((string) $this->unit_of_measure));
+
+        return abs($weight - 1.0) > 0.0001 && $unit !== 'kg';
+    }
+
+    /**
      * What one unit of the price buys, e.g. "50kg bag", "2 kg pack", or "kg".
      */
     public function getPackLabelAttribute(): string
