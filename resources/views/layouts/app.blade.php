@@ -48,11 +48,13 @@
                class="fixed inset-y-0 left-0 z-50 w-68 bg-canvas border-r border-hairline flex flex-col transition-all duration-200 ease-in-out lg:static">
 
             <!-- Brand Header -->
-            <div :class="sidebarCollapsed ? 'lg:px-2.5' : 'px-4'"
+            <div :class="sidebarCollapsed ? 'lg:px-2 lg:justify-center' : 'px-4 justify-between'"
                  class="h-16 px-4 border-b border-hairline flex items-center justify-between flex-shrink-0">
-                <a href="{{ route('dashboard') }}" class="min-h-[44px] flex items-center gap-2.5 overflow-hidden">
+                <a href="{{ route('dashboard') }}"
+                   :class="sidebarCollapsed ? 'lg:hidden' : ''"
+                   class="min-h-[44px] flex items-center gap-2.5 overflow-hidden">
                     <x-skfpsb-logo img-class="h-6 sm:h-7 w-auto" alt="" />
-                    <div x-show="!sidebarCollapsed" class="leading-tight truncate">
+                    <div class="leading-tight truncate">
                         <span class="text-base font-semibold text-ink block">iALEP <span class="text-primary dark:text-emerald-400">ERP</span></span>
                         <span class="text-xs text-muted block">SKFPSB Operations</span>
                     </div>
@@ -60,7 +62,9 @@
 
                 <button @click="toggleSidebarCollapse()"
                         type="button"
-                        class="hidden lg:flex p-1.5 rounded-lg text-muted hover:text-ink hover:bg-surface-soft transition-colors"
+                        :class="sidebarCollapsed ? 'w-10 h-10 justify-center' : 'p-1.5'"
+                        class="hidden lg:inline-flex items-center rounded-lg text-muted hover:text-ink hover:bg-surface-soft transition-colors flex-shrink-0"
+                        :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
                         :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'">
                     <svg class="w-4 h-4 transition-transform duration-200" :class="sidebarCollapsed ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
