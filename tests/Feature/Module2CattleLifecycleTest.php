@@ -167,6 +167,7 @@ class Module2CattleLifecycleTest extends TestCase
             ->set('cause_of_death', 'Acute Bloat')
             ->set('post_mortem_findings', 'Distended rumen.')
             ->set('carcass_disposal_method', 'buried')
+            ->call('fillRemainingOrgansAsNormal')
             ->call('saveMortality')
             ->assertHasNoErrors();
 

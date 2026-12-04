@@ -15,22 +15,16 @@
 
     <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <!-- Log Daily Herd Feed Form -->
-        @php
-            $feedPreviewMap = $feedProducts->mapWithKeys(fn ($p) => [
-                $p->id => [
-                    'avail' => (float) $p->available_stock,
-                    'threshold' => (float) $p->low_stock_threshold,
-                    'uom' => $p->unit_of_measure,
-                ],
-            ]);
-        @endphp
         <section class="xl:col-span-4 bg-canvas border border-hairline rounded-[14px] p-6 space-y-4"
                  x-data="{
-                    products: @js($feedPreviewMap),
+                    products: $wire.entangle('feedPreviewMap'),
                     selectedId: $wire.entangle('product_id'),
                     qtyInput: $wire.entangle('quantity_consumed'),
                     get current() {
-                        return this.products[this.selectedId] || null;
+                        if (!this.products || this.selectedId === null || this.selectedId === '') {
+                            return null;
+                        }
+                        return this.products[String(this.selectedId)] ?? this.products[this.selectedId] ?? null;
                     },
                     get qty() {
                         const n = parseFloat(this.qtyInput);

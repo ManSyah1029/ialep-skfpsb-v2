@@ -118,9 +118,15 @@ class UserManagement extends Component
             session()->flash('status', "User {$user->name} created.");
         } else {
             $user = User::query()->findOrFail($this->editingUserId);
-            if ($user->id === Auth::id() && ! $payload['is_active']) {
-                $this->addError('is_active', 'You cannot deactivate your own account.');
-                return;
+            if ($user->id === Auth::id()) {
+                if ($payload['role'] !== User::ROLE_ADMIN) {
+                    $this->addError('role', 'You cannot change your own System Administrator role.');
+                    return;
+                }
+                if (! $payload['is_active']) {
+                    $this->addError('is_active', 'You cannot deactivate your own account.');
+                    return;
+                }
             }
             $old = $user->only(['name', 'email', 'role', 'operating_unit_id', 'is_active']);
             $user->update($payload);

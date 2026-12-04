@@ -149,28 +149,31 @@
                 <form wire:submit="saveMortality" class="space-y-4">
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label for="lmc-cattle" class="block text-xs font-semibold text-ink mb-1">Cattle</label>
-                            <select id="lmc-cattle" wire:model="cattle_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                                <option value="">Select Animal</option>
-                                @foreach ($eligibleCattle as $animal)
-                                    <option value="{{ $animal->id }}">{{ $animal->tag_number }} {{ $animal->name ? "({$animal->name})" : '' }}</option>
-                                @endforeach
-                            </select>
-                            @error('cattle_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
-                        </div>
-                        <div>
                             <label for="lmc-unit" class="block text-xs font-semibold text-ink mb-1">Operating Unit</label>
-                            <select id="lmc-unit" wire:model="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                            <select id="lmc-unit" wire:model.live="operating_unit_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                <option value="">Select Operating Unit</option>
                                 @foreach ($units as $unit)
                                     <option value="{{ $unit->id }}">{{ $unit->name }}</option>
                                 @endforeach
                             </select>
-                            @error('operating_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            @error('operating_unit_id') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                        </div>
+                        <div>
+                            <label for="lmc-cattle" class="block text-xs font-semibold text-ink mb-1">Active Cattle (Unit Filtered)</label>
+                            <select id="lmc-cattle" wire:model="cattle_id" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                <option value="">
+                                    {{ $eligibleCattle->isEmpty() ? 'No active cattle in selected unit' : 'Select Animal' }}
+                                </option>
+                                @foreach ($eligibleCattle as $animal)
+                                    <option value="{{ $animal->id }}">{{ $animal->tag_number }} {{ $animal->name ? "({$animal->name})" : '' }}</option>
+                                @endforeach
+                            </select>
+                            @error('cattle_id') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                         <div>
                             <label for="lmc-date" class="block text-xs font-semibold text-ink mb-1">Date of Death</label>
                             <input id="lmc-date" type="date" wire:model="date_of_death" class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                            @error('date_of_death') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            @error('date_of_death') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
                     </div>
 
@@ -197,15 +200,23 @@
                         @error('post_mortem_findings') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-muted pt-2 border-t border-hairline-soft">Post-Mortem Organ Inspection Logs</h4>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-hairline-soft">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-muted">Post-Mortem Organ Inspection Logs</h4>
+                        <button type="button"
+                                wire:click="fillRemainingOrgansAsNormal"
+                                class="px-2.5 py-1 rounded border border-hairline hover:border-ink text-xs font-medium text-ink transition-colors">
+                            Fill remaining as Normal
+                        </button>
+                    </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @foreach ($organs as $key => $label)
                             <div>
                                 <label for="organ-{{ $key }}" class="block text-xs font-semibold text-ink mb-1">{{ $label }}</label>
                                 <input id="organ-{{ $key }}" type="text" wire:model="organ_inspection_logs.{{ $key }}"
+                                       placeholder="Enter post-mortem finding..."
                                        class="w-full h-9 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                                @error("organ_inspection_logs.{$key}") <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                @error("organ_inspection_logs.{$key}") <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                         @endforeach
                     </div>
@@ -216,8 +227,29 @@
                             <p class="font-semibold text-red-800 dark:text-red-300">
                                 Confirm Permanent Mortality Record
                             </p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded bg-canvas/80 border border-red-200 dark:border-red-800/50 text-ink">
+                                <p>
+                                    <span class="text-muted">Animal Ear Tag:</span>
+                                    <strong class="tabular-nums">{{ $selectedAnimal?->tag_number ?? 'Unknown' }}</strong>
+                                    @if ($selectedAnimal?->name)
+                                        <span>({{ $selectedAnimal->name }})</span>
+                                    @endif
+                                </p>
+                                <p>
+                                    <span class="text-muted">Operating Unit:</span>
+                                    <strong>{{ $selectedAnimal?->operatingUnit?->name ?? $selectedUnit?->name ?? 'Unassigned' }}</strong>
+                                </p>
+                                <p>
+                                    <span class="text-muted">Date of Death:</span>
+                                    <strong class="tabular-nums">{{ $date_of_death }}</strong>
+                                </p>
+                                <p>
+                                    <span class="text-muted">Cause:</span>
+                                    <strong>{{ $cause_of_death }}</strong>
+                                </p>
+                            </div>
                             <p class="text-red-700 dark:text-red-400">
-                                Submitting this <abbr title="Livestock Mortality Certificate">LMC</abbr> will immediately mark the selected animal as <strong>deceased</strong> in the Cattle Master Registry.
+                                Submitting this <abbr title="Livestock Mortality Certificate">LMC</abbr> will immediately mark <strong>{{ $selectedAnimal?->tag_number ?? 'this animal' }}</strong> as <strong>deceased</strong> in the Cattle Master Registry.
                             </p>
                         </div>
                     @endif
@@ -231,6 +263,9 @@
                                 <span wire:loading wire:target="prepareConfirmation">Validating...</span>
                             </button>
                         @else
+                            <button type="button" wire:click="$set('confirmMortality', false)" class="h-10 px-4 rounded-lg border border-hairline text-sm font-medium text-ink hover:bg-surface-soft">
+                                Back to Edit
+                            </button>
                             <button type="submit" wire:loading.attr="disabled" wire:target="saveMortality"
                                     class="h-10 px-5 rounded-lg bg-danger-bg hover:bg-danger-bg-hover text-white text-sm font-semibold transition-colors disabled:opacity-60">
                                 <span wire:loading.remove wire:target="saveMortality">Confirm &amp; Save LMC</span>

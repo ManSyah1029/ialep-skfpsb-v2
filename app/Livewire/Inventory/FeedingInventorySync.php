@@ -26,12 +26,16 @@ class FeedingInventorySync extends Component
     public string $pasture_or_pen = '';
     public string $remarks = '';
 
+    /** @var array<string, array{avail: float, threshold: float, uom: string}> */
+    public array $feedPreviewMap = [];
+
     public function mount(): void
     {
         $this->feeding_date = now('Asia/Kuala_Lumpur')->format('Y-m-d');
         $this->operating_unit_id = Auth::user()->operating_unit_id
             ?? OperatingUnit::query()->where('is_active', true)->value('id');
         $this->product_id = Product::query()->where('is_feed_item', true)->where('is_active', true)->value('id');
+        $this->refreshFeedPreviewMap();
     }
 
     public function recordFeeding(InventoryService $inventory): void
@@ -50,12 +54,33 @@ class FeedingInventorySync extends Component
             $log = $inventory->recordFarmFeeding($validated, Auth::user());
         } catch (InvalidArgumentException $e) {
             $this->addError('quantity_consumed', $e->getMessage());
+            $this->refreshFeedPreviewMap();
             return;
         }
 
         $this->reset(['quantity_consumed', 'cattle_headcount', 'pasture_or_pen', 'remarks']);
+        $this->refreshFeedPreviewMap();
         $this->dispatch('inventory-updated');
         session()->flash('status', "Feed consumption logged ({$log->quantity_consumed} deducted from warehouse inventory).");
+    }
+
+    /**
+     * @param  \Illuminate\Support\Collection<int, Product>|null  $feedProducts
+     */
+    private function refreshFeedPreviewMap($feedProducts = null): void
+    {
+        $products = $feedProducts ?? Product::query()
+            ->where('is_feed_item', true)
+            ->orderBy('name')
+            ->get();
+
+        $this->feedPreviewMap = $products->mapWithKeys(fn (Product $product): array => [
+            (string) $product->id => [
+                'avail' => (float) $product->available_stock,
+                'threshold' => (float) $product->low_stock_threshold,
+                'uom' => $product->unit_of_measure,
+            ],
+        ])->all();
     }
 
     public function render()
@@ -72,6 +97,8 @@ class FeedingInventorySync extends Component
             )
             ->orderBy('name')
             ->get();
+
+        $this->refreshFeedPreviewMap($feedProducts);
 
         $feedingLogs = FeedingLog::query()
             ->with(['operatingUnit', 'product', 'recorder'])

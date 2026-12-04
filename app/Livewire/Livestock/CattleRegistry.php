@@ -98,6 +98,12 @@ class CattleRegistry extends Component
 
     public function saveCattle(): void
     {
+        $existingCattle = $this->editingCattleId !== null
+            ? Cattle::query()->findOrFail($this->editingCattleId)
+            : null;
+
+        $allowedStatus = $existingCattle ? $existingCattle->status : 'active';
+
         $validated = $this->validate([
             'tag_number' => [
                 'required',
@@ -116,8 +122,12 @@ class CattleRegistry extends Component
             'sire_id' => ['nullable', 'integer', 'exists:cattle,id'],
             'dam_id' => ['nullable', 'integer', 'exists:cattle,id'],
             'operating_unit_id' => ['required', 'integer', 'exists:operating_units,id'],
-            'status' => ['required', Rule::in(['active', 'transferred', 'sold', 'deceased'])],
+            'status' => ['required', Rule::in([$allowedStatus])],
             'remarks' => ['nullable', 'string', 'max:1000'],
+        ], [
+            'status.in' => $existingCattle
+                ? 'Manual status changes are blocked. Use official LMC, SIV, or CTV workflows to record mortalities, sales, or transfers.'
+                : 'New cattle registrations must start as Active. Record transfers, sales, or mortalities via CTV, SIV, or LMC workflows.',
         ]);
 
         $lineageErrors = Cattle::validateLineage(

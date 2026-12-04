@@ -31,13 +31,13 @@ class MortalityRecords extends Component
 
     /** @var array<string, string> */
     public array $organ_inspection_logs = [
-        'lungs' => 'Normal, no lesions',
-        'liver' => 'Normal',
-        'heart' => 'Normal',
-        'rumen' => 'Normal',
-        'intestines' => 'Normal',
-        'spleen' => 'Normal',
-        'kidneys' => 'Normal',
+        'lungs' => '',
+        'liver' => '',
+        'heart' => '',
+        'rumen' => '',
+        'intestines' => '',
+        'spleen' => '',
+        'kidneys' => '',
     ];
 
     public function updatingSearch(): void
@@ -50,6 +50,24 @@ class MortalityRecords extends Component
         $this->resetPage();
     }
 
+    public function updatedOperatingUnitId(): void
+    {
+        if ($this->cattle_id === null) {
+            return;
+        }
+
+        $matchesUnit = Cattle::query()
+            ->where('id', $this->cattle_id)
+            ->where('status', 'active')
+            ->when($this->operating_unit_id !== null, fn ($q) => $q->where('operating_unit_id', $this->operating_unit_id))
+            ->exists();
+
+        if (! $matchesUnit) {
+            $this->cattle_id = null;
+            $this->confirmMortality = false;
+        }
+    }
+
     public function openCreateModal(): void
     {
         $this->reset(['cattle_id', 'cause_of_death', 'post_mortem_findings']);
@@ -57,10 +75,21 @@ class MortalityRecords extends Component
         $this->carcass_disposal_method = 'buried';
         $this->operating_unit_id = Auth::user()->operating_unit_id
             ?? OperatingUnit::query()->where('is_active', true)->value('id');
-        $this->organ_inspection_logs = array_fill_keys(array_keys(MortalityRecord::ORGANS), 'Normal');
+        $this->organ_inspection_logs = array_fill_keys(array_keys(MortalityRecord::ORGANS), '');
         $this->resetValidation();
         $this->confirmMortality = false;
         $this->showModal = true;
+    }
+
+    public function fillRemainingOrgansAsNormal(): void
+    {
+        foreach (array_keys(MortalityRecord::ORGANS) as $organKey) {
+            $current = trim((string) ($this->organ_inspection_logs[$organKey] ?? ''));
+            if ($current === '') {
+                $this->organ_inspection_logs[$organKey] = 'Normal';
+                $this->resetErrorBag("organ_inspection_logs.{$organKey}");
+            }
+        }
     }
 
     /**
@@ -131,15 +160,25 @@ class MortalityRecords extends Component
             ->paginate(10);
 
         $eligibleCattle = Cattle::query()
-            ->where('status', '!=', 'deceased')
+            ->where('status', 'active')
+            ->when($this->operating_unit_id !== null, fn ($q) => $q->where('operating_unit_id', $this->operating_unit_id))
             ->orderBy('tag_number')
             ->get(['id', 'tag_number', 'name', 'operating_unit_id']);
 
         $units = OperatingUnit::query()->where('is_active', true)->orderBy('name')->get();
 
+        $selectedAnimal = $this->cattle_id
+            ? Cattle::query()->with('operatingUnit')->find($this->cattle_id)
+            : null;
+        $selectedUnit = $this->operating_unit_id
+            ? $units->firstWhere('id', $this->operating_unit_id) ?? OperatingUnit::query()->find($this->operating_unit_id)
+            : null;
+
         return view('livewire.livestock.mortality-records', [
             'records' => $records,
             'eligibleCattle' => $eligibleCattle,
+            'selectedAnimal' => $selectedAnimal,
+            'selectedUnit' => $selectedUnit,
             'units' => $units,
             'organs' => MortalityRecord::ORGANS,
         ]);

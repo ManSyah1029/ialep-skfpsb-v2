@@ -164,16 +164,23 @@
                         @error('email') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
+                    @php
+                        $isEditingSelf = $editingUserId !== null && $editingUserId === auth()->id();
+                    @endphp
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label for="user-role" class="block text-xs font-semibold text-ink mb-1">Role</label>
                             <select id="user-role" wire:model="role"
-                                    class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
+                                    @disabled($isEditingSelf)
+                                    class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none disabled:bg-surface-soft disabled:cursor-not-allowed">
                                 <option value="admin">System Admin</option>
                                 <option value="staff">Farm Staff</option>
                                 <option value="customer">Customer</option>
                             </select>
-                            @error('role') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                            @if ($isEditingSelf)
+                                <p class="mt-1 text-xs text-muted">Self-demotion is blocked to preserve System Admin access.</p>
+                            @endif
+                            @error('role') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                         </div>
 
                         <div>
@@ -198,11 +205,11 @@
                         @error('password') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                     </div>
 
-                    <label class="inline-flex items-center gap-2 text-sm text-ink cursor-pointer">
-                        <input type="checkbox" wire:model="is_active" class="rounded border-hairline text-primary">
+                    <label class="inline-flex items-center gap-2 text-sm text-ink {{ $isEditingSelf ? 'cursor-not-allowed opacity-75' : 'cursor-pointer' }}">
+                        <input type="checkbox" wire:model="is_active" @disabled($isEditingSelf) class="rounded border-hairline text-primary">
                         <span>Account is active</span>
                     </label>
-                    @error('is_active') <p class="text-xs text-error">{{ $message }}</p> @enderror
+                    @error('is_active') <p role="alert" class="text-xs text-error">{{ $message }}</p> @enderror
 
                     <div class="flex items-center justify-end gap-2 pt-2">
                         <button type="button" wire:click="$set('showModal', false)"

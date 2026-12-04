@@ -258,15 +258,16 @@
                                 @error('operating_unit_id') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                             <div>
-                                <label for="cattle-status" class="block text-xs font-semibold text-ink mb-1">Status</label>
-                                <select id="cattle-status" wire:model="status"
-                                        class="w-full h-10 px-3 rounded-lg border border-hairline bg-canvas text-sm text-ink focus:border-ink focus:outline-none">
-                                    <option value="active">Active</option>
-                                    <option value="transferred">Transferred</option>
-                                    <option value="sold">Sold</option>
-                                    <option value="deceased">Deceased</option>
-                                </select>
-                                @error('status') <p class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
+                                <label for="cattle-status" class="block text-xs font-semibold text-ink mb-1">Status (Workflow Controlled)</label>
+                                <input id="cattle-status" type="text"
+                                       value="{{ ucfirst($status) }}"
+                                       disabled
+                                       aria-describedby="cattle-status-help"
+                                       class="w-full h-10 px-3 rounded-lg border border-hairline bg-surface-soft text-sm font-medium text-ink cursor-not-allowed">
+                                <p id="cattle-status-help" class="mt-1 text-xs text-muted">
+                                    Herd exits and transfers must go through official LMC, SIV, or CTV workflows.
+                                </p>
+                                @error('status') <p role="alert" class="mt-1 text-xs text-error">{{ $message }}</p> @enderror
                             </div>
                         </div>
 

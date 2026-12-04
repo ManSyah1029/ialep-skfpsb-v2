@@ -22,10 +22,21 @@ class OrderManagement extends Component
     public string $paymentFilter = '';
 
     public ?int $detailOrderId = null;
+    public ?int $fulfillmentErrorOrderId = null;
+    public ?int $confirmFulfillmentOrderId = null;
+    public string $confirmFulfillmentStatus = '';
 
     public bool $showRefundModal = false;
     public ?int $refundOrderId = null;
     public string $refundReason = '';
+
+    public function mount(): void
+    {
+        $requestedOrderId = request()->integer('order');
+        if ($requestedOrderId > 0) {
+            $this->detailOrderId = $requestedOrderId;
+        }
+    }
 
     public function updatingSearch(): void
     {
@@ -48,16 +59,122 @@ class OrderManagement extends Component
         $this->resetPage();
     }
 
-    public function updateFulfillment(int $orderId, string $nextStatus): void
+    public function openDetailDrawer(int $orderId): void
     {
+        $this->detailOrderId = $orderId;
+        $this->fulfillmentErrorOrderId = null;
+        $this->resetErrorBag('fulfillment');
+    }
+
+    public function closeDetailDrawer(): void
+    {
+        $this->detailOrderId = null;
+    }
+
+    public function promptFulfillmentStep(int $orderId, string $nextStatus): void
+    {
+        $this->fulfillmentErrorOrderId = null;
+        $this->resetErrorBag('fulfillment');
+
         if (! in_array($nextStatus, ['confirmed', 'processing', 'dispatched', 'delivered', 'cancelled'], true)) {
+            $this->fulfillmentErrorOrderId = $orderId;
             $this->addError('fulfillment', 'Invalid fulfillment status selected.');
             return;
         }
 
         $order = Order::query()->find($orderId);
         if (! $order) {
+            $this->fulfillmentErrorOrderId = $orderId;
             $this->addError('fulfillment', 'Order not found or could not be updated.');
+            return;
+        }
+
+        if (in_array($order->order_status, ['expired', 'cancelled'], true)) {
+            $this->fulfillmentErrorOrderId = $order->id;
+            $this->addError('fulfillment', "Order {$order->order_no} is {$order->order_status} and cannot be updated.");
+            return;
+        }
+
+        if ($order->payment_method === 'stripe' && $order->payment_status === 'unpaid' && $nextStatus !== 'cancelled') {
+            $this->fulfillmentErrorOrderId = $order->id;
+            $this->addError('fulfillment', "Order {$order->order_no} is awaiting Stripe payment and cannot advance to " . ucfirst($nextStatus) . '.');
+            return;
+        }
+
+        $this->confirmFulfillmentOrderId = $orderId;
+        $this->confirmFulfillmentStatus = $nextStatus;
+    }
+
+    public function cancelFulfillmentPrompt(): void
+    {
+        $this->reset(['confirmFulfillmentOrderId', 'confirmFulfillmentStatus']);
+    }
+
+    public function confirmFulfillmentStep(): void
+    {
+        if ($this->confirmFulfillmentOrderId === null || $this->confirmFulfillmentStatus === '') {
+            return;
+        }
+
+        $orderId = $this->confirmFulfillmentOrderId;
+        $nextStatus = $this->confirmFulfillmentStatus;
+        $this->cancelFulfillmentPrompt();
+
+        $this->updateFulfillment($orderId, $nextStatus);
+    }
+
+    /**
+     * @return array{status: string, label: string}|null
+     */
+    public static function nextFulfillmentStep(Order $order): ?array
+    {
+        if ($order->payment_method === 'stripe' && $order->payment_status === 'unpaid') {
+            return null;
+        }
+
+        if (in_array($order->order_status, ['pending_payment', 'expired', 'cancelled', 'delivered'], true)) {
+            return null;
+        }
+
+        return match ($order->order_status) {
+            'confirmed' => ['status' => 'processing', 'label' => 'Start Processing'],
+            'processing' => ['status' => 'dispatched', 'label' => 'Mark Dispatched'],
+            'dispatched' => ['status' => 'delivered', 'label' => 'Mark Delivered'],
+            default => null,
+        };
+    }
+
+    public function updateFulfillment(int $orderId, string $nextStatus): void
+    {
+        $this->fulfillmentErrorOrderId = null;
+        $this->resetErrorBag('fulfillment');
+
+        if (! in_array($nextStatus, ['confirmed', 'processing', 'dispatched', 'delivered', 'cancelled'], true)) {
+            $this->fulfillmentErrorOrderId = $orderId;
+            $this->addError('fulfillment', 'Invalid fulfillment status selected.');
+            return;
+        }
+
+        $order = Order::query()->find($orderId);
+        if (! $order) {
+            $this->fulfillmentErrorOrderId = $orderId;
+            $this->addError('fulfillment', 'Order not found or could not be updated.');
+            return;
+        }
+
+        if (in_array($order->order_status, ['expired', 'cancelled'], true)) {
+            $this->fulfillmentErrorOrderId = $order->id;
+            $this->addError('fulfillment', "Order {$order->order_no} is {$order->order_status} and cannot be updated.");
+            return;
+        }
+
+        if ($order->payment_method === 'stripe' && $order->payment_status === 'unpaid' && $nextStatus !== 'cancelled') {
+            $this->fulfillmentErrorOrderId = $order->id;
+            $this->addError('fulfillment', "Order {$order->order_no} is awaiting Stripe payment and cannot advance to " . ucfirst($nextStatus) . '.');
+            return;
+        }
+
+        if ($order->order_status === $nextStatus) {
             return;
         }
 
@@ -132,11 +249,23 @@ class OrderManagement extends Component
             ->orderByDesc('id')
             ->paginate(10);
 
-        $detailOrder = $this->detailOrderId ? Order::query()->with(['user', 'items', 'payment'])->find($this->detailOrderId) : null;
+        $detailOrder = $this->detailOrderId
+            ? Order::query()->with(['user', 'items.product', 'coupon', 'payment'])->find($this->detailOrderId)
+            : null;
+
+        $refundOrder = ($this->showRefundModal && $this->refundOrderId)
+            ? Order::query()->with(['user', 'items'])->find($this->refundOrderId)
+            : null;
+
+        $confirmOrder = $this->confirmFulfillmentOrderId
+            ? Order::query()->with('user')->find($this->confirmFulfillmentOrderId)
+            : null;
 
         return view('livewire.orders.order-management', [
             'orders' => $orders,
             'detailOrder' => $detailOrder,
+            'refundOrder' => $refundOrder,
+            'confirmOrder' => $confirmOrder,
         ]);
     }
 }
