@@ -6,8 +6,12 @@
     @php
         $unitPrice = (float) $product->price;
         $netWeight = $product->net_weight_kg !== null ? (float) $product->net_weight_kg : null;
-        $inStock = $product->available_stock >= 1;
-        $maxOrderStock = max(1, (int) $product->available_stock);
+        $availableWhole = max(0, (int) floor($product->available_stock));
+        $inStock = $availableWhole >= 1;
+        $remainingCount = isset($remainingAddable) ? (int) $remainingAddable : $availableWhole;
+        $inCartCount = isset($inCart) ? (int) $inCart : 0;
+        $isMaxInCart = $inStock && $remainingCount < 1;
+        $maxOrderStock = max(1, $remainingCount);
         $stockTone = ! $inStock ? 'text-error' : ($product->isLowStock() ? 'text-amber-700 dark:text-amber-400' : 'text-ink');
     @endphp
 
@@ -43,27 +47,54 @@
                     <span class="whitespace-nowrap">RM {{ number_format($unitPrice, 2) }}</span>
                     <span class="text-sm font-normal text-muted">per {{ $product->pack_label }}</span>
                 </p>
-                <p class="mt-1 flex flex-wrap items-center justify-between gap-x-4 text-sm tabular-nums">
+                <p class="mt-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm tabular-nums">
                     @if ($product->show_price_per_kg)
                         <span class="text-body whitespace-nowrap">RM {{ number_format($product->price_per_kg, 2) }}/kg</span>
                     @endif
                     <span class="font-semibold {{ $stockTone }}">{{ $product->stock_label }}</span>
                 </p>
+                @if ($inCartCount > 0)
+                    <div class="mt-2 flex flex-wrap items-center gap-2">
+                        <span class="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 text-xs font-semibold text-emerald-800 dark:text-emerald-300 tabular-nums whitespace-nowrap">
+                            In cart: {{ $inCartCount }}
+                        </span>
+                        @if ($remainingCount > 0)
+                            <span class="text-xs text-muted tabular-nums">{{ $remainingCount }} more available to add</span>
+                        @endif
+                    </div>
+                @endif
             </div>
 
             <form wire:submit="addToCart"
+                  data-remaining="{{ $remainingCount }}"
                   class="space-y-4"
                   x-data="{
                       maxStock: {{ $maxOrderStock }},
                       unitPrice: {{ $unitPrice }},
                       unitWeight: {{ $netWeight ?? 0 }},
                       clampMsg: '',
+                      init() {
+                          const syncRemaining = () => {
+                              const next = Math.max(1, Number(this.$el.dataset.remaining || 1));
+                              this.maxStock = next;
+                              if (Number($wire.quantity || 1) > next) {
+                                  $wire.quantity = next;
+                              }
+                          };
+                          this._observer = new MutationObserver(syncRemaining);
+                          this._observer.observe(this.$el, { attributes: true, attributeFilter: ['data-remaining'] });
+                      },
+                      destroy() {
+                          if (this._observer) {
+                              this._observer.disconnect();
+                          }
+                      },
                       get qty() { return Math.max(1, Number($wire.quantity || 1)); },
                       setQty(n, el = null) {
                           const raw = Math.floor(Number(n) || 1);
                           const clamped = Math.min(this.maxStock, Math.max(1, raw));
                           this.clampMsg = raw > this.maxStock
-                              ? 'Adjusted to ' + this.maxStock + ' (maximum stock available).'
+                              ? 'Adjusted to ' + this.maxStock + ' (maximum addable).'
                               : '';
                           if (el) el.value = clamped;
                           $wire.quantity = clamped;
@@ -71,7 +102,7 @@
                       money(n) { return n.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); },
                       weight(n) { return n.toLocaleString('en-MY', { maximumFractionDigits: 3 }); }
                   }">
-                @if ($inStock)
+                @if ($inStock && ! $isMaxInCart)
                     <div class="space-y-2">
                         <label for="detail-qty" class="block text-sm font-medium text-ink">Quantity</label>
                         <div class="flex flex-wrap items-center gap-2">
@@ -84,6 +115,7 @@
                                     &minus;
                                 </button>
                                 <input id="detail-qty" type="number" min="1" max="{{ $maxOrderStock }}" wire:model="quantity"
+                                       :max="maxStock"
                                        @change="setQty($event.target.value, $event.target)"
                                        @error('quantity') aria-invalid="true" aria-describedby="detail-qty-error" @enderror
                                        class="no-spinner w-14 h-11 px-1 text-center border-x border-hairline bg-canvas text-sm font-semibold text-ink tabular-nums focus:outline-none focus-visible:ring-2 focus-visible:ring-ink">
@@ -96,17 +128,12 @@
                                 </button>
                             </div>
                             @foreach ([5, 10] as $step)
-                                @if ($product->available_stock > $step)
-                                    <button type="button" aria-label="Add {{ $step }} to quantity" @click="setQty(qty + {{ $step }})" class="min-w-[44px] h-11 px-2.5 rounded-lg border border-hairline hover:border-ink text-sm font-semibold text-ink tabular-nums">+{{ $step }}</button>
+                                @if ($remainingCount > $step)
+                                    <button type="button" aria-label="Add {{ $step }} to quantity" @click="setQty(qty + {{ $step }})" :disabled="qty >= maxStock" class="min-w-[44px] h-11 px-2.5 rounded-lg border border-hairline hover:border-ink text-sm font-semibold text-ink tabular-nums disabled:opacity-40 disabled:cursor-not-allowed">+{{ $step }}</button>
                                 @endif
                             @endforeach
                         </div>
-                        @if ($stockNotice)
-                            <p role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ $stockNotice }}</p>
-                        @else
-                            <p x-show="clampMsg" x-cloak x-text="clampMsg" role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400"></p>
-                        @endif
-                        @error('quantity') <p id="detail-qty-error" role="alert" class="text-sm font-medium text-error">{{ $message }}</p> @enderror
+                        <p x-show="clampMsg" x-cloak x-text="clampMsg" role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400"></p>
                     </div>
 
                     <div class="pt-3 border-t border-hairline-soft flex items-baseline justify-between gap-4 text-sm">
@@ -115,16 +142,29 @@
                     </div>
                 @endif
 
-                <div data-magnetic wire:ignore.self>
-                    <button type="submit"
-                            wire:loading.attr="disabled"
-                            wire:target="addToCart"
-                            @disabled(! $inStock)
-                            class="w-full h-12 rounded-lg text-sm font-semibold motion-safe:transition duration-150 {{ $inStock ? 'bg-primary hover:bg-primary-active text-on-primary active:scale-[0.98]' : 'bg-surface-strong text-muted cursor-not-allowed' }}">
-                        <span wire:loading.remove wire:target="addToCart">{{ $inStock ? 'Add to Cart' : 'Out of Stock' }}</span>
-                        <span wire:loading wire:target="addToCart">Adding...</span>
+                @if ($stockNotice)
+                    <p role="status" class="text-xs font-medium text-amber-700 dark:text-amber-400">{{ $stockNotice }}</p>
+                @endif
+                @error('quantity') <p id="detail-qty-error" role="alert" class="text-sm font-medium text-error">{{ $message }}</p> @enderror
+
+                @if (! $inStock || $isMaxInCart)
+                    <button wire:key="detail-btn-max"
+                            type="button"
+                            disabled
+                            class="w-full h-12 rounded-lg text-sm font-semibold bg-surface-strong text-muted cursor-not-allowed">
+                        {{ ! $inStock ? 'Out of Stock' : 'Max in cart' }}
                     </button>
-                </div>
+                @else
+                    <div wire:key="detail-btn-add" data-magnetic wire:ignore.self>
+                        <button type="submit"
+                                wire:loading.attr="disabled"
+                                wire:target="addToCart"
+                                class="w-full h-12 rounded-lg text-sm font-semibold motion-safe:transition duration-150 bg-primary hover:bg-primary-active text-on-primary active:scale-[0.98]">
+                            <span wire:loading.remove wire:target="addToCart">Add to Cart</span>
+                            <span wire:loading wire:target="addToCart">Adding...</span>
+                        </button>
+                    </div>
+                @endif
             </form>
 
             <dl class="pt-4 border-t border-hairline-soft space-y-2 text-sm">

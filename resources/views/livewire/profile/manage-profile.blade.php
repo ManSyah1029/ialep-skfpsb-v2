@@ -42,7 +42,7 @@
                 @error('email') <p class="mt-1 text-xs font-medium text-error">{{ $message }}</p> @enderror
             </div>
 
-            <div class="flex items-center justify-between pt-2">
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
                 <div class="text-xs text-muted">
                     Role: <span class="font-semibold text-ink uppercase">{{ auth()->user()->role }}</span>
                     @if (auth()->user()->operatingUnit)
@@ -50,7 +50,7 @@
                     @endif
                 </div>
                 <button type="submit" wire:loading.attr="disabled" wire:target="updateProfile"
-                        class="h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
+                        class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-primary hover:bg-primary-active text-on-primary text-sm font-medium transition-colors disabled:opacity-60">
                     <span wire:loading.remove wire:target="updateProfile">Save Changes</span>
                     <span wire:loading wire:target="updateProfile">Saving...</span>
                 </button>
@@ -94,7 +94,7 @@
 
             <div class="flex justify-end pt-2">
                 <button type="submit" wire:loading.attr="disabled" wire:target="updatePassword"
-                        class="h-10 px-5 rounded-lg bg-ink hover:bg-body text-on-dark text-sm font-medium transition-colors disabled:opacity-60">
+                        class="min-h-[44px] sm:h-10 px-5 rounded-lg bg-ink hover:bg-body text-on-dark text-sm font-medium transition-colors disabled:opacity-60">
                     <span wire:loading.remove wire:target="updatePassword">Update Password</span>
                     <span wire:loading wire:target="updatePassword">Updating...</span>
                 </button>

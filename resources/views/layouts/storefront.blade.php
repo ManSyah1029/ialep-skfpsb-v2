@@ -120,10 +120,11 @@
                 @endauth
 
                 <!-- Mobile Menu Button -->
-                <button @click="mobileMenuOpen = true"
+                <button @click="mobileMenuOpen = !mobileMenuOpen"
                         type="button"
                         class="lg:hidden w-11 h-11 inline-flex items-center justify-center rounded-full hover:bg-surface-soft transition-colors"
                         aria-label="Open menu"
+                        :aria-label="mobileMenuOpen ? 'Close menu' : 'Open menu'"
                         :aria-expanded="mobileMenuOpen.toString()">
                     <svg class="w-6 h-6 text-ink" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <line x1="3" y1="6" x2="21" y2="6"/>

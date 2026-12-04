@@ -88,8 +88,15 @@ class ProductDetail extends Component
 
     public function render()
     {
+        $inCart = (int) (CartItem::forCurrentActor()
+            ->where('product_id', $this->product->id)
+            ->value('quantity') ?? 0);
+        $remainingAddable = max(0, (int) floor($this->product->available_stock) - $inCart);
+
         return view('livewire.storefront.product-detail', [
             'deliveryNote' => GeneralSetting::deliveryNote(),
+            'inCart' => $inCart,
+            'remainingAddable' => $remainingAddable,
         ])
             ->layout('layouts.storefront', ['title' => $this->product->name]);
     }

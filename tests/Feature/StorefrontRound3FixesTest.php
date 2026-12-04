@@ -221,4 +221,50 @@ class StorefrontRound3FixesTest extends TestCase
             ->assertSee('Live Cattle Request')
             ->assertDontSee('dark:bg-white/95');
     }
+
+    public function test_product_detail_respects_existing_cart_quantity_for_remaining_addable_stock_and_tenderloin_asset_exists(): void
+    {
+        $customer = User::factory()->create(['role' => User::ROLE_CUSTOMER, 'is_active' => true]);
+        $product = $this->makeProduct(['stock_quantity' => 5]);
+
+        CartItem::query()->create([
+            'user_id' => $customer->id,
+            'product_id' => $product->id,
+            'quantity' => 3,
+        ]);
+
+        // 5 in stock - 3 in cart = 2 remaining addable; +5 shortcut hidden, +10 hidden, In cart badge visible
+        $this->actingAs($customer)
+            ->get(route('catalog.show', $product->slug))
+            ->assertOk()
+            ->assertSee('In cart: 3')
+            ->assertSee('2 more available to add')
+            ->assertSee('data-remaining="2"', false)
+            ->assertSee('wire:key="detail-btn-add"', false)
+            ->assertDontSee('Add 5 to quantity');
+
+        // Fill remaining 2 units -> 5 of 5 in cart -> disabled Max in cart
+        CartItem::query()
+            ->where('user_id', $customer->id)
+            ->where('product_id', $product->id)
+            ->update(['quantity' => 5]);
+
+        $this->actingAs($customer)
+            ->get(route('catalog.show', $product->slug))
+            ->assertOk()
+            ->assertSee('In cart: 5')
+            ->assertSee('data-remaining="0"', false)
+            ->assertSee('wire:key="detail-btn-max"', false)
+            ->assertSee('Max in cart');
+
+        // Catalog card uses distinct wire:key branches so disabled survives morphing
+        $this->actingAs($customer)
+            ->get(route('catalog.index'))
+            ->assertOk()
+            ->assertSee("wire:key=\"btn-max-{$product->id}\"", false);
+
+        // Tenderloin filename corrected cleanly
+        $this->assertFileExists(public_path('images/products/beef-tenderloin.webp'));
+        $this->assertFileDoesNotExist(public_path('images/products/beed-tenderloin.webp'));
+    }
 }

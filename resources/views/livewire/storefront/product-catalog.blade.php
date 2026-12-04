@@ -307,13 +307,15 @@
                             @endif
 
                             @if ($isOutOfStock || $isMaxInCart)
-                                <button type="button"
+                                <button wire:key="btn-max-{{ $product->id }}"
+                                        type="button"
                                         disabled
                                         class="flex-1 h-11 sm:h-10 px-3 rounded-lg text-sm sm:text-xs font-semibold bg-surface-strong text-muted cursor-not-allowed">
                                     {{ $isOutOfStock ? 'Out of Stock' : 'Max in cart' }}<span class="sr-only">: {{ $product->name }}</span>
                                 </button>
                             @else
-                                <button type="button"
+                                <button wire:key="btn-add-{{ $product->id }}"
+                                        type="button"
                                         @click="submitAdd()"
                                         :disabled="submitting"
                                         class="flex-1 h-11 sm:h-10 px-3 rounded-lg text-sm sm:text-xs font-semibold motion-safe:transition duration-150 active:scale-[0.98] border border-primary dark:border-emerald-500/80 text-primary dark:text-emerald-400 hover:bg-primary hover:text-on-primary dark:hover:bg-primary dark:hover:text-on-primary disabled:opacity-60 disabled:cursor-not-allowed">
