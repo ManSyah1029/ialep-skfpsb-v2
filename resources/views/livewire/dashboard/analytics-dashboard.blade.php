@@ -114,11 +114,11 @@
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6"
          wire:ignore
          x-data="{
-            monthly: @js($monthlySeries),
-            herd: @js($herdByUnit),
             chartFailed: false,
-            _themeTimer: null,
             init() {
+                const monthly = @js($monthlySeries);
+                const herd = @js($herdByUnit);
+
                 const legendMarginPlugin = {
                     id: 'legendMargin',
                     beforeInit(chart) {
@@ -130,11 +130,22 @@
                     }
                 };
 
-                const ensureCharts = () => {
+                const getPalette = (isDark) => ({
+                    textColor: isDark ? '#cbd5e1' : '#3f3f3f',
+                    gridColor: isDark ? '#334155' : '#ebebeb',
+                    cardBg: isDark ? '#0f172a' : '#ffffff',
+                    revenueColor: '#047857',
+                    revenueHoverColor: isDark ? '#059669' : '#065f46',
+                    ordersColor: isDark ? '#94a3b8' : '#222222',
+                    ordersHoverColor: isDark ? '#cbd5e1' : '#3f3f3f',
+                });
+
+                const ensureCharts = (explicitDark) => {
                     if (typeof Chart === 'undefined') return;
-                    const isDark = document.documentElement.classList.contains('dark');
-                    const textColor = isDark ? '#cbd5e1' : '#3f3f3f';
-                    const gridColor = isDark ? '#334155' : '#ebebeb';
+                    const isDark = typeof explicitDark === 'boolean'
+                        ? explicitDark
+                        : document.documentElement.classList.contains('dark');
+                    const palette = getPalette(isDark);
 
                     const revCanvas = this.$refs.revCanvas;
                     if (revCanvas && !Chart.getChart(revCanvas)) {
@@ -142,19 +153,23 @@
                             type: 'bar',
                             plugins: [legendMarginPlugin],
                             data: {
-                                labels: this.monthly.map(m => m.label),
+                                labels: monthly.map(m => m.label),
                                 datasets: [
                                     {
                                         label: 'Paid Revenue (RM)',
-                                        data: this.monthly.map(m => m.revenue),
-                                        backgroundColor: '#047857',
+                                        data: monthly.map(m => m.revenue),
+                                        backgroundColor: palette.revenueColor,
+                                        borderColor: palette.revenueColor,
+                                        hoverBackgroundColor: palette.revenueHoverColor,
                                         borderRadius: 6,
                                         yAxisID: 'y',
                                     },
                                     {
                                         label: 'Orders Count',
-                                        data: this.monthly.map(m => m.orders),
-                                        backgroundColor: isDark ? '#64748b' : '#222222',
+                                        data: monthly.map(m => m.orders),
+                                        backgroundColor: palette.ordersColor,
+                                        borderColor: palette.ordersColor,
+                                        hoverBackgroundColor: palette.ordersHoverColor,
                                         borderRadius: 6,
                                         yAxisID: 'y1',
                                     }
@@ -163,11 +178,11 @@
                             options: {
                                 responsive: true,
                                 maintainAspectRatio: false,
-                                plugins: { legend: { labels: { color: textColor, padding: 16 } } },
+                                plugins: { legend: { labels: { color: palette.textColor, padding: 16 } } },
                                 scales: {
-                                    x: { ticks: { color: textColor }, grid: { color: gridColor } },
-                                    y: { position: 'left', grace: '12%', ticks: { color: textColor }, grid: { color: gridColor } },
-                                    y1: { position: 'right', beginAtZero: true, grace: '12%', ticks: { color: textColor, precision: 0 }, grid: { drawOnChartArea: false } }
+                                    x: { ticks: { color: palette.textColor }, grid: { color: palette.gridColor } },
+                                    y: { position: 'left', grace: '12%', ticks: { color: palette.textColor }, grid: { color: palette.gridColor } },
+                                    y1: { position: 'right', beginAtZero: true, grace: '12%', ticks: { color: palette.textColor, precision: 0 }, grid: { drawOnChartArea: false } }
                                 }
                             }
                         });
@@ -178,47 +193,83 @@
                         new Chart(herdCanvas.getContext('2d'), {
                             type: 'doughnut',
                             data: {
-                                labels: this.herd.map(h => h.name),
+                                labels: herd.map(h => h.name),
                                 datasets: [{
-                                    data: this.herd.map(h => h.count),
+                                    data: herd.map(h => h.count),
                                     backgroundColor: ['#047857', '#0d9488', '#d97706', '#475569', '#065f46'],
-                                    borderWidth: 0
+                                    borderColor: palette.cardBg,
+                                    hoverBorderColor: palette.cardBg,
+                                    borderWidth: 2
                                 }]
                             },
                             options: {
                                 responsive: true,
                                 maintainAspectRatio: false,
-                                plugins: { legend: { position: 'bottom', labels: { color: textColor, padding: 14 } } }
+                                plugins: { legend: { position: 'bottom', labels: { color: palette.textColor, padding: 14 } } }
                             }
                         });
                     }
                 };
 
-                const applyTheme = () => {
+                const applyTheme = (explicitDark) => {
                     if (typeof Chart === 'undefined') return;
-                    const isDark = document.documentElement.classList.contains('dark');
-                    const textColor = isDark ? '#cbd5e1' : '#3f3f3f';
-                    const gridColor = isDark ? '#334155' : '#ebebeb';
+                    const isDark = typeof explicitDark === 'boolean'
+                        ? explicitDark
+                        : document.documentElement.classList.contains('dark');
+                    const palette = getPalette(isDark);
 
                     const revChart = this.$refs.revCanvas ? Chart.getChart(this.$refs.revCanvas) : null;
                     if (revChart) {
-                        revChart.options.plugins.legend.labels.color = textColor;
-                        revChart.options.scales.x.ticks.color = textColor;
-                        revChart.options.scales.x.grid.color = gridColor;
-                        revChart.options.scales.y.ticks.color = textColor;
-                        revChart.options.scales.y.grid.color = gridColor;
+                        revChart.options.plugins.legend.labels.color = palette.textColor;
+                        revChart.options.scales.x.ticks.color = palette.textColor;
+                        revChart.options.scales.x.grid.color = palette.gridColor;
+                        revChart.options.scales.y.ticks.color = palette.textColor;
+                        revChart.options.scales.y.grid.color = palette.gridColor;
                         if (revChart.options.scales.y1) {
-                            revChart.options.scales.y1.ticks.color = textColor;
+                            revChart.options.scales.y1.ticks.color = palette.textColor;
+                        }
+                        if (revChart.data.datasets[0]) {
+                            revChart.data.datasets[0].backgroundColor = palette.revenueColor;
+                            revChart.data.datasets[0].borderColor = palette.revenueColor;
+                            revChart.data.datasets[0].hoverBackgroundColor = palette.revenueHoverColor;
                         }
                         if (revChart.data.datasets[1]) {
-                            revChart.data.datasets[1].backgroundColor = isDark ? '#64748b' : '#222222';
+                            revChart.data.datasets[1].backgroundColor = palette.ordersColor;
+                            revChart.data.datasets[1].borderColor = palette.ordersColor;
+                            revChart.data.datasets[1].hoverBackgroundColor = palette.ordersHoverColor;
                         }
+                        [0, 1].forEach((dsIndex) => {
+                            const meta = revChart.getDatasetMeta(dsIndex);
+                            if (meta?.controller) {
+                                meta.controller._sharedOptions = undefined;
+                                meta.controller._cachedDataOpts = {};
+                            }
+                            const ds = revChart.data.datasets[dsIndex];
+                            if (meta?.data && ds) {
+                                meta.data.forEach((el) => {
+                                    if (el?.options) {
+                                        el.options.backgroundColor = ds.backgroundColor;
+                                        el.options.borderColor = ds.borderColor;
+                                        el.options.hoverBackgroundColor = ds.hoverBackgroundColor;
+                                    }
+                                });
+                            }
+                        });
                         revChart.update('none');
                     }
 
                     const herdChart = this.$refs.herdCanvas ? Chart.getChart(this.$refs.herdCanvas) : null;
                     if (herdChart) {
-                        herdChart.options.plugins.legend.labels.color = textColor;
+                        herdChart.options.plugins.legend.labels.color = palette.textColor;
+                        if (herdChart.data.datasets[0]) {
+                            herdChart.data.datasets[0].borderColor = palette.cardBg;
+                            herdChart.data.datasets[0].hoverBorderColor = palette.cardBg;
+                        }
+                        const herdMeta = herdChart.getDatasetMeta(0);
+                        if (herdMeta?.controller) {
+                            herdMeta.controller._sharedOptions = undefined;
+                            herdMeta.controller._cachedDataOpts = {};
+                        }
                         herdChart.update('none');
                     }
                 };
@@ -242,15 +293,37 @@
                     document.head.appendChild(s);
                 };
 
+                const onThemeChanged = (event) => {
+                    const isDark = typeof event?.detail?.dark === 'boolean'
+                        ? event.detail.dark
+                        : document.documentElement.classList.contains('dark');
+                    ensureCharts(isDark);
+                    applyTheme(isDark);
+                };
+
+                const onNavigated = () => {
+                    loadAndInit();
+                };
+
                 loadAndInit();
-                document.addEventListener('livewire:navigated', loadAndInit);
-                window.addEventListener('theme-changed', () => {
-                    clearTimeout(this._themeTimer);
-                    this._themeTimer = setTimeout(() => {
-                        ensureCharts();
-                        applyTheme();
-                    }, 50);
-                });
+                document.addEventListener('livewire:navigated', onNavigated);
+                window.addEventListener('theme-changed', onThemeChanged);
+
+                this.$el._chartSyncCleanup = () => {
+                    document.removeEventListener('livewire:navigated', onNavigated);
+                    window.removeEventListener('theme-changed', onThemeChanged);
+                    if (typeof Chart !== 'undefined') {
+                        if (this.$refs.revCanvas) {
+                            Chart.getChart(this.$refs.revCanvas)?.destroy();
+                        }
+                        if (this.$refs.herdCanvas) {
+                            Chart.getChart(this.$refs.herdCanvas)?.destroy();
+                        }
+                    }
+                };
+            },
+            destroy() {
+                this.$el._chartSyncCleanup?.();
             }
          }">
         <section class="lg:col-span-7 bg-canvas border border-hairline rounded-[14px] p-5">

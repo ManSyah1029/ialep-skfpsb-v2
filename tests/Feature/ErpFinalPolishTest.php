@@ -106,7 +106,13 @@ class ErpFinalPolishTest extends TestCase
         $this->actingAs($admin)
             ->get(route('dashboard'))
             ->assertOk()
-            ->assertSee('text-lg sm:text-2xl', false);
+            ->assertSee('text-lg sm:text-2xl', false)
+            ->assertSee('Chart.getChart', false)
+            ->assertSee('hoverBackgroundColor', false)
+            ->assertSee('borderColor', false)
+            ->assertSee("update('none')", false)
+            ->assertDontSee('revChart:', false)
+            ->assertDontSee('herdChart:', false);
 
         Livewire::actingAs($admin)
             ->test(AuditLogViewer::class)
