@@ -45,11 +45,11 @@
                     sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0',
                     sidebarCollapsed ? 'lg:w-20' : 'lg:w-60'
                 ]"
-               class="fixed inset-y-0 left-0 z-50 lg:z-20 w-64 bg-canvas border-r border-hairline flex flex-col transition-all duration-200 ease-in-out lg:static">
+               class="fixed inset-y-0 left-0 z-50 lg:z-20 lg:sticky lg:top-0 lg:self-start h-dvh overflow-hidden w-64 shrink-0 bg-canvas border-r border-hairline flex flex-col transition-all duration-200 ease-in-out">
 
             <!-- Brand Header -->
             <div :class="sidebarCollapsed ? 'lg:px-2 lg:justify-center' : 'px-4 justify-between'"
-                 class="h-16 px-4 border-b border-hairline flex items-center justify-between flex-shrink-0">
+                 class="h-16 px-4 border-b border-hairline flex items-center justify-between shrink-0">
                 <a href="{{ route('dashboard') }}"
                    :class="sidebarCollapsed ? 'lg:hidden' : ''"
                    class="min-h-[44px] flex items-center gap-2.5 overflow-hidden">
@@ -82,7 +82,7 @@
             </div>
 
             <!-- Navigation Grouped by 6 Modules -->
-            <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-5" aria-label="Internal module navigation">
+            <nav class="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-5" aria-label="Internal module navigation">
                 <!-- Overview -->
                 <div>
                     <a href="{{ route('dashboard') }}"
@@ -444,10 +444,13 @@
             </nav>
 
             <!-- Sidebar Footer -->
-            <div class="p-3 border-t border-hairline">
+            <div class="shrink-0 p-3 border-t border-hairline bg-canvas">
                 <a href="{{ route('home') }}"
+                   :title="sidebarCollapsed ? 'Public Storefront' : ''"
+                   :aria-label="sidebarCollapsed ? 'Public Storefront' : null"
+                   :class="sidebarCollapsed ? 'lg:justify-center lg:px-0' : ''"
                    class="min-h-[44px] lg:min-h-0 flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium text-muted hover:text-ink hover:bg-surface-soft transition-colors">
-                    <svg class="w-4 h-4 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0h6"/>
                     </svg>
                     <span x-show="!sidebarCollapsed" class="truncate">Public Storefront</span>

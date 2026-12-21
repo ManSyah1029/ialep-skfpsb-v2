@@ -83,7 +83,11 @@ class ErpFinalPolishTest extends TestCase
         $response = $this->actingAs($admin)->get(route('orders.index'));
         $response->assertOk()
             ->assertSee('lg:w-60', false)
-            ->assertSee('z-50 lg:z-20', false);
+            ->assertSee('z-50 lg:z-20', false)
+            ->assertSee('lg:sticky lg:top-0 lg:self-start h-dvh overflow-hidden', false)
+            ->assertSee('flex-1 min-h-0 overflow-y-auto', false)
+            ->assertSee('shrink-0 p-3 border-t border-hairline bg-canvas', false)
+            ->assertSee(':title="sidebarCollapsed ? \'Public Storefront\' : \'\'"', false);
 
         $this->assertSame(0, preg_match('/<button[^>]*>\s*Details\s*<\/button>/', (string) $response->getContent()));
 
