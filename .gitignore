@@ -20,8 +20,28 @@ yarn-error.log
 /.vscode
 .DS_Store
 Thumbs.db
-/.impeccable/config.local.json
-/.impeccable/live/sessions/
-/.impeccable/questions/
-/.impeccable/mocks/
-/.impeccable/review/
+
+# AI Assistants, Skills & Agent Configuration
+/.agent/
+/.agents/
+/.claude/
+/.freebuff/
+/.gemini/
+/.impeccable/
+/.opencode/
+/skills/
+/AGENTS.md
+/CLAUDE.md
+/DESIGN.md
+/GEMINI.md
+/PRODUCT.md
+/PROJECT_SPEC.md
+/skills-lock.json
+/summary-ialep.md
+/*-critique*.md
+/CRITIQUE*.md
+/*-report*.md
+
+# Non-System Local Documentation & Scratch
+/docs/
+/scratch/
